@@ -212,7 +212,10 @@ public partial class CrystalControl : UserControlBase
     #region Crystal クラスを画面下部から生成 / にセット
 
     /// <summary>画面下部に入力された内容から Crystal を生成する</summary>
-    public void GenerateFromInterface()
+    // public void GenerateFromInterface() // 261129Cl 変更前
+    /// <summary>261129Cl 追加 (引数): <paramref name="editClonedAtom"/> は、新しい結晶に渡す原子の複製 (と原子表の行番号) を、結晶を作る前に書き換える
+    /// (動的圧縮の B の変形など。公開済みの結晶・原子表の原子は書き換えない)。既定 null は従来どおり</summary>
+    public void GenerateFromInterface(Action<Atoms, int> editClonedAtom = null)
     {
         if (SkipEvent) return;
         SkipEvent = true;
@@ -251,7 +254,8 @@ public partial class CrystalControl : UserControlBase
             //SymmetrySeriesNumber, textBoxName.Text, colorControl.Color, rot, atomControl.GetAll(), // 261105Cl 変更前
             // 261105Cl 変更: 原子表の原子 (= 結晶リストの元の結晶の原子のことがある) を複製して渡す。新しい結晶のコンストラクタが原子の
             // 温度因子に新しい格子を設定する (Crystal.SyncDsfCell) ので、共有したままだと Replace 前でも元の結晶の係数が変わる
-            SymmetrySeriesNumber, textBoxName.Text, colorControl.Color, rot, [.. atomControl.GetAll().Select(a => (Atoms)a.Clone())],
+            // SymmetrySeriesNumber, textBoxName.Text, colorControl.Color, rot, [.. atomControl.GetAll().Select(a => (Atoms)a.Clone())], // 261129Cl 変更前
+            SymmetrySeriesNumber, textBoxName.Text, colorControl.Color, rot, [.. atomControl.GetAll().Select((a, k) => { var copy = (Atoms)a.Clone(); editClonedAtom?.Invoke(copy, k); return copy; })], // 261129Cl 変更
             (textBoxMemo.Text, textBoxAuthor.Text, textBoxJournal.Text, textBoxTitle.Text),
             bondControl.GetAll(), boundControl.GetAll(), latticePlaneControl.GetAll(), eosControl.EOScondition);
 
@@ -754,10 +758,14 @@ public partial class CrystalControl : UserControlBase
     private void resetToolStripMenuItem_Click(object sender, EventArgs e)
     {
         // 261129Cl 追加 (codex2 第 15 回の低): 全部の原子がすでにリセット後と同じ (B 型・等方・0) なら何もしない (下の再設定は原子表の作り直し・各画面の EBSD マスターの破棄まで起こす)
-        if (crystal.Atoms.All(a => a.Dsf is { OriginalType: DiffuseScatteringFactor.Type.B, UseIso: true, Iso: 0, Iso_err: 0 }))
+        //  (codex2 第 16 回: 異方性の 6 成分と誤差も 0 のときだけ。等方を選んでいても画面はそれらの値を持つ)
+        if (crystal.Atoms.All(a => a.Dsf is { OriginalType: DiffuseScatteringFactor.Type.B, UseIso: true, Iso: 0, Iso_err: 0,
+            Aniso11: 0, Aniso22: 0, Aniso33: 0, Aniso12: 0, Aniso23: 0, Aniso31: 0,
+            Aniso11_err: 0, Aniso22_err: 0, Aniso33_err: 0, Aniso12_err: 0, Aniso23_err: 0, Aniso31_err: 0 }))
             return;
         for (int i = 0; i < crystal.Atoms.Length; i++)
-            crystal.Atoms[i].Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, 0, 0, null, null, Crystal.CellValue);
+            // crystal.Atoms[i].Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, 0, 0, null, null, Crystal.CellValue); // 261129Cl 変更前 (codex2 第 16 回の高: コンストラクタが aniso[0] を読むので null で例外になっていた)
+            crystal.Atoms[i].Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, 0, 0, new double[6], new double[6], Crystal.CellValue); // 261129Cl 変更: 6 成分の 0
         // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の B を直接書き換えたので、この結晶を使う解のキャッシュを捨て、表と各画面へ反映する
         // (以前は表示も各画面も古い B のままだった。Revert cell constants と同じく Crystal を設定し直す)
         crystal.NotifyStructureChanged();
