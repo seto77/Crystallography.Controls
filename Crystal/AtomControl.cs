@@ -577,7 +577,8 @@ public partial class AtomControl : UserControlBase
             var a = table.Get(j);
             if (onlySameElements && a.AtomicNumber != atoms.AtomicNumber) continue;
             var copy = (Atoms)a.Clone();
-            copy.Dsf = atoms.Dsf;
+            // copy.Dsf = atoms.Dsf; // 261129Cl 変更前 (1 時間より前。可変の温度因子を行の間で共有していた)
+            copy.Dsf = atoms.Dsf?.Clone(); // 261129Cl 変更 (codex2 第 15 回の低): 行ごとに別のオブジェクト (後で 1 行だけ編集しても他の行が変わらない)
             table.Replace(copy, j);
         }
         ItemsChanged?.Invoke(this, EventArgs.Empty);

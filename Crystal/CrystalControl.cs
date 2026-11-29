@@ -117,14 +117,22 @@ public partial class CrystalControl : UserControlBase
             // 原子位置チェック (strain control で選択した後、原子位置がおかしくなる問題の修正 (2017/05/29))
             if (crystal.ChemicalFormulaZ == 1)
             {
-                var before = crystal.Atoms.Select(a => a.Atom.Select(p => (p.X, p.Y, p.Z)).ToArray()).ToArray(); // 261129Cl 追加 (コード 8)
+                // var before = crystal.Atoms.Select(a => a.Atom.Select(p => (p.X, p.Y, p.Z)).ToArray()).ToArray(); // 261129Cl 追加 (コード 8) // 261129Cl 変更前 (codex2 第 15 回の中: 座標だけ・null で落ちる)
+                // 261129Cl 変更 (コード 8、codex2 第 15 回の中): 等価位置の座標に加えて、それを作った対称操作の回転部分 (異方性の温度因子の変換に効く) も比べる。
+                //  未構築 (Atom や要素・操作が null) は「変わった」とみなす (null の鍵は SequenceEqual で一致しない)
+                static (double, double, double, (double, double, double), (double, double, double), (double, double, double))[] signature(Atoms a)
+                    => a.Atom == null || a.Atom.Any(p => p?.Operation == null) ? null
+                    : [.. a.Atom.Select(p => (p.X, p.Y, p.Z, p.Operation.ApplyMatrix(1, 0, 0), p.Operation.ApplyMatrix(0, 1, 0), p.Operation.ApplyMatrix(0, 0, 1)))];
+                var before = crystal.Atoms.Select(signature).ToArray();
                 foreach (var a in crystal.Atoms)
                     a.ResetSymmetry(SymmetrySeriesNumber);
-                // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の等価位置を作り直して実際に変わったときだけ、この結晶を使う解のキャッシュを捨てる
-                // (同じ結晶を設定し直すたびに捨てると、有効なキャッシュまで失う)
-                if (crystal.Atoms.Where((a, k) => !a.Atom.Select(p => (p.X, p.Y, p.Z)).SequenceEqual(before[k])).Any())
-                    crystal.NotifyStructureChanged();
+                // if (crystal.Atoms.Where((a, k) => !a.Atom.Select(p => (p.X, p.Y, p.Z)).SequenceEqual(before[k])).Any()) // 261129Cl 変更前 (2 行)
+                //     crystal.NotifyStructureChanged();
                 crystal.GetFormulaAndDensity();
+                // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の等価位置を作り直して実際に変わったときだけ、密度も整えた後に、この結晶を使う解のキャッシュを捨てる
+                // (同じ結晶を設定し直すたびに捨てると、有効なキャッシュまで失う)
+                if (crystal.Atoms.Where((a, k) => before[k] == null || signature(a) is not { } now || !now.SequenceEqual(before[k])).Any())
+                    crystal.NotifyStructureChanged();
                 SetToInterface();
             }
             CrystalChanged?.Invoke(this, EventArgs.Empty);
@@ -745,6 +753,9 @@ public partial class CrystalControl : UserControlBase
 
     private void resetToolStripMenuItem_Click(object sender, EventArgs e)
     {
+        // 261129Cl 追加 (codex2 第 15 回の低): 全部の原子がすでにリセット後と同じ (B 型・等方・0) なら何もしない (下の再設定は原子表の作り直し・各画面の EBSD マスターの破棄まで起こす)
+        if (crystal.Atoms.All(a => a.Dsf is { OriginalType: DiffuseScatteringFactor.Type.B, UseIso: true, Iso: 0, Iso_err: 0 }))
+            return;
         for (int i = 0; i < crystal.Atoms.Length; i++)
             crystal.Atoms[i].Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, 0, 0, null, null, Crystal.CellValue);
         // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の B を直接書き換えたので、この結晶を使う解のキャッシュを捨て、表と各画面へ反映する
@@ -797,6 +808,9 @@ public partial class CrystalControl : UserControlBase
     private void toSuperStructure(int _u, int _v, int _w)
     {
         GenerateFromInterface();
+        // 261129Cl 追加 (コード 8、codex2 第 15 回の中): 上で公開した結晶は書き換えず、複製を作業用にする (下の SetToInterface・GenerateFromInterface で新しい結晶に作り直す)。
+        //  以前は公開した結晶の空間群・格子・原子をその場で書き換え、その結晶の対称・逆格子・体積は古いままだった
+        crystal = (Crystal)crystal.Clone();
         crystal.SymmetrySeriesNumber = 1;
 
         // 261105Cl 追加: 温度因子の異方性テンソルを、各等価位置を作った対称操作と超構造の倍率で変換する (β' = M β Mᵀ、M = diag(1/u, 1/v, 1/w)·R)。
@@ -836,7 +850,7 @@ public partial class CrystalControl : UserControlBase
         crystal.B *= _v;
         crystal.C *= _w;
         crystal.Atoms = [.. temp_atoms];
-        crystal.NotifyStructureChanged(); // 261129Cl 追加 (コード 8): 公開済みの結晶の格子と原子を直接書き換えたので、この結晶を使う解のキャッシュを捨てる (下で新しい結晶に作り直す)
+        // crystal.NotifyStructureChanged(); // 261129Cl 変更前 (公開済みの結晶を書き換えていたので通知した。上で複製を作業用にしたので不要)
 
         SetToInterface(true);
         GenerateFromInterface();
