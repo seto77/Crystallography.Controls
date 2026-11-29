@@ -246,7 +246,8 @@ h, k, l 지수(비정수=분수 값 포함)를 주사할 수 있는 패널이
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Peng의 매개변수화(5개의 가우스 함수의 합)를 사용한 전자의 원자 산란 인자
-fe(s)입니다. 기본값이며 일반적으로 좋은 선택입니다.
+fe(s)입니다. 이 그래프에서 처음 표시됩니다.
+ReciPro의 전자 계산은 중성 원자에 Kirkland, 이온에 Peng을 사용합니다.
 전자의 경우 fe(s)는 원자의 정전 퍼텐셜과 관련되며, 여기에서의 단위는
 nm입니다.</value>
   </data>

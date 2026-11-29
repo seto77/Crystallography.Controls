@@ -1498,7 +1498,8 @@ high angle. Disabled when xraylib is unavailable.</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Electron atomic scattering factor fe(s) using Peng's parameterization (a sum of
-5 Gaussians). This is the default and a good general choice.
+5 Gaussians). This curve is shown first.
+ReciPro's electron calculations use Kirkland for neutral atoms and Peng for ions.
 For electrons fe(s) is related to the electrostatic potential of the atom; its unit
 here is nm.</value>
   </data>

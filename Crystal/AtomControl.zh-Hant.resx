@@ -214,12 +214,16 @@ B = 8π²·U，其中數值越大表示
   <data name="comboBoxScatteringFactorElectron.ToolTip" xml:space="preserve">
     <value>選擇用於此原子的電子繞射/影像模擬的
 電子散射因子條目 (離子荷電狀態與
-參數化，例如「Fe2+: HF」)。</value>
+參數化，例如「Fe2+: HF」)。
+計算中中性原子使用 Kirkland，離子使用 Peng
+（動力學計算中僅在開啟 使用離子散射因子 時按離子計算）。</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>選擇用於此原子的電子繞射/影像模擬的
 電子散射因子條目 (離子荷電狀態與
-參數化，例如「Fe2+: HF」)。</value>
+參數化，例如「Fe2+: HF」)。
+計算中中性原子使用 Kirkland，離子使用 Peng
+（動力學計算中僅在開啟 使用離子散射因子 時按離子計算）。</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>選擇用於此原子的 X射線繞射計算的

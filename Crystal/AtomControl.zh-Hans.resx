@@ -215,13 +215,17 @@ B = 8π²·U，其中数值
     <value>选择用于该原子电子衍射/像
 模拟的电子散射因子条目
 （离子荷电状态及参数化，
-如“Fe2+: HF”）。</value>
+如“Fe2+: HF”）。
+计算中中性原子使用 Kirkland，离子使用 Peng
+（动力学计算中仅在开启 使用离子散射因子 时按离子计算）。</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>选择用于该原子电子衍射/像
 模拟的电子散射因子条目
 （离子荷电状态及参数化，
-如“Fe2+: HF”）。</value>
+如“Fe2+: HF”）。
+计算中中性原子使用 Kirkland，离子使用 Peng
+（动力学计算中仅在开启 使用离子散射因子 时按离子计算）。</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>选择用于该原子 X 射线衍射计算的 X 射线散射

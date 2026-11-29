@@ -240,7 +240,8 @@ desvíe el electrón (mayor = dispersa más).</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Factor de dispersión atómica de electrones fe(s) usando la parametrización de Peng (una suma de
-5 gaussianas). Es la opción predeterminada y una buena elección general.
+5 gaussianas). Esta curva se muestra primero.
+Los cálculos de electrones de ReciPro usan Kirkland para los átomos neutros y Peng para los iones.
 Para electrones, fe(s) está relacionado con el potencial electrostático del átomo; aquí su unidad
 es nm.</value>
   </data>

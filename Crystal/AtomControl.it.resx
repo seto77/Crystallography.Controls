@@ -212,13 +212,17 @@ notazione i valori vengono convertiti.</value>
     <value>Seleziona la voce del fattore di diffusione elettronica
 (stato di carica ionica e parametrizzazione,
 es. "Fe2+: HF") usata per la simulazione di diffrazione
-/ immagine elettronica di questo atomo.</value>
+/ immagine elettronica di questo atomo.
+Gli atomi neutri sono calcolati con Kirkland, gli ioni con Peng
+(calcoli dinamici: solo se Usa fattori di diffusione ionici è attivo).</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>Seleziona la voce del fattore di diffusione elettronica
 (stato di carica ionica e parametrizzazione,
 es. "Fe2+: HF") usata per la simulazione di diffrazione
-/ immagine elettronica di questo atomo.</value>
+/ immagine elettronica di questo atomo.
+Gli atomi neutri sono calcolati con Kirkland, gli ioni con Peng
+(calcoli dinamici: solo se Usa fattori di diffusione ionici è attivo).</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>Seleziona la voce del fattore di diffusione dei raggi X (stato

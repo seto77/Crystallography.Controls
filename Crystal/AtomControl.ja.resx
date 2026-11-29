@@ -233,7 +233,9 @@
   <data name="comboBoxScatteringFactorElectron.ToolTip" xml:space="preserve">
     <value>この原子の電子線回折・像シミュレーションに
 用いる電子散乱因子（イオンの荷電状態と
-パラメータ化、例「Fe2+: HF」）を選択します。</value>
+パラメータ化、例「Fe2+: HF」）を選択します。
+計算では中性原子に Kirkland、イオンに Peng を使います
+(動力学計算では イオン散乱因子を使用 がオンのときだけイオン)。</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>この原子のX線回折計算に用いるX線散乱因子（イオンの
@@ -517,7 +519,9 @@ U（および等方性 B）は Å²、異方性 B は無次元です。</value>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>この原子の電子線回折・像シミュレーションに
 用いる電子散乱因子（イオンの荷電状態と
-パラメータ化、例「Fe2+: HF」）を選択します。</value>
+パラメータ化、例「Fe2+: HF」）を選択します。
+計算では中性原子に Kirkland、イオンに Peng を使います
+(動力学計算では イオン散乱因子を使用 がオンのときだけイオン)。</value>
   </data>
   <data name="label5.ToolTip" xml:space="preserve">
     <value>この原子のX線回折計算に用いるX線散乱因子（イオンの

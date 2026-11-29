@@ -215,13 +215,17 @@ der Notation werden die Werte umgerechnet.</value>
     <value>Wählt den Eintrag für den Elektronen-Streufaktor
 (Ionenladungszustand und Parametrisierung,
 z. B. "Fe2+: HF"), der für die Elektronen-
-beugung / Bildsimulation dieses Atoms verwendet wird.</value>
+beugung / Bildsimulation dieses Atoms verwendet wird.
+Neutrale Atome werden mit Kirkland, Ionen mit Peng berechnet
+(dynamische Rechnungen: nur wenn Ionische Streufaktoren verwenden aktiviert ist).</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>Wählt den Eintrag für den Elektronen-Streufaktor
 (Ionenladungszustand und Parametrisierung,
 z. B. "Fe2+: HF"), der für die Elektronen-
-beugung / Bildsimulation dieses Atoms verwendet wird.</value>
+beugung / Bildsimulation dieses Atoms verwendet wird.
+Neutrale Atome werden mit Kirkland, Ionen mit Peng berechnet
+(dynamische Rechnungen: nur wenn Ionische Streufaktoren verwenden aktiviert ist).</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>Wählt den Eintrag für den Röntgen-Streufaktor (Ionen-

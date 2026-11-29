@@ -269,7 +269,8 @@ xraylib が無い場合は無効です。</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Peng のパラメータ化(5つのガウス関数の和)による電子の原子散乱因子 fe(s)。
-既定で、汎用的に良い選択です。
+このグラフで最初に表示します。
+ReciPro の電子線の計算は、中性原子に Kirkland、イオンに Peng を使います。
 電子では fe(s) は原子の静電ポテンシャルに関係し、ここでの単位は nm です。</value>
   </data>
   <data name="radioButtonElectronKirkland.ToolTip" xml:space="preserve">

@@ -214,13 +214,17 @@ B = 8π²·U이며, 값이 클수록 열 진동이 강함을
     <value>이 원자의 전자 회절/이미지
 시뮬레이션에 사용되는 전자 산란 인자
 (이온의 전하 상태와 파라미터화, 예 "Fe2+: HF")를
-선택합니다.</value>
+선택합니다.
+계산에서는 중성 원자에 Kirkland, 이온에 Peng을 사용합니다
+(동역학적 계산에서는 이온 산란 인자 사용이 켜져 있을 때만 이온).</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>이 원자의 전자 회절/이미지
 시뮬레이션에 사용되는 전자 산란 인자
 (이온의 전하 상태와 파라미터화, 예 "Fe2+: HF")를
-선택합니다.</value>
+선택합니다.
+계산에서는 중성 원자에 Kirkland, 이온에 Peng을 사용합니다
+(동역학적 계산에서는 이온 산란 인자 사용이 켜져 있을 때만 이온).</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>이 원자의 X선 회절 계산에 사용되는 X선 산란 인자

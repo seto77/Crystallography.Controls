@@ -252,7 +252,8 @@ devii l'elettrone (maggiore = diffonde di più).</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Fattore di diffusione atomica per elettroni fe(s) con la parametrizzazione di Peng (una somma di
-5 gaussiane). Questa è quella predefinita ed è una buona scelta generale.
+5 gaussiane). Questa curva è mostrata per prima.
+I calcoli elettronici di ReciPro usano Kirkland per gli atomi neutri e Peng per gli ioni.
 Per gli elettroni fe(s) è legato al potenziale elettrostatico dell'atomo; la sua unità
 qui è nm.</value>
   </data>

@@ -215,13 +215,17 @@ a notação, os valores são convertidos.</value>
     <value>Seleciona a entrada de fator de espalhamento de elétrons
 (estado de carga iônica e parametrização,
 ex.: "Fe2+: HF") usada para a simulação de difração /
-imagem de elétrons deste átomo.</value>
+imagem de elétrons deste átomo.
+Átomos neutros são calculados com Kirkland e íons com Peng
+(cálculos dinâmicos: somente se Usar fatores de dispersão iônicos estiver ativado).</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>Seleciona a entrada de fator de espalhamento de elétrons
 (estado de carga iônica e parametrização,
 ex.: "Fe2+: HF") usada para a simulação de difração /
-imagem de elétrons deste átomo.</value>
+imagem de elétrons deste átomo.
+Átomos neutros são calculados com Kirkland e íons com Peng
+(cálculos dinâmicos: somente se Usar fatores de dispersão iônicos estiver ativado).</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>Seleciona a entrada de fator de espalhamento de raios X (estado

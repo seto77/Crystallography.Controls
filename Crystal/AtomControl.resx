@@ -3507,7 +3507,9 @@ for the X-ray diffraction calculation of this atom.</value>
     <value>Select the electron scattering-factor entry
 (ionic charge state and parametrization,
 e.g. "Fe2+: HF") used for the electron
-diffraction / image simulation of this atom.</value>
+diffraction / image simulation of this atom.
+Neutral atoms are calculated with Kirkland, ions with Peng
+(dynamical calculations: only when Use ionic scattering factors is on).</value>
   </data>
   <data name="&gt;&gt;comboBoxScatteringFactorElectron.Name" xml:space="preserve">
     <value>comboBoxScatteringFactorElectron</value>
@@ -3675,7 +3677,9 @@ abundance or a custom isotope composition.</value>
     <value>Select the electron scattering-factor entry
 (ionic charge state and parametrization,
 e.g. "Fe2+: HF") used for the electron
-diffraction / image simulation of this atom.</value>
+diffraction / image simulation of this atom.
+Neutral atoms are calculated with Kirkland, ions with Peng
+(dynamical calculations: only when Use ionic scattering factors is on).</value>
   </data>
   <data name="&gt;&gt;label4.Name" xml:space="preserve">
     <value>label4</value>

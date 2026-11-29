@@ -246,7 +246,8 @@ dévie l'électron (plus grand = diffuse davantage).</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Facteur de diffusion atomique des électrons fe(s) selon la paramétrisation de Peng (une somme de
-5 gaussiennes). C'est le réglage par défaut et un bon choix général.
+5 gaussiennes). Cette courbe est affichée en premier.
+Les calculs électroniques de ReciPro utilisent Kirkland pour les atomes neutres et Peng pour les ions.
 Pour les électrons, fe(s) est lié au potentiel électrostatique de l'atome ; son unité
 ici est le nm.</value>
   </data>

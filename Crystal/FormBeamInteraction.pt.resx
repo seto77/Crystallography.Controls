@@ -240,7 +240,8 @@ desvie o elétron (maior = espalha mais).</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Fator de espalhamento atômico de elétrons fe(s) usando a parametrização de Peng (uma soma de
-5 Gaussianas). Esta é a opção padrão e uma boa escolha geral.
+5 Gaussianas). Esta curva é mostrada primeiro.
+Os cálculos de elétrons do ReciPro usam Kirkland para átomos neutros e Peng para íons.
 Para elétrons fe(s) está relacionado ao potencial eletrostático do átomo; sua unidade
 aqui é nm.</value>
   </data>

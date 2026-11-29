@@ -252,7 +252,8 @@ Elektron ablenkt (größer = streut mehr).</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Atomarer Elektronen-Streufaktor fe(s) mit Pengs Parametrisierung (eine Summe aus
-5 Gauss-Funktionen). Dies ist die Standardeinstellung und eine gute allgemeine Wahl.
+5 Gauss-Funktionen). Diese Kurve wird zuerst angezeigt.
+Die Elektronenrechnungen von ReciPro verwenden für neutrale Atome Kirkland und für Ionen Peng.
 Für Elektronen ist fe(s) mit dem elektrostatischen Potential des Atoms verknüpft; seine Einheit
 ist hier nm.</value>
   </data>

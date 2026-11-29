@@ -249,7 +249,8 @@ h, k, l 指数——包括非整数（分数）值——而不仅限于
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>使用 Peng 参数化（5 个高斯函数之和）的电子原子散射因子
-fe(s)。这是默认值，也是良好的通用选择。
+fe(s)。此曲线首先显示。
+ReciPro 的电子计算对中性原子使用 Kirkland，对离子使用 Peng。
 对电子而言 fe(s) 与原子的静电势相关；其单位
 在此为 nm。</value>
   </data>

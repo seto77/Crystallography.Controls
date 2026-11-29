@@ -212,13 +212,17 @@ la notación, los valores se convierten.</value>
     <value>Selecciona la entrada del factor de dispersión de electrones
 (estado de carga iónica y parametrización,
 p. ej. "Fe2+: HF") usada para la simulación de difracción /
-imagen de electrones de este átomo.</value>
+imagen de electrones de este átomo.
+Los átomos neutros se calculan con Kirkland y los iones con Peng
+(cálculos dinámicos: solo si Usar factores de dispersión iónicos está activado).</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>Selecciona la entrada del factor de dispersión de electrones
 (estado de carga iónica y parametrización,
 p. ej. "Fe2+: HF") usada para la simulación de difracción /
-imagen de electrones de este átomo.</value>
+imagen de electrones de este átomo.
+Los átomos neutros se calculan con Kirkland y los iones con Peng
+(cálculos dinámicos: solo si Usar factores de dispersión iónicos está activado).</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>Selecciona la entrada del factor de dispersión de rayos X (estado

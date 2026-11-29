@@ -209,13 +209,17 @@ notation convertit les valeurs.</value>
     <value>Sélectionne l'entrée du facteur de diffusion des électrons
 (état de charge ionique et paramétrisation,
 par ex. « Fe2+: HF ») utilisée pour la simulation de
-diffraction électronique / d'image de cet atome.</value>
+diffraction électronique / d'image de cet atome.
+Les atomes neutres sont calculés avec Kirkland, les ions avec Peng
+(calculs dynamiques : seulement si Utiliser les facteurs de diffusion ioniques est activé).</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>Sélectionne l'entrée du facteur de diffusion des électrons
 (état de charge ionique et paramétrisation,
 par ex. « Fe2+: HF ») utilisée pour la simulation de
-diffraction électronique / d'image de cet atome.</value>
+diffraction électronique / d'image de cet atome.
+Les atomes neutres sont calculés avec Kirkland, les ions avec Peng
+(calculs dynamiques : seulement si Utiliser les facteurs de diffusion ioniques est activé).</value>
   </data>
   <data name="comboBoxScatteringFactorXray.ToolTip" xml:space="preserve">
     <value>Sélectionne l'entrée du facteur de diffusion des rayons X (état de
