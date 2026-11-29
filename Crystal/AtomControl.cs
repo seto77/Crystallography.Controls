@@ -566,10 +566,20 @@ public partial class AtomControl : UserControlBase
 
     public void CopyDebyeWaller(Atoms atoms, int i, bool onlySameElements)
     {
-        var others = onlySameElements
-            ? dataSet.DataTableAtom.GetAll().Where(a => a.AtomicNumber == atoms.AtomicNumber)
-            : dataSet.DataTableAtom.GetAll();
-        foreach (var a in others) a.Dsf = atoms.Dsf;
+        // 261129Cl 変更前 (4 行。表の原子は結晶リストの元の結晶の原子と同じオブジェクトのことがあり、元の結晶の B まで書き換えていた)
+        //var others = onlySameElements
+        //    ? dataSet.DataTableAtom.GetAll().Where(a => a.AtomicNumber == atoms.AtomicNumber)
+        //    : dataSet.DataTableAtom.GetAll();
+        //foreach (var a in others) a.Dsf = atoms.Dsf;
+        // 261129Cl 変更 (コード 8、codex2 第 13 回の B): ResetSymmetry と同じく、表の原子は複製して置き換える
+        for (int j = 0; j < table.Rows.Count; j++)
+        {
+            var a = table.Get(j);
+            if (onlySameElements && a.AtomicNumber != atoms.AtomicNumber) continue;
+            var copy = (Atoms)a.Clone();
+            copy.Dsf = atoms.Dsf;
+            table.Replace(copy, j);
+        }
         ItemsChanged?.Invoke(this, EventArgs.Empty);
     }
 

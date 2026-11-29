@@ -117,8 +117,13 @@ public partial class CrystalControl : UserControlBase
             // 原子位置チェック (strain control で選択した後、原子位置がおかしくなる問題の修正 (2017/05/29))
             if (crystal.ChemicalFormulaZ == 1)
             {
+                var before = crystal.Atoms.Select(a => a.Atom.Select(p => (p.X, p.Y, p.Z)).ToArray()).ToArray(); // 261129Cl 追加 (コード 8)
                 foreach (var a in crystal.Atoms)
                     a.ResetSymmetry(SymmetrySeriesNumber);
+                // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の等価位置を作り直して実際に変わったときだけ、この結晶を使う解のキャッシュを捨てる
+                // (同じ結晶を設定し直すたびに捨てると、有効なキャッシュまで失う)
+                if (crystal.Atoms.Where((a, k) => !a.Atom.Select(p => (p.X, p.Y, p.Z)).SequenceEqual(before[k])).Any())
+                    crystal.NotifyStructureChanged();
                 crystal.GetFormulaAndDensity();
                 SetToInterface();
             }
@@ -742,6 +747,10 @@ public partial class CrystalControl : UserControlBase
     {
         for (int i = 0; i < crystal.Atoms.Length; i++)
             crystal.Atoms[i].Dsf = new DiffuseScatteringFactor(DiffuseScatteringFactor.Type.B, true, 0, 0, null, null, Crystal.CellValue);
+        // 261129Cl 追加 (コード 8、codex2 第 13 回の B): 同じ結晶の B を直接書き換えたので、この結晶を使う解のキャッシュを捨て、表と各画面へ反映する
+        // (以前は表示も各画面も古い B のままだった。Revert cell constants と同じく Crystal を設定し直す)
+        crystal.NotifyStructureChanged();
+        Crystal = crystal;
     }
 
     private void revertCellConstantsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -827,6 +836,7 @@ public partial class CrystalControl : UserControlBase
         crystal.B *= _v;
         crystal.C *= _w;
         crystal.Atoms = [.. temp_atoms];
+        crystal.NotifyStructureChanged(); // 261129Cl 追加 (コード 8): 公開済みの結晶の格子と原子を直接書き換えたので、この結晶を使う解のキャッシュを捨てる (下で新しい結晶に作り直す)
 
         SetToInterface(true);
         GenerateFromInterface();
