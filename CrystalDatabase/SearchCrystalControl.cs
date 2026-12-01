@@ -265,7 +265,8 @@ public partial class SearchCrystalControl : UserControlBase
                 //if (flag && checkBoxDspacing.Checked) // 261111Cl 変更前
                 if (flag && searchDspacing) // 261111Cl 変更
                 {
-                    var dArray = cry.d;
+                    // var dArray = cry.d; // 261201Cl 変更前
+                    var dArray = ignoreScatteringFactor ? [] : cry.GetStrongLines(); // 261201Cl 変更 (cdb4): 粉末回折線から (Cu Kα で強い 16 本)
                     if (ignoreScatteringFactor)
                     {
                         var Values = cry.CellOnlyValue_nm_radian;

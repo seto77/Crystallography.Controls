@@ -36,7 +36,8 @@ public partial class CrystalDatabaseControl : UserControlBase
 
     // 260717Cl (/simplify): ReadCOD/DownloadCodWorker に散在していた同一リテラル (URL 2 箇所・パス連結 9 箇所) を集約。
     private const string CodUrlHeader = "https://github.com/seto77/CSManager/raw/master/COD/";
-    private static string CodDatabasePath => UserAppDataPath + "COD.cdb3";
+    // private static string CodDatabasePath => UserAppDataPath + "COD.cdb3"; // 261201Cl 変更前
+    private static string CodDatabasePath => UserAppDataPath + "COD.cdb4"; // 261201Cl 変更 (cdb4)
 
     // 261111Cl 追加: 読み込み・保存・COD の取得のどれかが進行中なら true (再入防止)。UI スレッドでだけ読み書きする。
     //  従来の BackgroundWorker では、読み込み中の ReadDatabase は黙って戻り、保存中の SaveDatabase は InvalidOperationException、読み込みと保存は同時に走れた。
@@ -181,14 +182,14 @@ public partial class CrystalDatabaseControl : UserControlBase
     //    ReadDatabaseWorker.RunWorkerAsync(filename);
     //}
 
-    /// <summary>データベース (*.cdb3) の読み込みを始めて、すぐに戻る (完了は待たない。従来と同じ)。
+    /// <summary>データベース (*.cdb4) の読み込みを始めて、すぐに戻る (完了は待たない。従来と同じ)。
     /// 261111Cl 変更: 互換のための薄い包み。本体は <see cref="ReadDatabaseAsync"/>。完了を待つときは ReadDatabaseAsync を await する。
     /// async void なので、ProgressChanged の受け手などで起きた例外は、従来 (RunWorkerCompleted) と同じく UI スレッドの未処理例外になる。</summary>
     public async void ReadDatabase(string filename) => await ReadDatabaseAsync(filename);
 
-    /// <summary>261111Cl 追加: データベース (*.cdb3) を読み込む。ファイルの読み込みと行の追加はワーカースレッドで行い、その間は束縛を止めて (Suspend) コントロールを無効にする。
+    /// <summary>261111Cl 追加: データベース (*.cdb4) を読み込む。ファイルの読み込みと行の追加はワーカースレッドで行い、その間は束縛を止めて (Suspend) コントロールを無効にする。
     /// 進捗は ProgressChanged で知らせ、progress を渡せばそこへも送る。読み込みの失敗はダイアログで知らせる (従来と同じ)。</summary>
-    /// <returns>読み込めたら true。失敗した、*.cdb3 でない、または別の読み込み・保存・COD の取得が進行中 (このときは何もしない) なら false。</returns>
+    /// <returns>読み込めたら true。失敗した、*.cdb4 でない、または別の読み込み・保存・COD の取得が進行中 (このときは何もしない) なら false。</returns>
     public async Task<bool> ReadDatabaseAsync(string filename, IProgress<(double Progress, string Message)> progress = null)
     {
         if (busy) return false; // 再入防止 (従来の ReadDatabase も読み込み中は黙って戻っていた)
@@ -230,7 +231,7 @@ public partial class CrystalDatabaseControl : UserControlBase
     //readonly Lock lockObj = new();
     //private void ReadDatabaseWorker_DoWork(object sender, DoWorkEventArgs e) // 261111Cl 変更前
     /// <summary>261111Cl 変更: 旧 ReadDatabaseWorker_DoWork の本体。ワーカースレッド (Task.Run) で動く。失敗は例外で返す (従来の e.Error)。</summary>
-    /// <returns>*.cdb3 を読んだら true (従来の e.Result = true)。それ以外のファイルは何もせず false。</returns>
+    /// <returns>*.cdb4 を読んだら true (従来の e.Result = true)。それ以外のファイルは何もせず false。</returns>
     private bool readDatabaseCore(string filename, IProgress<(double Progress, string Message)> progress)
     {
         //var filename = (string)e.Argument; // 261111Cl 変更前
@@ -239,7 +240,8 @@ public partial class CrystalDatabaseControl : UserControlBase
             sw.Restart();
             // 260712Cl 変更: ToLower() の一時文字列生成+CurrentCulture 依存を避け、序数比較の EndsWith に置換
             // if (filename.ToLower().EndsWith("cdb3")) // 260712Cl 変更前
-            if (filename.EndsWith("cdb3", StringComparison.OrdinalIgnoreCase))
+            // if (filename.EndsWith("cdb3", StringComparison.OrdinalIgnoreCase)) // 261201Cl 変更前
+            if (filename.EndsWith("cdb4", StringComparison.OrdinalIgnoreCase)) // 261201Cl 変更 (cdb4)。旧形式 (cdb3) は読まない
             {
                 using var fs = new FileStream(filename, FileMode.Open, FileAccess.Read);
                 int flag = readByte(fs), total = readInt(fs);
@@ -737,39 +739,48 @@ public partial class CrystalDatabaseControl : UserControlBase
         {
             // 全分割ファイルの MD5 を計算するので重い (従来は UI スレッドで計算していた)
             var (Valid, DataNum, FileNum, FileSizes, CheckSums) = await Task.Run(() => CheckDatabaseFiles(CodDatabasePath, true));
-            string urlHeader = CodUrlHeader;
-            if (Valid)
-            {//適切にダウンロードされている場合
-                bool? isLatest; //web上に新しいデータがあるかどうか。null は確かめられなかった場合 (WEB が落ちている等)
-                try { isLatest = (await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb3")).SequenceEqual(File.ReadAllBytes(CodDatabasePath)); } // ローカルは見出しだけの小さいファイル (従来と同じく同期で読む)
-                catch { isLatest = null; }
-
-                if (isLatest != false)
-                {//ローカルのCODが最新版の場合か、WEBが落ちている場合は、現状のCODを読み込む
-                    await readDatabaseCoreAsync(CodDatabasePath, progress);
-                    return true;
-                }
-                //更新版が存在する場合
-                var result = MessageBox.Show("Now, new database is available.\r\n  Download and load the new database: YES\r\n" +
-                    "  Use the current database: No\r\n  Cancel database loading: Cancel", "  New database is available", MessageBoxButtons.YesNoCancel);
-
-                if (result == DialogResult.No) //Noの場合 (更新せずに現状を読み込む場合)
-                {
-                    await readDatabaseCoreAsync(CodDatabasePath, progress);
-                    // 261111Cl 修正: 従来は読み込んだのに false を返していた。呼び出し元 (COD のチェックボックス) がチェックを外して COD_Has_Read も立てず、
-                    //  COD の行は表に入ったまま検索では隠れ、もう一度チェックすると同じ行が二重に読み込まれた。
-                    return true;
-                }
-                if (result == DialogResult.Cancel)
-                    return false;
-            }
-            else//CODデータが存在しないか、適切でない場合
+            // 261201Cl 変更 (作者の方針「利用者には常に最新版」): 手元が無い・壊れている・GitHub の見出しと違うときは、尋ねずにダウンロードする。
+            //  見出しを確かめられない (つながらない) ときは、手元が正しければそれを読む
+            byte[] latest = null;
+            try { latest = await httpClient.GetByteArrayAsync(CodUrlHeader + "COD.cdb4"); } catch { }
+            if (Valid && (latest == null || latest.SequenceEqual(File.ReadAllBytes(CodDatabasePath)))) // ローカルは見出しだけの小さいファイル
             {
-                if (MessageBox.Show("Local COD database is missing.\r\n  Do you download the new database now ?", "Local COD database is missing.",
-                    MessageBoxButtons.YesNo) == DialogResult.No)
-                    return false;
+                await readDatabaseCoreAsync(CodDatabasePath, progress);
+                return true;
             }
+            // 261201Cl 変更前 (更新するかどうかを尋ねていた)
+            //string urlHeader = CodUrlHeader;
+            //if (Valid)
+            //{//適切にダウンロードされている場合
+            //    bool? isLatest; //web上に新しいデータがあるかどうか。null は確かめられなかった場合 (WEB が落ちている等)
+            //    try { isLatest = (await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb3")).SequenceEqual(File.ReadAllBytes(CodDatabasePath)); } // ローカルは見出しだけの小さいファイル (従来と同じく同期で読む)
+            //    catch { isLatest = null; }
 
+            //    if (isLatest != false)
+            //    {//ローカルのCODが最新版の場合か、WEBが落ちている場合は、現状のCODを読み込む
+            //        await readDatabaseCoreAsync(CodDatabasePath, progress);
+            //        return true;
+            //    }
+            //    //更新版が存在する場合
+            //    var result = MessageBox.Show("Now, new database is available.\r\n  Download and load the new database: YES\r\n" +
+            //        "  Use the current database: No\r\n  Cancel database loading: Cancel", "  New database is available", MessageBoxButtons.YesNoCancel);
+
+            //    if (result == DialogResult.No) //Noの場合 (更新せずに現状を読み込む場合)
+            //    {
+            //        await readDatabaseCoreAsync(CodDatabasePath, progress);
+            //        // 261111Cl 修正: 従来は読み込んだのに false を返していた。呼び出し元 (COD のチェックボックス) がチェックを外して COD_Has_Read も立てず、
+            //        //  COD の行は表に入ったまま検索では隠れ、もう一度チェックすると同じ行が二重に読み込まれた。
+            //        return true;
+            //    }
+            //    if (result == DialogResult.Cancel)
+            //        return false;
+            //}
+            //else//CODデータが存在しないか、適切でない場合
+            //{
+            //    if (MessageBox.Show("Local COD database is missing.\r\n  Do you download the new database now ?", "Local COD database is missing.",
+            //        MessageBoxButtons.YesNo) == DialogResult.No)
+            //        return false;
+            //}
             //ここまでくる場合は、CODデータが存在しないか、更新する場合。CODをダウンロードする
             var reporter = new Progress<(double Progress, string Message)>(v => notifyProgress(progress, v.Progress, v.Message));
             try { await Task.Run(() => downloadCodCoreAsync(reporter)); }
@@ -803,8 +814,9 @@ public partial class CrystalDatabaseControl : UserControlBase
             //260317Cl WebClient→HttpClient
             //new WebClient().DownloadFile(new Uri(urlHeader + "COD.cdb3"), CodDatabasePath);
             //var cdb3Data = httpClient.GetByteArrayAsync(urlHeader + "COD.cdb3").Result; // 261111Cl 変更前
-            var cdb3Data = await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb3"); // 261111Cl
-            File.WriteAllBytes(CodDatabasePath, cdb3Data);
+            // var cdb3Data = await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb3"); // 261111Cl // 261201Cl 変更前 (2 行)
+            // File.WriteAllBytes(CodDatabasePath, cdb3Data);
+            File.WriteAllBytes(CodDatabasePath, await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb4")); // 261201Cl 変更 (cdb4)
 
             Directory.CreateDirectory(UserAppDataPath + "COD");
 
@@ -910,6 +922,7 @@ public partial class CrystalDatabaseControl : UserControlBase
 
     public void AddCrystal(Crystal2 crystal2)
     {
+        setPowderLines(crystal2); // 261201Cl 追加 (cdb4)
         Table.Add(crystal2);
     }
 
@@ -935,8 +948,16 @@ public partial class CrystalDatabaseControl : UserControlBase
         dataGridView.AutoSizeRowsMode = originalAutoSizeRowsMode;
     }
 
+    /// <summary>261201Cl 追加 (cdb4): 粉末回折線がまだ無ければ作る (編集欄・CIF などから 1 件ずつ足すとき)</summary>
+    private static void setPowderLines(Crystal2 crystal2)
+    {
+        if (crystal2 is { lineD: null } && crystal2.ToCrystal() is { } c)
+            (crystal2.lineD, crystal2.lineI) = c.GetPowderLines();
+    }
+
     public void ChangeCrystal(Crystal2 crystal2)
     {
+        setPowderLines(crystal2); // 261201Cl 追加 (cdb4)
         int i = bindingSource.IndexOf(bindingSource.Current);
         if (i < 0)
             AddCrystal(crystal2);
@@ -1068,7 +1089,8 @@ public partial class CrystalDatabaseControl : UserControlBase
             {
                 AMCSD_Has_Read = true; // 従来どおり、読み込みを始めた時点で立てる (失敗しても読み直さない)
                 var searchAfterLoading = Table.Rows.Count > 0; // ワーカーが動く前に UI スレッドで数える
-                loading = ReadDatabaseAsync(UserAppDataPath + "AMCSD.cdb3");
+                // loading = ReadDatabaseAsync(UserAppDataPath + "AMCSD.cdb3"); // 261201Cl 変更前
+                loading = ReadDatabaseAsync(UserAppDataPath + "AMCSD.cdb4"); // 261201Cl 変更 (cdb4)
                 if (searchAfterLoading)
                     await loading;
             }
