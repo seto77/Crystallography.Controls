@@ -80,8 +80,8 @@ Mineralogist Crystal Structure Database) an.</value>
   </data>
   <data name="checkBoxCOD.ToolTip" xml:space="preserve">
     <value>Lädt und zeigt Einträge aus der COD
-(Crystallography Open Database) an; lädt sie aus
-dem Web herunter, falls sie lokal nicht vorhanden ist.</value>
+(Crystallography Open Database) an; lädt sie aus dem Web
+herunter, falls sie lokal fehlt oder nicht aktuell ist.</value>
   </data>
   <data name="dataGridView.ToolTip" xml:space="preserve">
     <value>Liste der Kristalle in der Datenbank; wählen Sie

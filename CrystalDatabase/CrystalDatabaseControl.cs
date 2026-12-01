@@ -744,10 +744,7 @@ public partial class CrystalDatabaseControl : UserControlBase
             byte[] latest = null;
             try { latest = await httpClient.GetByteArrayAsync(CodUrlHeader + "COD.cdb4"); } catch { }
             if (Valid && (latest == null || latest.SequenceEqual(File.ReadAllBytes(CodDatabasePath)))) // ローカルは見出しだけの小さいファイル
-            {
-                await readDatabaseCoreAsync(CodDatabasePath, progress);
-                return true;
-            }
+                return await readDatabaseCoreAsync(CodDatabasePath, progress);
             // 261201Cl 変更前 (更新するかどうかを尋ねていた)
             //string urlHeader = CodUrlHeader;
             //if (Valid)
@@ -791,8 +788,8 @@ public partial class CrystalDatabaseControl : UserControlBase
                 //  読み込まずに false を返す (チェックが外れ、もう一度チェックすればやり直せる)。
                 return false;
             }
-            await readDatabaseCoreAsync(CodDatabasePath, progress);
-            return true;
+            // await readDatabaseCoreAsync(CodDatabasePath, progress); return true; // 261201Cl 変更前
+            return await readDatabaseCoreAsync(CodDatabasePath, progress); // 261201Cl 変更: 読み込みの失敗を、読めたことにしない
         }
         finally { busy = false; }
     }
@@ -859,6 +856,8 @@ public partial class CrystalDatabaseControl : UserControlBase
 
             //Task.WaitAll(tasks); // 261111Cl 変更前
             await Task.WhenAll(tasks); // 261111Cl
+            if (!CheckDatabaseFiles(CodDatabasePath, true).Valid) // 261201Cl 追加: 取得した分割を見出しの MD5 と照合する (配布元の更新の途中で取ったときなど)
+                throw new InvalidDataException("The downloaded COD files do not match the header.");
         }
         //catch // 261111Cl 変更前: ワーカースレッドから MessageBox を出していた
         //{
@@ -912,10 +911,16 @@ public partial class CrystalDatabaseControl : UserControlBase
     #region 結晶の追加、削除、変更
     /// <summary>261111Cl 追加: 重い Crystal2.Serialize だけを並列に行い、行の作成 (NewRow・列の設定) と Rows.Add は直列に、配列の順で行う。
     /// 従来は PLINQ のスレッドが CreateRow (列への設定) を並列に、同時に消費側が Rows.Add をしていた (DataTable はスレッド非安全)。</summary>
-    private void addRowsInOrder(Crystal2[] crystals)
+    // private void addRowsInOrder(Crystal2[] crystals) // 261201Cl 変更前
+    private void addRowsInOrder(Crystal2[] crystals, bool addLines = false)
     {
         var serialized = new byte[crystals.Length][];
-        Parallel.For(0, crystals.Length, i => serialized[i] = Crystal2.Serialize(crystals[i]));
+        // Parallel.For(0, crystals.Length, i => serialized[i] = Crystal2.Serialize(crystals[i])); // 261201Cl 変更前
+        Parallel.For(0, crystals.Length, i =>
+        {
+            if (addLines) setPowderLines(crystals[i]); // 261201Cl 追加 (cdb4)
+            serialized[i] = Crystal2.Serialize(crystals[i]);
+        });
         for (int i = 0; i < crystals.Length; i++)
             Table.Rows.Add(Table.CreateRow(crystals[i], serialized[i]));
     }
@@ -941,7 +946,7 @@ public partial class CrystalDatabaseControl : UserControlBase
         //foreach (var r in crystal2.AsParallel().Where(e => e != null).Select(e => Table.CreateRow(e, Crystal2.Serialize(e)))) // 261105Cl 変更前
         //foreach (var r in crystal2.AsParallel().AsOrdered().Where(e => e != null).Select(e => Table.CreateRow(e, Crystal2.Serialize(e)))) // 261105Cl 修正: ReadDatabase と同じく、渡された順に入れる (CSManager の一括取り込みで順番が実行ごとに変わっていた) // 261111Cl 変更前
         //    Table.Rows.Add(r); // 261111Cl 変更前
-        addRowsInOrder([.. crystal2.Where(e => e != null)]); // 261111Cl 変更: 渡された順のまま。並列は Serialize だけ
+        addRowsInOrder([.. crystal2.Where(e => e != null)], true); // 261201Cl 変更 (cdb4): 線の無い結晶には線を作る // 261111Cl 変更: 渡された順のまま。並列は Serialize だけ
 
         dataGridView.DataMember = originalDataMember;
         dataGridView.AutoSizeColumnsMode = originalAutoSizeColumnsMode;
@@ -951,8 +956,12 @@ public partial class CrystalDatabaseControl : UserControlBase
     /// <summary>261201Cl 追加 (cdb4): 粉末回折線がまだ無ければ作る (編集欄・CIF などから 1 件ずつ足すとき)</summary>
     private static void setPowderLines(Crystal2 crystal2)
     {
-        if (crystal2 is { lineD: null } && crystal2.ToCrystal() is { } c)
-            (crystal2.lineD, crystal2.lineI) = c.GetPowderLines();
+        try
+        {
+            if (crystal2 is { lineD: null } && crystal2.ToCrystal() is { } c)
+                (crystal2.lineD, crystal2.lineI) = c.GetPowderLines();
+        }
+        catch { } // 計算できない結晶は、線なしで入れる
     }
 
     public void ChangeCrystal(Crystal2 crystal2)

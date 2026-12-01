@@ -126,8 +126,8 @@ Database) のデータを読み込み、結晶一覧に表示します。</value
   </data>
   <data name="checkBoxCOD.ToolTip" xml:space="preserve">
     <value>COD (Crystallography Open Database) のデータ
-を読み込み、結晶一覧に表示します。ローカルに
-無い場合は Web からダウンロードします。</value>
+を読み込み、結晶一覧に表示します。手元に無い、
+または最新でない場合は Web からダウンロードします。</value>
   </data>
   <data name="dataGridView.ToolTip" xml:space="preserve">
     <value>データベース内の結晶の一覧表です。行を選択すると、その

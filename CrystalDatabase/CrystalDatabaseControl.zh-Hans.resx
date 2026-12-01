@@ -81,7 +81,7 @@ Database）加载并显示条目。</value>
   <data name="checkBoxCOD.ToolTip" xml:space="preserve">
     <value>从 COD（Crystallography Open Database）
 加载并显示条目；若本地不存在
-则从网络下载。</value>
+或不是最新，则从网络下载。</value>
   </data>
   <data name="dataGridView.ToolTip" xml:space="preserve">
     <value>数据库中的晶体列表；选择某一

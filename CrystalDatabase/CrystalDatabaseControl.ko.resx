@@ -80,8 +80,8 @@ Database)의 항목을 읽어들여 표시합니다.</value>
   </data>
   <data name="checkBoxCOD.ToolTip" xml:space="preserve">
     <value>COD (Crystallography Open Database)의 항목을
-읽어들여 표시합니다. 로컬에 없는 경우
-Web에서 다운로드합니다.</value>
+읽어들여 표시합니다. 로컬에 없거나
+최신이 아니면 Web에서 다운로드합니다.</value>
   </data>
   <data name="dataGridView.ToolTip" xml:space="preserve">
     <value>데이터베이스 내 결정 목록입니다. 행을 선택하면

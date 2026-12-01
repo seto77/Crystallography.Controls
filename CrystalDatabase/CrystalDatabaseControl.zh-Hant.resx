@@ -80,8 +80,8 @@ Mineralogist Crystal Structure Database) 的條目。</value>
   </data>
   <data name="checkBoxCOD.ToolTip" xml:space="preserve">
     <value>載入並顯示 COD (Crystallography Open
-Database) 的條目；若本機尚無資料，
-則會從網路下載。</value>
+Database) 的條目；若本機尚無資料
+或並非最新，則會從網路下載。</value>
   </data>
   <data name="dataGridView.ToolTip" xml:space="preserve">
     <value>資料庫中的晶體清單；選取某一列
