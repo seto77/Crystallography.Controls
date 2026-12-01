@@ -207,8 +207,14 @@ public partial class CrystalDatabaseControl : UserControlBase
         var reporter = new Progress<(double Progress, string Message)>(v => notifyProgress(progress, v.Progress, v.Message));
         Exception error = null;
         var read = false;
+        var rows = Table.Rows.Count; // 261202Cl 追加
         try { read = await Task.Run(() => readDatabaseCore(filename, reporter)); }
-        catch (Exception ex) { error = ex; }
+        catch (Exception ex)
+        {
+            error = ex;
+            while (Table.Rows.Count > rows) // 261202Cl 追加: 途中まで読んだ行を残さない (残すと、読み直したときに二重になる)
+                Table.Rows.RemoveAt(Table.Rows.Count - 1);
+        }
 
         // 以下は旧 ReadDatabaseWorker_RunWorkerCompleted と同じ処理を同じ順で行う
         if (error != null)
@@ -272,7 +278,8 @@ public partial class CrystalDatabaseControl : UserControlBase
                         .Select(i => $"{filename[..^5]}\\{Path.GetFileNameWithoutExtension(filename)}.{i:000}").ToList();
                     fileNames.ForEach(fn =>
                     {
-                        using var stream = new FileStream(fn, FileMode.Open);
+                        // using var stream = new FileStream(fn, FileMode.Open); // 261202Cl 変更前
+                        using var stream = new FileStream(fn, FileMode.Open, FileAccess.Read); // 261202Cl 変更: 読むだけ (同じ COD を読んでいる別のアプリとぶつからない)
                         while (stream.Length != stream.Position)
                         {
                             //deserialize(stream).AsParallel().Select(Table.CreateRow).ToList().ForEach(Table.Rows.Add);//この書き方だとメモリ使用量が増える
@@ -593,7 +600,8 @@ public partial class CrystalDatabaseControl : UserControlBase
             if (File.Exists(filename))
             {
                 //データ個数、ファイル数を取得
-                using (var fs = new FileStream(filename, FileMode.Open))
+                // using (var fs = new FileStream(filename, FileMode.Open)) // 261202Cl 変更前
+                using (var fs = new FileStream(filename, FileMode.Open, FileAccess.Read)) // 261202Cl 変更: 読むだけ
                 {
                     var head = readByte(fs);
                     dataNum = readInt(fs);
@@ -632,7 +640,8 @@ public partial class CrystalDatabaseControl : UserControlBase
     {
         if (!File.Exists(path))
             return null;
-        using var fs = new FileStream(path, FileMode.Open);
+        // using var fs = new FileStream(path, FileMode.Open); // 261202Cl 変更前
+        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read); // 261202Cl 変更: 読むだけ (別のアプリが読んでいるだけで「壊れている」と判定し、ダウンロードを始めていた)
         // 260712Cl 変更: MD5.Create() は IDisposable を返すが未 Dispose だった。静的 MD5.HashData(Stream) で同一ハッシュを算出しつつ破棄漏れを解消。
         // return MD5.Create().ComputeHash(fs); // 260712Cl 変更前
         return MD5.HashData(fs);
