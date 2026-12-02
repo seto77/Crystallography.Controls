@@ -251,6 +251,7 @@ public partial class CrystalDatabaseControl : UserControlBase
             {
                 using var fs = new FileStream(filename, FileMode.Open, FileAccess.Read);
                 int flag = readByte(fs), total = readInt(fs);
+                var rowsAtStart = Table.Rows.Count; // 261202Cl 追加
                 Table.BeginLoadData(); //260322Cl 追加 DataTable一括読み込み高速化
                 try //260322Cl 追加
                 {
@@ -297,6 +298,8 @@ public partial class CrystalDatabaseControl : UserControlBase
                 }
                 } //260322Cl 追加
                 finally { Table.EndLoadData(); } //260322Cl 追加
+                if (Table.Rows.Count - rowsAtStart != total) // 261202Cl 追加 (作者の決定、codex2 第 4 回): 読めた件数が見出しの件数と合わなければ失敗 (行は呼び出し側で除く)
+                    throw new InvalidDataException($"The database {Path.GetFileName(filename)} holds {Table.Rows.Count - rowsAtStart} entries, but its header says {total}.");
             }
             else
                 //return; // 261111Cl 変更前
@@ -606,6 +609,8 @@ public partial class CrystalDatabaseControl : UserControlBase
                     var head = readByte(fs);
                     dataNum = readInt(fs);
                     fileNum = readInt(fs);
+                    if (head != 200 || dataNum <= 0 || fileNum <= 0 || fs.Length != 9 + 24L * fileNum) // 261202Cl 追加 (作者の決定、codex2 第 4 回): 分割の見出しの形 (旗・件数・分割数・長さ)。旧は「分割 0 個」の見出しを正しいとみなし、0 件の読み込みを成功にした
+                        return (false, 0, 0, null, null);
 
                     fileSizes = new long[fileNum];
                     for (int i = 0; i < fileNum; i++)
