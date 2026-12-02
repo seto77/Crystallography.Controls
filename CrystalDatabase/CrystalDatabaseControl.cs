@@ -842,6 +842,12 @@ public partial class CrystalDatabaseControl : UserControlBase
                 var filePath = $"{UserAppDataPath}COD\\COD.{_i:000}";
                 tasks[_i] = Task.Run(async () =>
                 {
+                    if (checkMD5(filePath, CheckSums[_i])) // 261202Cl 追加 (作者の決定): 手元の分割が見出しと一致すれば取らない (途中で切れた取得の続き。全部で約 970 MB)
+                    {
+                        current[_i] = FileSizes[_i];
+                        Interlocked.Increment(ref completedCount);
+                        return;
+                    }
                     using var response = await httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
                     response.EnsureSuccessStatusCode();
                     using var contentStream = await response.Content.ReadAsStreamAsync();
