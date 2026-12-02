@@ -121,9 +121,6 @@ public partial class HorizontalAxisUserControl : UserControlBase
                 radioButtonTOF.Checked = true;
             else if (value == HorizontalAxis.WaveNumber)
                 radioButtonWavenumber.Checked = true;
-            else if (value == HorizontalAxis.None) // 261202Cl 追加 (作者の決定、PDIndexer の便り r6 ①): 軸を選ばない (Radial の方位角を表示するとき)。旧は無視して前の軸のままだった
-                foreach (var r in new[] { radioButtonTwoTheta, radioButtonDspacing, radioButtonWavenumber, radioButtonEnergy, radioButtonTOF })
-                    r.Checked = false;
 
             RaiseAxisPropertyChanged();
         }

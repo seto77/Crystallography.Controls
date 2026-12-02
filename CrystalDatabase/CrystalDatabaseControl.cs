@@ -207,13 +207,18 @@ public partial class CrystalDatabaseControl : UserControlBase
         var reporter = new Progress<(double Progress, string Message)>(v => notifyProgress(progress, v.Progress, v.Message));
         Exception error = null;
         var read = false;
-        var rows = Table.Rows.Count; // 261202Cl 追加
-        try { read = await Task.Run(() => readDatabaseCore(filename, reporter)); }
+        // var rows = Table.Rows.Count; // 261202Cl 追加 // 261202Cl 変更前 (1 時間より前。下の除き方も)
+        var added = new List<DataRow>(); // 261202Cl 変更 (codex2 第 5 回の中 2): この読み込みで足した行 (読み込みの間に別の経路で足した行と区別する)
+        // try { read = await Task.Run(() => readDatabaseCore(filename, reporter)); } // 261202Cl 変更前
+        try { read = await Task.Run(() => readDatabaseCore(filename, reporter, added)); }
         catch (Exception ex)
         {
             error = ex;
-            while (Table.Rows.Count > rows) // 261202Cl 追加: 途中まで読んだ行を残さない (残すと、読み直したときに二重になる)
-                Table.Rows.RemoveAt(Table.Rows.Count - 1);
+            // while (Table.Rows.Count > rows) // 261202Cl 追加: 途中まで読んだ行を残さない (残すと、読み直したときに二重になる) // 261202Cl 変更前 (2 行): 読み込みの間に足した行まで消えた
+            //     Table.Rows.RemoveAt(Table.Rows.Count - 1);
+            for (int i = added.Count - 1; i >= 0; i--) // 261202Cl 変更: 途中まで読んだ行だけを除く (残すと、読み直したときに二重になる)
+                if (added[i].RowState != DataRowState.Detached)
+                    Table.Rows.Remove(added[i]);
         }
 
         // 以下は旧 ReadDatabaseWorker_RunWorkerCompleted と同じ処理を同じ順で行う
@@ -238,8 +243,10 @@ public partial class CrystalDatabaseControl : UserControlBase
     //private void ReadDatabaseWorker_DoWork(object sender, DoWorkEventArgs e) // 261111Cl 変更前
     /// <summary>261111Cl 変更: 旧 ReadDatabaseWorker_DoWork の本体。ワーカースレッド (Task.Run) で動く。失敗は例外で返す (従来の e.Error)。</summary>
     /// <returns>*.cdb4 を読んだら true (従来の e.Result = true)。それ以外のファイルは何もせず false。</returns>
-    private bool readDatabaseCore(string filename, IProgress<(double Progress, string Message)> progress)
+    // private bool readDatabaseCore(string filename, IProgress<(double Progress, string Message)> progress) // 261202Cl 変更前
+    private bool readDatabaseCore(string filename, IProgress<(double Progress, string Message)> progress, List<DataRow> added = null) // 261202Cl 変更: added = この読み込みで足した行
     {
+        added ??= []; // 261202Cl 追加
         //var filename = (string)e.Argument; // 261111Cl 変更前
         //try // 261111Cl 変更前: 例外はワーカーで MessageBox を出さず、RunWorkerCompleted の e.Error で UI スレッドから知らせる
         { // 261111Cl (旧 try の中身。インデントは据え置き)
@@ -251,10 +258,11 @@ public partial class CrystalDatabaseControl : UserControlBase
             {
                 using var fs = new FileStream(filename, FileMode.Open, FileAccess.Read);
                 int flag = readByte(fs), total = readInt(fs);
-                var rowsAtStart = Table.Rows.Count; // 261202Cl 追加
                 Table.BeginLoadData(); //260322Cl 追加 DataTable一括読み込み高速化
                 try //260322Cl 追加
                 {
+                if (flag is not 100 and not 200) // 261202Cl 追加 (codex2 第 5 回の低 3): 知らない形式 (件数 0 のときに成功にしていた)
+                    throw new InvalidDataException($"The database {Path.GetFileName(filename)} has an unknown format ({flag}).");
                 if (flag == 100)//単一ファイルの時
                 {
                     while (fs.Length != fs.Position)
@@ -265,7 +273,7 @@ public partial class CrystalDatabaseControl : UserControlBase
                         //foreach (var r in deserialize(fs).AsParallel().Select(r => Table.CreateRow(r, Crystal2.Serialize(r)))) // 261105Cl 変更前
                         //foreach (var r in deserialize(fs).AsParallel().AsOrdered().Select(r => Table.CreateRow(r, Crystal2.Serialize(r)))) // 261105Cl // 261111Cl 変更前
                         //    Table.Rows.Add(r); // 261111Cl 変更前
-                        addRowsInOrder(deserialize(fs)); // 261111Cl 変更: 並列は Serialize だけ。行の作成と追加は直列 (DataTable はスレッド非安全)
+                        addRowsInOrder(deserialize(fs), added: added); // 261202Cl added を足した。261111Cl 変更: 並列は Serialize だけ。行の作成と追加は直列 (DataTable はスレッド非安全)
                         //ReadDatabaseWorker.ReportProgress(0, report(Table.Rows.Count, total, sw.ElapsedMilliseconds, "Loading database...")); // 261111Cl 変更前
                         progress.Report(report(Table.Rows.Count, total, sw.ElapsedMilliseconds, "Loading database...")); // 261111Cl
                     }
@@ -287,7 +295,7 @@ public partial class CrystalDatabaseControl : UserControlBase
                             //foreach (var row in deserialize(stream).AsParallel().Select(r => Table.CreateRow(r, Crystal2.Serialize(r)))) // 261105Cl 変更前
                             //foreach (var row in deserialize(stream).AsParallel().AsOrdered().Select(r => Table.CreateRow(r, Crystal2.Serialize(r)))) // 261105Cl: 上と同じくファイルの順に入れる // 261111Cl 変更前
                             //    Table.Add(row); // 261111Cl 変更前
-                            addRowsInOrder(deserialize(stream)); // 261111Cl 変更: 上と同じ
+                            addRowsInOrder(deserialize(stream), added: added); // 261202Cl added を足した。261111Cl 変更: 上と同じ
 
                             //ReadDatabaseWorker.ReportProgress(0, report(Table.Rows.Count, total, sw.ElapsedMilliseconds, "Loading database...")); // 261111Cl 変更前
                             progress.Report(report(Table.Rows.Count, total, sw.ElapsedMilliseconds, "Loading database...")); // 261111Cl
@@ -298,8 +306,8 @@ public partial class CrystalDatabaseControl : UserControlBase
                 }
                 } //260322Cl 追加
                 finally { Table.EndLoadData(); } //260322Cl 追加
-                if (Table.Rows.Count - rowsAtStart != total) // 261202Cl 追加 (作者の決定、codex2 第 4 回): 読めた件数が見出しの件数と合わなければ失敗 (行は呼び出し側で除く)
-                    throw new InvalidDataException($"The database {Path.GetFileName(filename)} holds {Table.Rows.Count - rowsAtStart} entries, but its header says {total}.");
+                if (added.Count != total) // 261202Cl 追加 (作者の決定、codex2 第 4 回・第 5 回): この読み込みで足した件数が見出しの件数と合わなければ失敗 (行は呼び出し側で除く)
+                    throw new InvalidDataException($"The database {Path.GetFileName(filename)} holds {added.Count} entries, but its header says {total}.");
             }
             else
                 //return; // 261111Cl 変更前
@@ -827,7 +835,12 @@ public partial class CrystalDatabaseControl : UserControlBase
             //var cdb3Data = httpClient.GetByteArrayAsync(urlHeader + "COD.cdb3").Result; // 261111Cl 変更前
             // var cdb3Data = await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb3"); // 261111Cl // 261201Cl 変更前 (2 行)
             // File.WriteAllBytes(CodDatabasePath, cdb3Data);
-            File.WriteAllBytes(CodDatabasePath, await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb4")); // 261201Cl 変更 (cdb4)
+            // File.WriteAllBytes(CodDatabasePath, await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb4")); // 261201Cl 変更 (cdb4) // 261202Cl 変更前
+            // 261202Cl 変更 (codex2 第 5 回の中 3): 取った見出しの形 (旗 200・件数・分割数・長さ) を確かめてから書く。壊れた見出しで手元の正しい見出しを上書きしない
+            var header = await httpClient.GetByteArrayAsync(urlHeader + "COD.cdb4");
+            if (!(header.Length >= 9 && header[0] == 200 && BitConverter.ToInt32(header, 1) > 0 && BitConverter.ToInt32(header, 5) is var parts && parts > 0 && header.Length == 9 + 24L * parts))
+                throw new InvalidDataException("The downloaded COD header is broken.");
+            File.WriteAllBytes(CodDatabasePath, header);
 
             Directory.CreateDirectory(UserAppDataPath + "COD");
 
@@ -932,7 +945,8 @@ public partial class CrystalDatabaseControl : UserControlBase
     /// <summary>261111Cl 追加: 重い Crystal2.Serialize だけを並列に行い、行の作成 (NewRow・列の設定) と Rows.Add は直列に、配列の順で行う。
     /// 従来は PLINQ のスレッドが CreateRow (列への設定) を並列に、同時に消費側が Rows.Add をしていた (DataTable はスレッド非安全)。</summary>
     // private void addRowsInOrder(Crystal2[] crystals) // 261201Cl 変更前
-    private void addRowsInOrder(Crystal2[] crystals, bool addLines = false)
+    // private void addRowsInOrder(Crystal2[] crystals, bool addLines = false) // 261202Cl 変更前
+    private void addRowsInOrder(Crystal2[] crystals, bool addLines = false, List<DataRow> added = null) // 261202Cl 変更: added に足した行を記録する
     {
         var serialized = new byte[crystals.Length][];
         // Parallel.For(0, crystals.Length, i => serialized[i] = Crystal2.Serialize(crystals[i])); // 261201Cl 変更前
@@ -942,7 +956,12 @@ public partial class CrystalDatabaseControl : UserControlBase
             serialized[i] = Crystal2.Serialize(crystals[i]);
         });
         for (int i = 0; i < crystals.Length; i++)
-            Table.Rows.Add(Table.CreateRow(crystals[i], serialized[i]));
+        {
+            // Table.Rows.Add(Table.CreateRow(crystals[i], serialized[i])); // 261202Cl 変更前
+            var row = Table.CreateRow(crystals[i], serialized[i]); // 261202Cl 変更
+            Table.Rows.Add(row);
+            added?.Add(row);
+        }
     }
 
     public void AddCrystal(Crystal2 crystal2)
