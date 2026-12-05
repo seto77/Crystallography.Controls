@@ -16,7 +16,8 @@
                 components.Dispose();
             }
             _pseudoBitmap.Dispose();
-            if (disposing) { pictureBox.Image = null; ownImage?.Dispose(); } // 261125Cl 追加: この画面の描画先
+            //if (disposing) { pictureBox.Image = null; ownImage?.Dispose(); } // 261125Cl 追加: この画面の描画先 // 261206Cl 変更前
+            if (disposing) { pictureBox.Image = null; ownImage?.Dispose(); ownImageBack?.Dispose(); } // 261206Cl 変更: 控えの描画先も破棄する
             base.Dispose(disposing);
         }
 

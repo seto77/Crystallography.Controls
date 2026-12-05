@@ -314,22 +314,39 @@ public partial class ScalablePictureBox : UserControlBase
     /// 同じ PseudoBitmap を大きさの違う別の画面 (主画面とサムネイルなど) でも描くたびに作り直し・破棄が起きるので、画面ごとに持つ</summary>
     private Bitmap ownImage;
 
-    /// <summary>261125Cl 追加: 今の Center・Zoom・大きさで ownImage に描いて返す (大きさか画素形式が変わったときだけ作り直す)。描けなければ null。
-    /// 表示中の ownImage を描き直すときは、呼び出し側が先に pictureBox.Image を外しておく (描画中はロックされる)</summary>
+    /// <summary>261206Cl 追加: 控えの描画先。描画は表示していない控えにして、描き終えたら ownImage と入れ替える (<see cref="renderOwnImage"/>)。pictureBox.Image には入らない</summary>
+    private Bitmap ownImageBack;
+
+    /// <summary>261125Cl 追加: 今の Center・Zoom・大きさで描いて返す (大きさか画素形式が変わったときだけ作り直す)。描けなければ null。
+    /// 261206Cl 変更: 表示していない控え (ownImageBack) に描き、描けたら ownImage と入れ替えて返す。表示中の Bitmap は外さずに、呼び出し側が返り値を入れるまで表示したまま。
+    /// 旧は表示中の Bitmap を外して (pictureBox.Image = null) から描いていたので、RenderInto の Parallel.For を待つ間に UI スレッドが WM_PAINT を処理すると、
+    /// 背景の白だけが描かれて画面が一瞬白く光った (IPAnalyzer の手動マスクで作者が確認、2026-12-05。同じ形の IPAnalyzer の FormMain.Draw も同様に直した)</summary>
     private Bitmap renderOwnImage()
     {
         var size = pictureBox.ClientSize;
         if (PseudoBitmap == null || size.Width <= 0 || size.Height <= 0 || Center.IsNaN) return null;
         var format = PseudoBitmap.ImagePixelFormat;
-        if (ownImage == null || ownImage.Width != size.Width || ownImage.Height != size.Height || ownImage.PixelFormat != format)
+        #region 261206Cl 変更前: ownImage 1 枚に描いていた (表示中なら呼び出し側が先に外す)
+        //if (ownImage == null || ownImage.Width != size.Width || ownImage.Height != size.Height || ownImage.PixelFormat != format)
+        //{
+        //    var next = new Bitmap(size.Width, size.Height, format); // 先に確保する (失敗しても ownImage は生きたまま)
+        //    if (ReferenceEquals(pictureBox.Image, ownImage)) pictureBox.Image = null;
+        //    var previous = ownImage;
+        //    ownImage = next;
+        //    previous?.Dispose();
+        //}
+        //return PseudoBitmap.RenderInto(PseudoBitmap.GetDrawingArea(Center, Zoom, size), ownImage) ? ownImage : null;
+        #endregion
+        if (ReferenceEquals(pictureBox.Image, ownImageBack)) (ownImage, ownImageBack) = (ownImageBack, ownImage); // 261206Cl 追加: 念のため、表示中の方には描かない
+        if (ownImageBack == null || ownImageBack.Width != size.Width || ownImageBack.Height != size.Height || ownImageBack.PixelFormat != format) // 261206Cl
         {
-            var next = new Bitmap(size.Width, size.Height, format); // 先に確保する (失敗しても ownImage は生きたまま)
-            if (ReferenceEquals(pictureBox.Image, ownImage)) pictureBox.Image = null;
-            var previous = ownImage;
-            ownImage = next;
-            previous?.Dispose();
+            var next = new Bitmap(size.Width, size.Height, format); // 261206Cl 先に確保する (失敗しても前の Bitmap は生きたまま)
+            ownImageBack?.Dispose(); // 261206Cl 表示していないので、すぐに破棄してよい
+            ownImageBack = next; // 261206Cl
         }
-        return PseudoBitmap.RenderInto(PseudoBitmap.GetDrawingArea(Center, Zoom, size), ownImage) ? ownImage : null;
+        if (!PseudoBitmap.RenderInto(PseudoBitmap.GetDrawingArea(Center, Zoom, size), ownImageBack)) return null; // 261206Cl
+        (ownImage, ownImageBack) = (ownImageBack, ownImage); // 261206Cl 描いた方を ownImage にする。前の方 (表示中かもしれない) は次の描画の控え
+        return ownImage; // 261206Cl
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -554,9 +571,10 @@ public partial class ScalablePictureBox : UserControlBase
         //そこへ WM_PAINT が入ると GDI+ が ArgumentException ("Parameter is not valid.") を投げてアプリが落ちる。
         //(実測: dispose から代入までの 20 ms の間に paint が入っていた)
         //261125Cl 注: 今は ownImage に描く (下)。描画中は ownImage をロックするので、表示から外す理由は今も同じ
-        pictureBox.Image = null;
+        //pictureBox.Image = null; // 261206Cl 変更前: 外している間に WM_PAINT が入ると白く光る。今は控えに描くので、外さなくてもロックと表示が重ならない
         //pictureBox.Image = PseudoBitmap.GetImage(Center, Zoom, pictureBox.ClientSize); // 261125Cl 変更前
-        pictureBox.Image = renderOwnImage(); // 261125Cl 変更: この画面が所有する描画先へ描く (上で外したので描画中のロックと表示が重ならない)
+        //pictureBox.Image = renderOwnImage(); // 261125Cl 変更: この画面が所有する描画先へ描く (上で外したので描画中のロックと表示が重ならない) // 261206Cl 変更前
+        pictureBox.Image = renderOwnImage(); // 261206Cl 変更: 控えに描いてから差し替える (描いている間は前の絵が表示されたまま。描けなければ従来どおり null)
         //if(pictureBox.Image !=null)
         // justBeforeImage = new Bitmap(pictureBox.Image);
 
