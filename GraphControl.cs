@@ -416,6 +416,32 @@ public partial class GraphControl : UserControlBase
     [DefaultValue(true)] //260607Cl 追加
     public bool AllowMouseOperation { get; set; } = true;
 
+    /// <summary>261218Cl 追加: AllowMouseOperation が false でも、垂直線の左ドラッグだけは受け付ける (範囲の変更・メニュー・ダブルクリックの写しはしない)。
+    /// 系列を描いているときだけ、作図の領域の中で線から 4 画素以内を押すとつかむ (線の近くでカーソルが左右の矢印)。ドラッグの間は LinePositionChanged を出し、
+    /// 始まりと終わりに VerticalLineDragChanged を出す。false にするとドラッグを終える</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    [Category(" 3. 描画範囲・操作")]
+    [Description("マウス操作を止めていても、垂直線のドラッグだけは受け付けるかどうか")]
+    [DefaultValue(false)]
+    public bool AllowVerticalLineDrag
+    {
+        get => allowVerticalLineDrag;
+        set
+        {
+            allowVerticalLineDrag = value;
+            if (!value) EndVerticalLineDrag();
+        }
+    }
+    private bool allowVerticalLineDrag = false;
+
+    /// <summary>261218Cl 追加: AllowVerticalLineDrag のドラッグの途中か</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsDraggingVerticalLine => verticalLineDragging;
+
+    /// <summary>261218Cl 追加: AllowVerticalLineDrag のドラッグの始まり (true) と終わり (false)</summary>
+    public event Action<bool> VerticalLineDragChanged;
+
     /// <summary>Profileを更新時、横軸を固定するかどうか(ただし、上限下限内で)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [Category(" 3. 描画範囲・操作")]
@@ -451,6 +477,8 @@ public partial class GraphControl : UserControlBase
             {
                 verticalLineList.Clear();
                 verticalLineList.AddRange(value);
+                if (verticalLineDragging && selectedVerticalLineIndex >= verticalLineList.Count) EndVerticalLineDrag(redraw: false); // 261218Cl 追加: つかんだ線が無くなった (同じ番号の線の位置の更新ならドラッグを続ける)
+                if (allowVerticalLineDrag && !verticalLineDragging && verticalLineList.Count == 0) pictureBox.Cursor = Cursors.Default; // 261218Cl 追加 (I63-D D429): 線が無くなったら矢印を戻す
             }
         }
         get => verticalLineList.ToArray();
@@ -1710,7 +1738,24 @@ public partial class GraphControl : UserControlBase
 
     private void pictureBox_MouseDown(object sender, MouseEventArgs e)
     {
-        if (!AllowMouseOperation) return;
+        //if (!AllowMouseOperation) return; // 261218Cl 変更前
+        if (!AllowMouseOperation)
+        {
+            // 261218Cl 追加: 垂直線のドラッグだけを受け付ける (AllowVerticalLineDrag)。つかんだ点と線のずれを控え、押しただけでは線を動かさない
+            if (AllowVerticalLineDrag && e.Button == MouseButtons.Left && e.Clicks == 1 && !verticalLineDragging)
+            {
+                int index = nearestVerticalLineIndex(e.X, e.Y);
+                if (index >= 0)
+                {
+                    verticalLineDragging = true;
+                    selectedVerticalLineIndex = index;
+                    (verticalLineGrabPixelX, verticalLineLastPixelX, verticalLineGrabAxisX) = (e.X, e.X, verticalLineAxisX(index));
+                    Draw();
+                    VerticalLineDragChanged?.Invoke(true);
+                }
+            }
+            return;
+        }
 
         PointD pt = ConvToRealCoord(e.X, e.Y);
         if (e.Button == MouseButtons.Middle)
@@ -1786,7 +1831,12 @@ public partial class GraphControl : UserControlBase
 
     private void pictureBox_MouseMove(object sender, MouseEventArgs e)
     {
-        if (!AllowMouseOperation) return;
+        //if (!AllowMouseOperation) return; // 261218Cl 変更前
+        if (!AllowMouseOperation)
+        {
+            if (AllowVerticalLineDrag) dragVerticalLineOnly(e); // 261218Cl 追加
+            return;
+        }
 
         //マウスが動いたとき
         PointD pt = ConvToRealCoord(e.X, e.Y);
@@ -1871,9 +1921,87 @@ public partial class GraphControl : UserControlBase
         }
     }
 
+    private bool verticalLineDragging; // 261218Cl 追加 (AllowVerticalLineDrag): ドラッグの途中か (従来の LineSelectMode とは別に持つ)
+    private int verticalLineGrabPixelX, verticalLineLastPixelX; // 261218Cl 追加: つかんだときと前回のマウスの X (画素)
+    private double verticalLineGrabAxisX; // 261218Cl 追加 (I63-D D425・I63-P P385): つかんだときの線の位置 (軸の座標。対数軸は log10。画素に丸めない)
+
+    /// <summary>261218Cl 追加 (AllowVerticalLineDrag): 線の近くでカーソルを左右の矢印にし、ドラッグの間は線を動かす。
+    /// 261218Cl 変更 (I63-D D425・I63-P P385): 線の位置 = つかんだときの線の位置 + マウスの移動量 × (軸の幅 / 作図の幅)。整数の画素に丸めない (縦にだけ動かしたら線は動かず、通知もしない)。
+    /// 作図の領域の外では端に留める。左釦が離れていたら (MouseUp が届かなかったとき)・作図の幅が無くなったらドラッグを終える</summary>
+    private void dragVerticalLineOnly(MouseEventArgs e)
+    {
+        if (!verticalLineDragging)
+        {
+            pictureBox.Cursor = nearestVerticalLineIndex(e.X, e.Y) >= 0 ? Cursors.SizeWE : Cursors.Default;
+            return;
+        }
+        double plotWidth = PictureBoxSize.Width - originPosition.X, axisWidth = UpperX - LowerX;
+        if (e.Button != MouseButtons.Left || selectedVerticalLineIndex < 0 || selectedVerticalLineIndex >= verticalLineList.Count || !(plotWidth > 0) || !(axisWidth > 0))
+        {
+            EndVerticalLineDrag();
+            return;
+        }
+        if (e.X == verticalLineLastPixelX) return;
+        verticalLineLastPixelX = e.X;
+        var t = Math.Clamp(verticalLineGrabAxisX + (e.X - verticalLineGrabPixelX) * axisWidth / plotWidth, LowerX, LowerX + axisWidth * Math.Max(0, plotWidth - 1) / plotWidth);
+        var x = XLog ? Math.Pow(10, t) : t;
+        verticalLineList[selectedVerticalLineIndex] = new PointD(x, verticalLineList[selectedVerticalLineIndex].Y);
+        Draw();
+        LinePositionChanged?.Invoke();
+    }
+
+    /// <summary>261218Cl 追加 (AllowVerticalLineDrag): 垂直線 i の軸の座標 (対数軸は log10。DrawLine と同じ変換)</summary>
+    private double verticalLineAxisX(int i)
+    {
+        double x = verticalLineList[i].X;
+        return xLog ? (x > 0 ? Math.Log10(x) : 0) : x;
+    }
+
+    /// <summary>261218Cl 追加 (AllowVerticalLineDrag): 垂直線 i を描く画素の X (DrawLine と同じ変換)</summary>
+    private float verticalLinePixelX(int i) => ConvToPicBoxCoord(verticalLineAxisX(i), 0).X;
+
+    /// <summary>261218Cl 追加 (AllowVerticalLineDrag): 画素 (px, py) から 4 画素以内 (|差| ≤ 4) で最も近い垂直線の番号 (無ければ −1)。
+    /// 系列を描いていない (Draw が線を描かない)・作図の領域の外では −1 (見えない線をつかまない)</summary>
+    private int nearestVerticalLineIndex(int px, int py)
+    {
+        if (destProfileList == null || destProfileList.Count == 0 || destProfileList[0].Pt == null || destProfileList[0].Pt.Count == 0) return -1;
+        if (PictureBoxSize.Width <= originPosition.X || PictureBoxSize.Height <= originPosition.Y || !(UpperX > LowerX) || !double.IsFinite(UpperX - LowerX)) return -1; // 作図の領域と軸の範囲が有効なときだけ
+        if (px < originPosition.X || py < 0 || py > PictureBoxSize.Height - originPosition.Y) return -1;
+        int index = -1;
+        float best = float.PositiveInfinity;
+        for (int i = 0; i < verticalLineList.Count; i++)
+        {
+            var d = Math.Abs(verticalLinePixelX(i) - px);
+            if (float.IsFinite(d) && d <= 4 && d < best) (best, index) = (d, i); // I63-D D429・I63-P P389
+        }
+        return index;
+    }
+
+    /// <summary>261218Cl 追加 (AllowVerticalLineDrag): ドラッグを終え、選んだ線の太さとカーソルを戻す (ドラッグの途中でなければ何もしない)。redraw が false なら描き直さない</summary>
+    public void EndVerticalLineDrag(bool redraw = true)
+    {
+        if (!verticalLineDragging) return;
+        verticalLineDragging = false;
+        selectedVerticalLineIndex = -1;
+        pictureBox.Cursor = Cursors.Default;
+        if (redraw) Draw();
+        VerticalLineDragChanged?.Invoke(false);
+    }
+
+    /// <summary>261218Cl 追加 (AllowVerticalLineDrag): マウスの捕捉を失ったらドラッグを終える (MouseUp が届かない場合)</summary>
+    private void pictureBox_MouseCaptureChanged(object sender, EventArgs e)
+    {
+        if (verticalLineDragging && !pictureBox.Capture) EndVerticalLineDrag();
+    }
+
     private void pictureBox_MouseUp(object sender, MouseEventArgs e)
     {
-        if (!AllowMouseOperation) return;
+        //if (!AllowMouseOperation) return; // 261218Cl 変更前
+        if (!AllowMouseOperation)
+        {
+            EndVerticalLineDrag(); // 261218Cl 追加 (AllowVerticalLineDrag)
+            return;
+        }
 
         MouseMovingMode = false;
         LineSelectMode = false;

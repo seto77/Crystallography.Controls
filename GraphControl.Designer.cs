@@ -256,6 +256,7 @@
             pictureBox.MouseDown += pictureBox_MouseDown;
             pictureBox.MouseMove += pictureBox_MouseMove;
             pictureBox.MouseUp += pictureBox_MouseUp;
+            pictureBox.MouseCaptureChanged += pictureBox_MouseCaptureChanged;
             // 
             // flowLayoutPanelTitle
             // 
