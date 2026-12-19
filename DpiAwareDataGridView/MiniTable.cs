@@ -669,6 +669,7 @@ public class MiniTable : DpiAwareDataGridView
     private ContextMenuStrip copyMenu;
     private ToolStripMenuItem copyCellItem, copyCellPlainItem, copyRowItem, copyRowPlainItem,
         copyTableItem, copyTablePlainItem, copyTableTabularItem, copyTableImageItem;
+    private ToolStripMenuItem saveTableCsvItem; // 261219Cl 追加: 表を CSV で保存 (DpiAwareDataGridView の書き出しを使う)
     private int contextRow = -1, contextColumn = -1; // 右クリックされたセル位置 (セル外は -1)
     private CopyHighlightScope highlightScope;
 
@@ -677,6 +678,13 @@ public class MiniTable : DpiAwareDataGridView
     [DefaultValue(true), Category("MiniTable")]
     [Description("右クリックでクリップボードへのコピーメニューを表示します。ContextMenuStrip を独自に設定した場合は表示されません。")]
     public bool EnableCopyContextMenu { get; set; } = true;
+
+    /// <summary>261219Cl 追加: 右クリックはこの表の自前のメニュー (CSV の保存もここに入れた) を出すので、基底の書き出しのメニューは出さない。</summary>
+    protected override bool HasOwnContextMenu => true;
+
+    /// <summary>261219Cl 追加: CSV では LaTeX のセルを数式を展開したテキストで書く。</summary>
+    protected override string CsvCellText(DataGridViewCell cell)
+        => cell is DataGridViewLatexTextBoxCell ? GetCellText(cell.RowIndex, cell.ColumnIndex, expand: true) : base.CsvCellText(cell);
 
     protected override void OnMouseUp(MouseEventArgs e) // コンテキストメニューの Windows 流儀に合わせボタンを離した時点で表示する
     {
@@ -716,13 +724,15 @@ public class MiniTable : DpiAwareDataGridView
         copyTablePlainItem = CreateCopyItem(CopyHighlightScope.Table, (_, _) => CopyTable(expand: true));
         copyTableTabularItem = CreateCopyItem(CopyHighlightScope.Table, (_, _) => CopyTableTabular());
         copyTableImageItem = CreateCopyItem(CopyHighlightScope.Table, (_, _) => CopyTableImage());
+        saveTableCsvItem = CreateCopyItem(CopyHighlightScope.Table, (_, _) => SaveCsvWithDialog()); // 261219Cl 追加
 
         copyMenu = new ContextMenuStrip { ShowImageMargin = false, ShowItemToolTips = true };
         copyMenu.Items.AddRange( // 260717Cl: 明示配列生成を collection expression 化 (ToolStripItem[] オーバーロードに一意解決)
         [
             copyCellItem, copyCellPlainItem, new ToolStripSeparator(),
             copyRowItem, copyRowPlainItem, new ToolStripSeparator(),
-            copyTableItem, copyTablePlainItem, copyTableTabularItem, copyTableImageItem
+            //copyTableItem, copyTablePlainItem, copyTableTabularItem, copyTableImageItem // 261219Cl 変更前
+            copyTableItem, copyTablePlainItem, copyTableTabularItem, copyTableImageItem, new ToolStripSeparator(), saveTableCsvItem // 261219Cl 変更: CSV で保存を足す
         ]);
         copyMenu.Closed += (_, _) => SetCopyHighlight(CopyHighlightScope.None);
     }
@@ -781,7 +791,10 @@ public class MiniTable : DpiAwareDataGridView
         copyCellPlainItem.Visible = copyRowPlainItem.Visible = copyTablePlainItem.Visible = hasLatex;
         copyCellItem.Enabled = copyCellPlainItem.Enabled = hasCell;
         copyRowItem.Enabled = copyRowPlainItem.Enabled = hasRow;
-        copyTableItem.Enabled = copyTablePlainItem.Enabled = copyTableTabularItem.Enabled = copyTableImageItem.Enabled = hasRows;
+        //copyTableItem.Enabled = copyTablePlainItem.Enabled = copyTableTabularItem.Enabled = copyTableImageItem.Enabled = hasRows; // 261219Cl 変更前
+        copyTableItem.Enabled = copyTablePlainItem.Enabled = copyTableTabularItem.Enabled = copyTableImageItem.Enabled = saveTableCsvItem.Enabled = hasRows; // 261219Cl 変更
+        saveTableCsvItem.Text = Loc(en: "Save table as CSV...", ja: "表を CSV で保存...", de: "Tabelle als CSV speichern...", fr: "Enregistrer le tableau en CSV...", es: "Guardar tabla como CSV...", pt: "Salvar tabela como CSV...", it: "Salva tabella come CSV...", ru: "Сохранить таблицу как CSV...", zhHans: "将表格保存为 CSV...", zhHant: "將表格儲存為 CSV...", ko: "표를 CSV로 저장..."); // 261219Cl 追加
+        saveTableCsvItem.ToolTipText = CsvToolTip; // 261219Cl 追加
         // 261106Cl 追加 (作者の決定 C9): このメニューはコードで作って直接開く (designer の components にもコントロールの ContextMenuStrip にも無い) ので、
         //  FormBase.ShowToolTips の走査では見つからない。開くたびに合わせる (作るときは常に true なので、表示に戻すと true に戻る)
         copyMenu.ShowItemToolTips = FormBase.ShowToolTips;

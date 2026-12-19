@@ -37,6 +37,7 @@ public partial class FormBeamInteraction : FormBase
         // (260426Ch) 古い EventHandler 明示生成とコメント typo を整理
         // CrystalControl は外部から代入される参照 (このフォームの子コントロールでない) ためデザイナ登録不可 → コードで配線。260607Cl
         CrystalControl.CrystalChanged += crystalControl_CrystalChanged;
+        dataGridView.CsvExporting += dataGridView_CsvExporting; // 261219Cl 追加: 右クリックの「表を CSV で保存」に計算の条件を書く
         ControlHelper.EnableDoubleBuffering(dataGridView); // 260717Cl: 6 ファイル重複のリフレクション 1 行を ControlHelper へ集約
         InitializeReflectionsTab();       // 260607Cl
         InitializeScatteringFactorsTab(); // 260606Cl
@@ -319,6 +320,20 @@ public partial class FormBeamInteraction : FormBase
             sb.AppendLine();
         }
         Clipboard.SetText(sb.ToString());
+    }
+
+    // 261219Cl 追加: 反射表を CSV で保存するとき (右クリックの「表を CSV で保存」)、計算の条件を先頭の注記 (# の行) に書く
+    private void dataGridView_CsvExporting(object sender, TableCsvExportEventArgs e)
+    {
+        var c = Crystal;
+        static string G(double v) => v.ToString("G10", System.Globalization.CultureInfo.InvariantCulture);
+        var src = waveLengthControl.WaveSource;
+        e.FileName = $"{c.Name} reflections";
+        e.Comments.Add($"Reflections of {c.Name}, space group {c.Symmetry.SpaceGroupHMStr.Replace("sub", "_")} (No. {c.Symmetry.SpaceGroupNumber})");
+        e.Comments.Add($"Cell: a={G(c.A * 10)} A, b={G(c.B * 10)} A, c={G(c.C * 10)} A, alpha={G(c.Alpha * 180 / Math.PI)} deg, beta={G(c.Beta * 180 / Math.PI)} deg, gamma={G(c.Gamma * 180 / Math.PI)} deg");
+        e.Comments.Add($"Beam: {src}, wavelength={G(waveLengthControl.WaveLength * 10)} A, energy={G(waveLengthControl.Energy)} {(src == WaveSource.Neutron ? "meV" : "keV")}");
+        e.Comments.Add($"d cutoff: {G(numericBoxCutoffD.Value)} {(LengthUnit == LengthUnitEnum.Angstrom ? "A" : "nm")}");
+        e.Comments.Add($"Hide equivalent planes: {checkBoxHideEquivalentPlane.Checked}, hide prohibited planes: {checkBoxHideProhibitedPlanes.Checked}, Bragg-Brentano: {checkBoxBragBrentano.Checked}");
     }
 
     private void checkBoxBragBrentano_CheckedChanged(object sender, EventArgs e)
