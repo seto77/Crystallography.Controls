@@ -490,17 +490,17 @@ X射線散射因子條目 (離子荷電狀態與
   </data>
   <data name="numericBoxOriginShiftX.ToolTip" xml:space="preserve">
     <value>沿 a 軸 (x) 的原點平移量，以分數座標表示
-（範圍 -1 至 1）；透過「Apply custom shift」
+（範圍 -1 至 1）；透過「套用自訂平移」
 套用於所有原子。</value>
   </data>
   <data name="numericBoxOriginShiftY.ToolTip" xml:space="preserve">
     <value>沿 b 軸 (y) 的原點平移量，以分數座標表示
-（範圍 -1 至 1）；透過「Apply custom shift」
+（範圍 -1 至 1）；透過「套用自訂平移」
 套用於所有原子。</value>
   </data>
   <data name="numericBoxOriginShiftZ.ToolTip" xml:space="preserve">
     <value>沿 c 軸 (z) 的原點平移量，以分數座標表示
-（範圍 -1 至 1）；透過「Apply custom shift」
+（範圍 -1 至 1）；透過「套用自訂平移」
 套用於所有原子。</value>
   </data>
   <data name="buttonEditIsotopeAbundance.ToolTip" xml:space="preserve">

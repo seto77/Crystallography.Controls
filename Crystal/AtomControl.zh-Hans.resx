@@ -505,17 +505,17 @@ Biso/Uiso的标准偏差（误差，Å²）。</value>
   <data name="numericBoxOriginShiftX.ToolTip" xml:space="preserve">
     <value>沿a轴(x)的原点平移，以分数
 坐标表示（范围-1至1）；通过
-"Apply custom shift"应用于所有原子。</value>
+"应用自定义平移"应用于所有原子。</value>
   </data>
   <data name="numericBoxOriginShiftY.ToolTip" xml:space="preserve">
     <value>沿b轴(y)的原点平移，以分数
 坐标表示（范围-1至1）；通过
-"Apply custom shift"应用于所有原子。</value>
+"应用自定义平移"应用于所有原子。</value>
   </data>
   <data name="numericBoxOriginShiftZ.ToolTip" xml:space="preserve">
     <value>沿c轴(z)的原点平移，以分数
 坐标表示（范围-1至1）；通过
-"Apply custom shift"应用于所有原子。</value>
+"应用自定义平移"应用于所有原子。</value>
   </data>
   <data name="buttonEditIsotopeAbundance.ToolTip" xml:space="preserve">
     <value>打开对话框以编辑用于中子散射长度的

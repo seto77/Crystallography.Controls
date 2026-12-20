@@ -61,11 +61,11 @@
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>Carte de couleurs pour la densité de pôles :
-Cold-Warm (bleu à rouge) ou niveaux de gris.</value>
+Cold-warm (bleu à rouge) ou niveaux de gris.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Carte de couleurs pour la densité de pôles :
-Cold-Warm (bleu à rouge) ou niveaux de gris.</value>
+Cold-warm (bleu à rouge) ou niveaux de gris.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Échelle d'intensité de la carte de couleurs de densité :

@@ -61,11 +61,11 @@
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>Mapa de color para la densidad de polos:
-Cold-Warm (azul a rojo) o escala de grises.</value>
+Cold-warm (azul a rojo) o escala de grises.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Mapa de color para la densidad de polos:
-Cold-Warm (azul a rojo) o escala de grises.</value>
+Cold-warm (azul a rojo) o escala de grises.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Escalado de intensidad del mapa de color de densidad:

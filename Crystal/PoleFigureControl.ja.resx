@@ -59,8 +59,8 @@
   </resheader>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
-    <value>極密度を表示するカラーマップを選択します。Cold-Warm
-(青〜赤) または Gray scale (グレースケール)。</value>
+    <value>極密度を表示するカラーマップを選択します。
+Cold-warm scale (青〜赤) または Gray scale (グレースケール)。</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>密度カラーマップの強度スケールを選択しま
@@ -139,8 +139,8 @@
 圧縮して弱い集合組織を見やすくします。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>極密度を表示するカラーマップを選択します。Cold-Warm
-(青〜赤) または Gray scale (グレースケール)。</value>
+    <value>極密度を表示するカラーマップを選択します。
+Cold-warm scale (青〜赤) または Gray scale (グレースケール)。</value>
   </data>
   <data name="labelU.ToolTip" xml:space="preserve">
     <value>極を投影する結晶方位または面指数の第1成分 (軸モードで

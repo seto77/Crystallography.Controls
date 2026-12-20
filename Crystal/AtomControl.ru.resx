@@ -507,17 +507,17 @@ Biso/Uiso (Å²) — величина тепловых колебаний,
   <data name="numericBoxOriginShiftX.ToolTip" xml:space="preserve">
     <value>Сдвиг начала координат вдоль a (x), в дробных
 координатах (диапазон от -1 до 1); применяется
-ко всем атомам кнопкой «Apply custom shift».</value>
+ко всем атомам кнопкой «Применить заданный сдвиг».</value>
   </data>
   <data name="numericBoxOriginShiftY.ToolTip" xml:space="preserve">
     <value>Сдвиг начала координат вдоль b (y), в дробных
 координатах (диапазон от -1 до 1); применяется
-ко всем атомам кнопкой «Apply custom shift».</value>
+ко всем атомам кнопкой «Применить заданный сдвиг».</value>
   </data>
   <data name="numericBoxOriginShiftZ.ToolTip" xml:space="preserve">
     <value>Сдвиг начала координат вдоль c (z), в дробных
 координатах (диапазон от -1 до 1); применяется
-ко всем атомам кнопкой «Apply custom shift».</value>
+ко всем атомам кнопкой «Применить заданный сдвиг».</value>
   </data>
   <data name="buttonEditIsotopeAbundance.ToolTip" xml:space="preserve">
     <value>Открыть диалог для редактирования распространённостей

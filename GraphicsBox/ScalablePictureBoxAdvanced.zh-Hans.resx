@@ -131,12 +131,12 @@ Negative 反转灰度
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>选择用于显示强度的颜色映射：
-Gray、Cold-Warm、Spectrum 或 Fire（伪彩色
+Gray、Cold-warm、Spectrum 或 Fire（伪彩色
 方案可使强度差异更易于辨识）。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>选择用于显示强度的颜色映射：
-Gray、Cold-Warm、Spectrum 或 Fire（伪彩色
+Gray、Cold-warm、Spectrum 或 Fire（伪彩色
 方案可使强度差异更易于辨识）。</value>
   </data>
   <data name="label.ToolTip" xml:space="preserve">

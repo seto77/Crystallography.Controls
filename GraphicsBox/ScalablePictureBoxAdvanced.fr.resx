@@ -131,12 +131,12 @@ détails faibles en même temps que les détails intenses).</value>
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>Sélectionne la palette de couleurs utilisée pour afficher l'intensité :
-Gray, Cold-Warm, Spectrum ou Fire (une représentation en fausses couleurs
+Gray, Cold-warm, Spectrum ou Fire (une représentation en fausses couleurs
 peut rendre les différences d'intensité plus faciles à voir).</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Sélectionne la palette de couleurs utilisée pour afficher l'intensité :
-Gray, Cold-Warm, Spectrum ou Fire (une représentation en fausses couleurs
+Gray, Cold-warm, Spectrum ou Fire (une représentation en fausses couleurs
 peut rendre les différences d'intensité plus faciles à voir).</value>
   </data>
   <data name="label.ToolTip" xml:space="preserve">

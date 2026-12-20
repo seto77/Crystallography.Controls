@@ -505,17 +505,17 @@ Uiso로 표시됩니다.</value>
   </data>
   <data name="numericBoxOriginShiftX.ToolTip" xml:space="preserve">
     <value>a축(x) 방향 원점 이동량으로, 분율 좌표
-(범위 -1~1)입니다. "Apply custom shift"로
+(범위 -1~1)입니다. "사용자 지정 이동 적용"로
 모든 원자에 적용됩니다.</value>
   </data>
   <data name="numericBoxOriginShiftY.ToolTip" xml:space="preserve">
     <value>b축(y) 방향 원점 이동량으로, 분율 좌표
-(범위 -1~1)입니다. "Apply custom shift"로
+(범위 -1~1)입니다. "사용자 지정 이동 적용"로
 모든 원자에 적용됩니다.</value>
   </data>
   <data name="numericBoxOriginShiftZ.ToolTip" xml:space="preserve">
     <value>c축(z) 방향 원점 이동량으로, 분율 좌표
-(범위 -1~1)입니다. "Apply custom shift"로
+(범위 -1~1)입니다. "사용자 지정 이동 적용"로
 모든 원자에 적용됩니다.</value>
   </data>
   <data name="buttonEditIsotopeAbundance.ToolTip" xml:space="preserve">

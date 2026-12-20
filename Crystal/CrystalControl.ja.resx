@@ -399,7 +399,7 @@ Hill 平均（Voigt と Reuss の平均）になります。</value>
     <value>超構造に変換</value>
   </data>
   <data name="convertToAnotherSpacegroupToolStripMenuItem.Text" xml:space="preserve">
-    <value>異なる軸・原点セッティングの空間群に変換</value>
+    <value>結晶軸・原点の設定を変更</value>
   </data>
   <data name="textBoxName.ToolTip" xml:space="preserve">
     <value>結晶の名前</value>

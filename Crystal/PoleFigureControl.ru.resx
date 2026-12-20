@@ -61,11 +61,11 @@
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>Цветовая карта для плотности полюсов:
-Cold-Warm (от синего к красному) или Gray scale (оттенки серого).</value>
+Cold-warm (от синего к красному) или Gray scale (оттенки серого).</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Цветовая карта для плотности полюсов:
-Cold-Warm (от синего к красному) или Gray scale (оттенки серого).</value>
+Cold-warm (от синего к красному) или Gray scale (оттенки серого).</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Шкала интенсивности цветовой карты плотности:

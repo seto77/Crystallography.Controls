@@ -177,7 +177,7 @@ public partial class FormBeamInteraction : FormBase
         //["strongest line"] = ("stärkste Linie", "raie la plus intense", "línea más intensa", "linha mais intensa", "riga più intensa", "самая сильная линия", "最强谱线", "最強譜線", "최강선"), // 261105Cl 変更前 (監査 J6 で注記を足した。新しい訳は下)
         // 261105Cl 追加 (監査 J6・J5)
         // 行名は表の Quantity 列 (200 px) に収まる長さにした (ru は「сильнейшая」だと収まらないので「главная」)。グラフの題は略さない
-        ["strongest line (excitation ignored)"] = ("stärkste Linie (Anregung ignoriert)", "raie la plus intense (excit. ignorée)", "línea más intensa (excit. ignorada)", "linha mais intensa (excit. ignorada)", "riga più intensa (eccit. ignorata)", "главная линия (без учёта возб.)", "最强谱线（不考虑激发）", "最強譜線（不考慮激發）", "최강선 (여기는 고려하지 않음)"),
+        ["strongest line (all lines)"] = ( /* 261220Cl 変更: 英語の見出し (呼び出し側のキー) に合わせた。旧キー "strongest line (excitation ignored)" のままで、9 言語の訳が出ていなかった */ "stärkste Linie (Anregung ignoriert)", "raie la plus intense (excit. ignorée)", "línea más intensa (excit. ignorada)", "linha mais intensa (excit. ignorada)", "riga più intensa (eccit. ignorata)", "главная линия (без учёта возб.)", "最强谱线（不考虑激发）", "最強譜線（不考慮激發）", "최강선 (여기는 고려하지 않음)"),
         ["EDX emission lines (reference list; excitation not considered)"] = ("EDX-Emissionslinien (Referenzliste; Anregung nicht berücksichtigt)", "Raies d'émission EDX (liste de référence ; excitation non prise en compte)", "Líneas de emisión EDX (lista de referencia; sin considerar la excitación)", "Linhas de emissão EDX (lista de referência; excitação não considerada)", "Righe di emissione EDX (elenco di riferimento; eccitazione non considerata)", "Линии излучения EDX (справочный список; возбуждение не учитывается)", "EDX 发射谱线（参考列表，不考虑激发）", "EDX 發射譜線（參考清單，不考慮激發）", "EDX 방출선 (참고 목록, 여기는 고려하지 않음)"),
         // 題の末尾に足すので短く (電子線の単一量の題 + これがグラフの幅 557 px に収まる長さ)
         [" (current {0} keV is out of range)"] = (" (aktuelle {0} keV außerhalb des Bereichs)", " ({0} keV actuels hors plage)", " ({0} keV actuales fuera de rango)", " ({0} keV atuais fora do intervalo)", " ({0} keV attuali fuori intervallo)", " ({0} keV вне диапазона)", "（当前 {0} keV 超出范围）", "（目前 {0} keV 超出範圍）", " (현재 {0} keV는 범위 밖)"),
@@ -203,10 +203,10 @@ public partial class FormBeamInteraction : FormBase
         "Graph.Axis.Normalized" => Loc("Normalized", "規格化"), // 261105Cl 変更 (作者決定 K1-A9: normalize = 規格化)
         "Graph.Axis.Q.AngstromInv" => "Q = 4π·sinθ/λ (Å⁻¹)",
         "Graph.Axis.Q.NmInv" => "Q = 4π·sinθ/λ (nm⁻¹)",
-        "Graph.Axis.RangeCsdaMicron" => Loc("Range CSDA (µm)", "飛程 CSDA (µm)"),
+        "Graph.Axis.RangeCsdaMicron" => Loc("Range CSDA (µm)", "CSDA 飛程 (µm)"),
         "Graph.Axis.RelativeIntensity" => Loc("Relative intensity", "相対強度"),
         "Graph.Axis.S.AngstromInv" => "s = sinθ/λ (Å⁻¹)",
-        "Graph.Axis.SigmaElasticNm2" => Loc("σ elastic (nm²)", "σ 弾性 (nm²)"),
+        "Graph.Axis.SigmaElasticNm2" => Loc("σ elastic (nm²)", "弾性散乱断面積 σ (nm²)"),
         "Graph.Axis.TransmissionPercent" => Loc("Transmission (%)", "透過率 (%)"),
         "Graph.Axis.TwoTheta" => "2θ (°)",
         "Graph.Axis.XrayFElectrons" => Loc("f (electrons)", "f (電子数)"),
@@ -1324,7 +1324,7 @@ public partial class FormBeamInteraction : FormBase
         miniTableAttenScalars.SetRows(  //260608Cl ラベルを Loc() 化 (ラジオ訳 弾性MFP/非弾性MFP/飛程CSDA と整合)
         [
             [Loc("λ (electron)", "λ (電子)"), Q(lambdaNm * 1000, "pm")],
-            [Loc("σ elastic", "σ 弾性"), Q(sigma, "nm²")],
+            [Loc("σ elastic", "弾性散乱断面積 σ"), Q(sigma, "nm²")],
             [Loc("Elastic MFP", "弾性MFP"), Q(mfp, "nm")],
             [Loc("|dE/ds| (loss)", "|dE/ds| (損失)"), Q(Math.Abs(dEds), "keV/nm")], // (260611Ch)
             [Loc("IMFP", "非弾性MFP"), Q(imfpA / 10, "nm")],

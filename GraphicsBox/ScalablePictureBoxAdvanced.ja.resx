@@ -174,7 +174,7 @@ Negative は階調を反転します (明暗が逆転)。</value>
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>強度表示に使うカラーマップ (Gray /
-Cold-Warm / Spectrum / Fire) を選択します。
+Cold-warm / Spectrum / Fire) を選択します。
 擬似カラーにすると強度差が見やすくなります。</value>
   </data>
   <data name="label.ToolTip" xml:space="preserve">
@@ -241,7 +241,7 @@ Negative は階調を反転します (明暗が逆転)。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>強度表示に使うカラーマップ (Gray /
-Cold-Warm / Spectrum / Fire) を選択します。
+Cold-warm / Spectrum / Fire) を選択します。
 擬似カラーにすると強度差が見やすくなります。</value>
   </data>
   <data name="label2.Font" type="System.Drawing.Font, System.Drawing">

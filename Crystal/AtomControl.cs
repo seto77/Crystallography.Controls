@@ -228,6 +228,9 @@ public partial class AtomControl : UserControlBase
         flowLayoutPanelIso.Visible = radioButtonIsotoropy.Checked;
         //labelDimension.Text = radioButtonDebyeWallerTypeB.Checked && radioButtonAnisotropy.Checked ? "None" : "Å²"; // 261105Cl 変更前
         labelDimension.Text = DimensionText(); // 261105Cl 変更
+        // 261220Cl 追加 (codex2 a51 A-5): 異方性の値だけがある原子を等方性へ切り替えたら、等価な等方性の値を入れる。0 のままだと、熱振動の無い原子として計算される
+        if (!settingInterface && radioButtonIsotoropy.Checked && Crystal != null && !(Iso > 0) && GetDsfFromInterface(UseTypeU).Biso000 is > 0 and < double.PositiveInfinity and var b)
+            Iso = Math.Round((UseTypeU ? b / (8 * Math.PI * Math.PI) : b) * 100, 5); // nm² → Å²
     }
 
     private void radioButtonDebyeWallerTypeU_CheckedChanged(object sender, EventArgs e)

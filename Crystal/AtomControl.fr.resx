@@ -501,17 +501,17 @@ puis régénère les positions équivalentes par symétrie.</value>
   <data name="numericBoxOriginShiftX.ToolTip" xml:space="preserve">
     <value>Décalage d'origine selon a (x), en coordonnées
 fractionnaires (plage -1 à 1) ; appliqué à
-tous les atomes avec « Apply custom shift ».</value>
+tous les atomes avec « Appliquer un décalage personnalisé ».</value>
   </data>
   <data name="numericBoxOriginShiftY.ToolTip" xml:space="preserve">
     <value>Décalage d'origine selon b (y), en coordonnées
 fractionnaires (plage -1 à 1) ; appliqué à
-tous les atomes avec « Apply custom shift ».</value>
+tous les atomes avec « Appliquer un décalage personnalisé ».</value>
   </data>
   <data name="numericBoxOriginShiftZ.ToolTip" xml:space="preserve">
     <value>Décalage d'origine selon c (z), en coordonnées
 fractionnaires (plage -1 à 1) ; appliqué à
-tous les atomes avec « Apply custom shift ».</value>
+tous les atomes avec « Appliquer un décalage personnalisé ».</value>
   </data>
   <data name="buttonEditIsotopeAbundance.ToolTip" xml:space="preserve">
     <value>Ouvre une boîte de dialogue pour modifier les abondances

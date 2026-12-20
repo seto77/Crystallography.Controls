@@ -61,11 +61,11 @@
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>Farbskala für die Poldichte:
-Cold-Warm (Blau zu Rot) oder Graustufen.</value>
+Cold-warm (Blau zu Rot) oder Graustufen.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Farbskala für die Poldichte:
-Cold-Warm (Blau zu Rot) oder Graustufen.</value>
+Cold-warm (Blau zu Rot) oder Graustufen.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Intensitätsskalierung der Dichte-Farbskala:

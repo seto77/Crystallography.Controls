@@ -128,12 +128,12 @@ revela detalles tenues junto a los intensos).</value>
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>Seleccione el mapa de color usado para mostrar la intensidad:
-Gray, Cold-Warm, Spectrum o Fire (un esquema de falso color
+Gray, Cold-warm, Spectrum o Fire (un esquema de falso color
 puede facilitar la visualización de las diferencias de intensidad).</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Seleccione el mapa de color usado para mostrar la intensidad:
-Gray, Cold-Warm, Spectrum o Fire (un esquema de falso color
+Gray, Cold-warm, Spectrum o Fire (un esquema de falso color
 puede facilitar la visualización de las diferencias de intensidad).</value>
   </data>
   <data name="label.ToolTip" xml:space="preserve">

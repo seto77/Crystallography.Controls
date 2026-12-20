@@ -360,7 +360,7 @@ raw pixel value under the cursor.</value>
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>Select the color map used to display intensity:
-Gray, Cold-Warm, Spectrum, or Fire (a false-color
+Gray, Cold-warm, Spectrum, or Fire (a false-color
 scheme can make intensity differences easier to see).</value>
   </data>
   <data name="&gt;&gt;comboBoxScale2.Name" xml:space="preserve">
@@ -518,7 +518,7 @@ reveals faint features alongside strong ones).</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Select the color map used to display intensity:
-Gray, Cold-Warm, Spectrum, or Fire (a false-color
+Gray, Cold-warm, Spectrum, or Fire (a false-color
 scheme can make intensity differences easier to see).</value>
   </data>
   <data name="&gt;&gt;label9.Name" xml:space="preserve">

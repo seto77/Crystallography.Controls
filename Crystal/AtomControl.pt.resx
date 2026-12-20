@@ -507,17 +507,17 @@ e então regenerar as posições simetricamente equivalentes.</value>
   <data name="numericBoxOriginShiftX.ToolTip" xml:space="preserve">
     <value>Deslocamento de origem ao longo de a (x), em coordenadas
 fracionárias (intervalo -1 a 1); aplicado a
-todos os átomos com "Apply custom shift".</value>
+todos os átomos com "Aplicar deslocamento personalizado".</value>
   </data>
   <data name="numericBoxOriginShiftY.ToolTip" xml:space="preserve">
     <value>Deslocamento de origem ao longo de b (y), em coordenadas
 fracionárias (intervalo -1 a 1); aplicado a
-todos os átomos com "Apply custom shift".</value>
+todos os átomos com "Aplicar deslocamento personalizado".</value>
   </data>
   <data name="numericBoxOriginShiftZ.ToolTip" xml:space="preserve">
     <value>Deslocamento de origem ao longo de c (z), em coordenadas
 fracionárias (intervalo -1 a 1); aplicado a
-todos os átomos com "Apply custom shift".</value>
+todos os átomos com "Aplicar deslocamento personalizado".</value>
   </data>
   <data name="buttonEditIsotopeAbundance.ToolTip" xml:space="preserve">
     <value>Abrir uma caixa de diálogo para editar as abundâncias isotópicas usadas

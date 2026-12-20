@@ -899,13 +899,17 @@ public partial class FormMacro : FormBase
         using var ms = new MemoryStream(zipped);
         using var ds = new DeflateStream(ms, CompressionMode.Decompress, true);
         var strList = (List<string>)new XmlSerializer(typeof(List<string>)).Deserialize(ds);
+        if (strList.Count % 2 != 0) throw new InvalidDataException("The list of macros is incomplete."); // 261220Cl 追加 (codex2 a48): 名前と本文の組になっていない。最後の 1 つを黙って捨てない
         return [.. Enumerable.Range(0, strList.Count / 2).Select(i => KeyValuePair.Create(strList[2 * i], strList[2 * i + 1]))];
     }
 
     /// <summary>261220Cl 追加: マクロの名前と本文を <see cref="ZippedMacros"/> の形にする (<see cref="UnzipMacros"/> の逆)</summary>
     public static byte[] ZipMacros(IEnumerable<KeyValuePair<string, string>> macros)
     {
-        List<string> strList = [.. macros.SelectMany(m => new[] { m.Key, m.Value })];
+        // List<string> strList = [.. macros.SelectMany(m => new[] { m.Key, m.Value })]; // 261220Cl 変更前
+        // 261220Cl 変更: XML に書けない文字 (貼り付けで入る改ページなどの制御文字、対にならないサロゲート) があると、書けても次に読めず、全部のマクロを失う。除いてから書く
+        static string clean(string s) => string.Concat(System.Text.Encoding.UTF8.GetString(System.Text.Encoding.UTF8.GetBytes(s ?? "")).Where(c => System.Xml.XmlConvert.IsXmlChar(c) || char.IsSurrogate(c)));
+        List<string> strList = [.. macros.SelectMany(m => new[] { clean(m.Key), clean(m.Value) })];
         // 260414Cl using で確実に Dispose。
         using var ms = new MemoryStream();
         using (var ds = new DeflateStream(ms, CompressionMode.Compress, true))

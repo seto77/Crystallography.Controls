@@ -117,7 +117,7 @@
     <value>相対強度 (%)</value>
   </data>
   <data name="dataGridViewTextBoxColumnIntCondition.HeaderText" xml:space="preserve">
-    <value>消滅条件</value>
+    <value>満たしていない反射条件</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="dataGridView.ToolTip" xml:space="preserve">
@@ -128,7 +128,7 @@
 あります。左のチェックボックスで等価反射や禁制反射を隠せます。</value>
   </data>
   <data name="checkBoxHideProhibitedPlanes.Text" xml:space="preserve">
-    <value>消滅する面は非表示</value>
+    <value>禁制反射を非表示</value>
   </data>
   <data name="checkBoxHideProhibitedPlanes.ToolTip" xml:space="preserve">
     <value>「禁制」反射を隠します。これは異なる原子からの散乱波が打ち消し合い、強度がちょうど
@@ -136,7 +136,7 @@
 チェックを外すと、これら強度0の反射も、それを禁制にしている消滅則とともに一覧表示されます。</value>
   </data>
   <data name="checkBoxHideEquivalentPlane.Text" xml:space="preserve">
-    <value>等価な面は非表示</value>
+    <value>等価な反射をまとめて表示</value>
   </data>
   <data name="checkBoxHideEquivalentPlane.ToolTip" xml:space="preserve">
     <value>対称等価な反射を隠します。結晶の対称性により、複数の面(例: 立方晶の (100), (010), (001))は
@@ -320,7 +320,7 @@ t がこの厚さ)。表の「Transmission (t = ...)」の値と、透過率対�
     <value>全て (規格化)</value>
   </data>
   <data name="radioButtonElecSigma.Text" xml:space="preserve">
-    <value>σ 弾性 (nm²)</value>
+    <value>弾性散乱断面積 σ (nm²)</value>
   </data>
   <data name="radioButtonElecEMFP.Text" xml:space="preserve">
     <value>弾性MFP (nm)</value>
@@ -329,7 +329,7 @@ t がこの厚さ)。表の「Transmission (t = ...)」の値と、透過率対�
     <value>非弾性MFP (nm)</value>
   </data>
   <data name="radioButtonElecRange.Text" xml:space="preserve">
-    <value>飛程 CSDA (µm)</value>
+    <value>CSDA 飛程 (µm)</value>
   </data>
   <data name="tabPageAttenuations.Text" xml:space="preserve">
     <value>減衰・輸送</value>
@@ -400,7 +400,7 @@ t がこの厚さ)。表の「Transmission (t = ...)」の値と、透過率対�
 大値で規格化して重ねて表示します。</value>
   </data>
   <data name="radioButtonElecSigma.ToolTip" xml:space="preserve">
-    <value>σ 弾性 — 弾性散乱断面積: 原子1個による電子の弾性散乱の起こりや
+    <value>弾性散乱断面積 σ: 原子1個による電子の弾性散乱の起こりや
 すさ(大きいほどよく散乱)。</value>
   </data>
   <data name="radioButtonElecEMFP.ToolTip" xml:space="preserve">

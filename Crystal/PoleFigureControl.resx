@@ -926,7 +926,7 @@
   </metadata>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>Color map for the pole density:
-Cold-Warm (blue-to-red) or Gray scale.</value>
+Cold-warm scale (blue to red) or Gray scale.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Intensity scaling of the density color map:
@@ -1014,7 +1014,7 @@ compresses high values to reveal weak texture.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Color map for the pole density:
-Cold-Warm (blue-to-red) or Gray scale.</value>
+Cold-warm scale (blue to red) or Gray scale.</value>
   </data>
   <data name="labelU.ToolTip" xml:space="preserve">
     <value>First index component (u for an axis, h for

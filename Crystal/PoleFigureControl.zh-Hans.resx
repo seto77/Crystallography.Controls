@@ -61,11 +61,11 @@
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>极密度的颜色映射：
-Cold-Warm（蓝到红）或 Gray scale（灰度）。</value>
+Cold-warm（蓝到红）或 Gray scale（灰度）。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>极密度的颜色映射：
-Cold-Warm（蓝到红）或 Gray scale（灰度）。</value>
+Cold-warm（蓝到红）或 Gray scale（灰度）。</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>密度颜色映射的强度刻度：

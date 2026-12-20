@@ -61,11 +61,11 @@
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>Mappa di colori per la densità dei poli:
-Cold-Warm (dal blu al rosso) o scala di grigi.</value>
+Cold-warm (dal blu al rosso) o scala di grigi.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Mappa di colori per la densità dei poli:
-Cold-Warm (dal blu al rosso) o scala di grigi.</value>
+Cold-warm (dal blu al rosso) o scala di grigi.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Scala di intensità della mappa di colori della densità:

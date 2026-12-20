@@ -61,11 +61,11 @@
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
     <value>極密度的色彩對應：
-Cold-Warm（藍至紅）或 Gray scale（灰階）。</value>
+Cold-warm（藍至紅）或 Gray scale（灰階）。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>極密度的色彩對應：
-Cold-Warm（藍至紅）或 Gray scale（灰階）。</value>
+Cold-warm（藍至紅）或 Gray scale（灰階）。</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>密度色彩對應的強度縮放：

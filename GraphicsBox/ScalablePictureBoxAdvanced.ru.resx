@@ -131,12 +131,12 @@
   </data>
   <data name="comboBoxScale2.ToolTip" xml:space="preserve">
     <value>Выберите цветовую карту для отображения интенсивности:
-Gray, Cold-Warm, Spectrum или Fire (псевдоцветовая
+Gray, Cold-warm, Spectrum или Fire (псевдоцветовая
 схема облегчает восприятие различий интенсивности).</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>Выберите цветовую карту для отображения интенсивности:
-Gray, Cold-Warm, Spectrum или Fire (псевдоцветовая
+Gray, Cold-warm, Spectrum или Fire (псевдоцветовая
 схема облегчает восприятие различий интенсивности).</value>
   </data>
   <data name="label.ToolTip" xml:space="preserve">

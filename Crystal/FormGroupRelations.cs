@@ -1741,19 +1741,20 @@ public partial class FormGroupRelations : FormBase
         }
         else
         {
+            // 261220Cl 変更: 案内の「(t-)」を取った (中心化の除去の k- も胞が変わらないので色分けする)
             // 胞拡大 (K2 タイル / 注記) では mod-T_H の副軌道判定が親胞内 mod-1 と一致しないため、色分けは同一胞関係のみ。
             DrawElementsCenteredNote(g, rightRect, Loc( // 260714Cl: Rectangle→RectangleF は暗黙変換 (旧: new RectangleF(rightRect.X, ...))
-                en: "Orbit splitting of the general position is shown in color only for same-cell (t-) relations.",
-                ja: "一般位置の軌道分裂は、同一胞 (t-) 関係のときのみ色分け表示します。",
-                de: "Die Bahnaufspaltung der allgemeinen Lage wird nur für zellerhaltende (t-) Relationen farblich dargestellt.",
-                fr: "L'éclatement d'orbite de la position générale n'est affiché en couleur que pour les relations à maille conservée (t-).",
-                es: "La división de órbita de la posición general se muestra en color solo para relaciones de misma celda (t-).",
-                pt: "A divisão de órbita da posição geral é mostrada em cores apenas para relações de mesma célula (t-).",
-                it: "La scissione dell'orbita della posizione generale è mostrata a colori solo per relazioni a cella invariata (t-).",
-                ru: "Расщепление орбиты общей позиции показано цветом только для отношений с той же ячейкой (t-).",
-                zhHans: "一般位置的轨道分裂仅在同胞 (t-) 关系时以颜色显示。",
-                zhHant: "一般位置的軌道分裂僅在同胞 (t-) 關係時以顏色顯示。",
-                ko: "일반 위치의 궤도 분리는 동일 셀 (t-) 관계에서만 색으로 표시됩니다."), SystemColors.GrayText);
+                en: "Orbit splitting of the general position is shown in color only for relations that keep the same cell.",
+                ja: "一般位置の軌道分裂は、単位胞が変わらない関係のときだけ色分けして表示します。",
+                de: "Die Bahnaufspaltung der allgemeinen Lage wird nur für zellerhaltende Relationen farblich dargestellt.",
+                fr: "L'éclatement d'orbite de la position générale n'est affiché en couleur que pour les relations à maille conservée.",
+                es: "La división de órbita de la posición general se muestra en color solo para relaciones de misma celda.",
+                pt: "A divisão de órbita da posição geral é mostrada em cores apenas para relações de mesma célula.",
+                it: "La scissione dell'orbita della posizione generale è mostrata a colori solo per relazioni a cella invariata.",
+                ru: "Расщепление орбиты общей позиции показано цветом только для отношений с той же ячейкой.",
+                zhHans: "一般位置的轨道分裂仅在晶胞不变的关系时以颜色显示。",
+                zhHant: "一般位置的軌道分裂僅在晶胞不變的關係時以顏色顯示。",
+                ko: "일반 위치의 궤도 분리는 셀이 변하지 않는 관계에서만 색으로 표시됩니다."), SystemColors.GrayText);
         }
 
         // --- 中央の区切り線 + 各図の小見出し --- 260713Cl 追加 (左右分割)
