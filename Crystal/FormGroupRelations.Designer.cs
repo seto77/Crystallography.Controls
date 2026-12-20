@@ -320,7 +320,8 @@ partial class FormGroupRelations
         tabOrbit.Controls.Add(labelOrbitInfo);
         tabOrbit.Location = new System.Drawing.Point(4, 24);
         tabOrbit.Name = "tabOrbit";
-        tabOrbit.Padding = new System.Windows.Forms.Padding(3);
+        //tabOrbit.Padding = new System.Windows.Forms.Padding(3); // 261221Ch 変更前
+        tabOrbit.Padding = new System.Windows.Forms.Padding(3, 0, 3, 3); // 261221Ch タブ上端と説明の上下の余白を本文に回し、下の表と探索欄の位置を保つ。
         tabOrbit.Size = new System.Drawing.Size(568, 434);
         tabOrbit.TabIndex = 1;
         tabOrbit.Text = "Orbit splitting";
@@ -345,10 +346,13 @@ partial class FormGroupRelations
         // labelOrbitInfo
         // 
         labelOrbitInfo.Dock = System.Windows.Forms.DockStyle.Top;
-        labelOrbitInfo.Location = new System.Drawing.Point(3, 3);
+        //labelOrbitInfo.Location = new System.Drawing.Point(3, 3); // 261221Ch 変更前
+        labelOrbitInfo.Location = new System.Drawing.Point(3, 0); // 261221Ch
         labelOrbitInfo.Name = "labelOrbitInfo";
-        labelOrbitInfo.Padding = new System.Windows.Forms.Padding(3, 4, 3, 4);
-        labelOrbitInfo.Size = new System.Drawing.Size(562, 34);
+        //labelOrbitInfo.Padding = new System.Windows.Forms.Padding(3, 4, 3, 4); // 261221Ch 変更前
+        labelOrbitInfo.Padding = new System.Windows.Forms.Padding(3, 0, 3, 0); // 261221Ch
+        //labelOrbitInfo.Size = new System.Drawing.Size(562, 34); // 261221Ch 変更前
+        labelOrbitInfo.Size = new System.Drawing.Size(562, 37); // 261221Ch
         labelOrbitInfo.TabIndex = 0;
         // 
         // tabDomains
@@ -397,7 +401,8 @@ partial class FormGroupRelations
         tabReflections.Controls.Add(labelReflInfo);
         tabReflections.Location = new System.Drawing.Point(4, 24);
         tabReflections.Name = "tabReflections";
-        tabReflections.Padding = new System.Windows.Forms.Padding(3);
+        //tabReflections.Padding = new System.Windows.Forms.Padding(3); // 261221Ch 変更前
+        tabReflections.Padding = new System.Windows.Forms.Padding(3, 0, 3, 3); // 261221Ch
         tabReflections.Size = new System.Drawing.Size(568, 434);
         tabReflections.TabIndex = 3;
         tabReflections.Text = "New reflections";
@@ -466,10 +471,13 @@ partial class FormGroupRelations
         // labelReflInfo
         //
         labelReflInfo.Dock = System.Windows.Forms.DockStyle.Top;
-        labelReflInfo.Location = new System.Drawing.Point(3, 3);
+        //labelReflInfo.Location = new System.Drawing.Point(3, 3); // 261221Ch 変更前
+        labelReflInfo.Location = new System.Drawing.Point(3, 0); // 261221Ch
         labelReflInfo.Name = "labelReflInfo";
-        labelReflInfo.Padding = new System.Windows.Forms.Padding(3, 4, 3, 4);
-        labelReflInfo.Size = new System.Drawing.Size(562, 50);
+        //labelReflInfo.Padding = new System.Windows.Forms.Padding(3, 4, 3, 4); // 261221Ch 変更前
+        labelReflInfo.Padding = new System.Windows.Forms.Padding(3, 0, 3, 0); // 261221Ch
+        //labelReflInfo.Size = new System.Drawing.Size(562, 50); // 261221Ch 変更前
+        labelReflInfo.Size = new System.Drawing.Size(562, 53); // 261221Ch
         labelReflInfo.TabIndex = 0;
         // 
         // tabDiagram
