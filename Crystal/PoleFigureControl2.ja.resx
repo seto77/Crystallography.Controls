@@ -124,8 +124,9 @@
 カラーバーの寒色（暗）側に割り当てられます。</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>極点図ヒストグラムの角度ビンの大きさ（度）。
-小さいほど分解能が高くなります（範囲 1〜30°）。</value>
+    <value>ヒストグラムの公称角度分解能 (1〜30°) です。
+値が小さいほど細かく区切ります。等積投影面の半径を
+等分するため、実際の角度幅は位置によって変わります。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
     <value>極点図のカラースケールを選択します（寒色〜暖色の

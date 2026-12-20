@@ -88,8 +88,8 @@
 끝에 사상됩니다.</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>극점도 히스토그램의 각도 빈 크기 (도).
-값이 작을수록 더 정밀한 (고해상도)
-빈이 됩니다 (범위 1–30°).</value>
+    <value>히스토그램의 공칭 각도 분해능(1–30°)입니다.
+값이 작을수록 더 잘게 나눕니다. 등적 투영면의
+반지름을 등분하므로 실제 각도 폭은 위치에 따라 달라집니다.</value>
   </data>
 </root>

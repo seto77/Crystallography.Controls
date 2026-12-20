@@ -60,12 +60,12 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
-    <value>Mappa di colori per la densità dei poli:
-Cold-warm (dal blu al rosso) o scala di grigi.</value>
+    <value>Per la densità dei poli, scegliere «Cold-warm scale»
+(dal blu al rosso) o «Gray scale» (toni di grigio).</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Mappa di colori per la densità dei poli:
-Cold-warm (dal blu al rosso) o scala di grigi.</value>
+    <value>Per la densità dei poli, scegliere «Cold-warm scale»
+(dal blu al rosso) o «Gray scale» (toni di grigio).</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Scala di intensità della mappa di colori della densità:

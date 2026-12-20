@@ -88,8 +88,10 @@ figure de pôles ; les valeurs inférieures ou égales
 sont mappées vers l'extrémité froide/sombre de la barre.</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>Taille de classe angulaire en degrés pour l'histogramme
-de la figure de pôles ; de plus petites valeurs donnent
-des classes plus fines (résolution accrue) (plage 1–30°).</value>
+    <value>Résolution angulaire nominale de l’histogramme (1–30°).
+Plus la valeur est faible, plus les classes sont fines.
+Le rayon de la projection équivalente est divisé en
+parts égales. La largeur angulaire varie donc selon
+la position.</value>
   </data>
 </root>

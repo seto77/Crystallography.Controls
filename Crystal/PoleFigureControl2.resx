@@ -154,9 +154,10 @@
     <value>59</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>Angular bin size in degrees for the
-pole-figure histogram; smaller values give
-finer (higher-resolution) bins (range 1–30°).</value>
+    <value>Nominal angular resolution (1–30°) of the histogram.
+Smaller values give finer bins. The radius of the
+equal-area projection is divided into equal parts,
+so the angular width varies with position.</value>
   </data>
   <data name="&gt;&gt;numericBoxResolution.Name" xml:space="preserve">
     <value>numericBoxResolution</value>

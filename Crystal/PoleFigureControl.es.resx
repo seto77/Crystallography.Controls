@@ -60,12 +60,14 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
-    <value>Mapa de color para la densidad de polos:
-Cold-warm (azul a rojo) o escala de grises.</value>
+    <value>Mapa de color para la densidad de polos.
+Elija «Cold-warm scale» (de azul a rojo)
+o «Gray scale» (escala de grises).</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Mapa de color para la densidad de polos:
-Cold-warm (azul a rojo) o escala de grises.</value>
+    <value>Mapa de color para la densidad de polos.
+Elija «Cold-warm scale» (de azul a rojo)
+o «Gray scale» (escala de grises).</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Escalado de intensidad del mapa de color de densidad:

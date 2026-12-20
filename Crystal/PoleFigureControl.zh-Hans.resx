@@ -60,12 +60,12 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
-    <value>极密度的颜色映射：
-Cold-warm（蓝到红）或 Gray scale（灰度）。</value>
+    <value>显示极密度时，色标可选
+Cold-warm scale（蓝到红）或 Gray scale（灰度）。</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>极密度的颜色映射：
-Cold-warm（蓝到红）或 Gray scale（灰度）。</value>
+    <value>显示极密度时，色标可选
+Cold-warm scale（蓝到红）或 Gray scale（灰度）。</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>密度颜色映射的强度刻度：

@@ -126,8 +126,18 @@ public partial class DpiAwareDataGridView
         name = string.Concat(name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
         using var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase) ? name : name + ".csv" };
         if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return false;
-        File.WriteAllText(dlg.FileName, ToCsv(args.Comments), new UTF8Encoding(true));
-        return true;
+        // File.WriteAllText(dlg.FileName, ToCsv(args.Comments), new UTF8Encoding(true));
+        // 261220Ch: BOM を保ち、書き込みが完了してから置き換える。
+        if (XYFile.SaveReplacing(dlg.FileName, fs =>
+        {
+            using var writer = new StreamWriter(fs, new UTF8Encoding(true));
+            writer.Write(ToCsv(args.Comments));
+        })) return true;
+        MessageBox.Show(FindForm(), Loc(en: "Could not save the CSV file.", ja: "CSV ファイルを保存できませんでした。", de: "CSV-Datei konnte nicht gespeichert werden.",
+            fr: "Impossible d’enregistrer le fichier CSV.", es: "No se pudo guardar el archivo CSV.", pt: "Não foi possível salvar o arquivo CSV.",
+            it: "Impossibile salvare il file CSV.", ru: "Не удалось сохранить файл CSV.", zhHans: "无法保存 CSV 文件。", zhHant: "無法儲存 CSV 檔案。", ko: "CSV 파일을 저장할 수 없습니다.")
+            + Environment.NewLine + dlg.FileName, Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return false;
     }
 
     private DataGridViewColumn[] ExportColumns()

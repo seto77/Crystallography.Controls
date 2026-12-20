@@ -88,8 +88,9 @@ Polfigur; Werte an dieser Grenze oder darunter werden
 dem kalten/dunklen Ende des Balkens zugeordnet.</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>Winkel-Bin-Größe in Grad für das
-Polfigur-Histogramm; kleinere Werte ergeben
-feinere Bins (höhere Auflösung) (Bereich 1–30°).</value>
+    <value>Nominelle Winkelauflösung des Histogramms (1–30°).
+Kleinere Werte ergeben eine feinere Einteilung.
+Der Radius der flächentreuen Projektion wird gleichmäßig
+unterteilt. Die Winkelbreite hängt daher von der Lage ab.</value>
   </data>
 </root>

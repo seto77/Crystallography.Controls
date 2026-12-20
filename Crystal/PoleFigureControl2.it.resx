@@ -88,8 +88,9 @@ figura polare; i valori pari o inferiori a questo
 si mappano sull'estremo freddo/scuro della barra.</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>Dimensione del bin angolare in gradi per l'istogramma
-della figura polare; valori più piccoli danno bin
-più fini (a risoluzione più alta) (intervallo 1–30°).</value>
+    <value>Risoluzione angolare nominale dell’istogramma (1–30°).
+Valori più bassi danno intervalli più fini. Il raggio
+della proiezione equivalente è diviso in parti uguali,
+quindi l’ampiezza angolare varia con la posizione.</value>
   </data>
 </root>

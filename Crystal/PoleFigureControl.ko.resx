@@ -60,12 +60,12 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
-    <value>극점 밀도를 표시할 컬러맵을 선택합니다.
-Cold-warm (파랑~빨강) 또는 Gray scale (회색조).</value>
+    <value>극점 밀도를 표시할 색상 맵을 선택합니다.
+Cold-warm scale(파랑~빨강) 또는 Gray scale(회색조)입니다.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>극점 밀도를 표시할 컬러맵을 선택합니다.
-Cold-warm (파랑~빨강) 또는 Gray scale (회색조).</value>
+    <value>극점 밀도를 표시할 색상 맵을 선택합니다.
+Cold-warm scale(파랑~빨강) 또는 Gray scale(회색조)입니다.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>밀도 컬러맵의 강도 스케일을 선택합니다.

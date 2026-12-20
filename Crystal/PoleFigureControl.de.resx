@@ -60,12 +60,12 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="comboBoxColor.ToolTip" xml:space="preserve">
-    <value>Farbskala für die Poldichte:
-Cold-warm (Blau zu Rot) oder Graustufen.</value>
+    <value>Zeigt die Poldichte mit „Cold-warm scale“
+(Blau bis Rot) oder „Gray scale“ (Graustufen) an.</value>
   </data>
   <data name="label9.ToolTip" xml:space="preserve">
-    <value>Farbskala für die Poldichte:
-Cold-warm (Blau zu Rot) oder Graustufen.</value>
+    <value>Zeigt die Poldichte mit „Cold-warm scale“
+(Blau bis Rot) oder „Gray scale“ (Graustufen) an.</value>
   </data>
   <data name="comboBoxScale.ToolTip" xml:space="preserve">
     <value>Intensitätsskalierung der Dichte-Farbskala:

@@ -88,8 +88,9 @@ figura de polos; valores iguais ou abaixo deste
 são mapeados para a extremidade fria/escura da barra.</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>Tamanho do bin angular em graus para o
-histograma da figura de polos; valores menores dão
-bins mais finos (maior resolução) (intervalo 1–30°).</value>
+    <value>Resolução angular nominal do histograma (1–30°).
+Valores menores produzem intervalos mais finos.
+O raio da projeção de área igual é dividido em partes
+iguais, por isso a largura angular varia com a posição.</value>
   </data>
 </root>

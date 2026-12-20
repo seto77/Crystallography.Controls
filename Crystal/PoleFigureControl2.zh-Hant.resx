@@ -88,8 +88,8 @@
 寒色／暗端。</value>
   </data>
   <data name="numericBoxResolution.ToolTip" xml:space="preserve">
-    <value>極圖直方圖的角度區間大小（度）；
-值越小，區間越精細（解析度越高）
-（範圍 1–30°）。</value>
+    <value>直方圖的標稱角解析度（1–30°）。
+值越小，分區越細。由於等分的是等面積投影圖的半徑，
+各區間的實際角寬隨位置而變。</value>
   </data>
 </root>
