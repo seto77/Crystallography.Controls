@@ -163,11 +163,12 @@ Excel やテキストエディタにそのまま貼り付けられます。</val
 このモードでは禁制反射と等価反射は自動的に隠されます。</value>
   </data>
   <data name="waveLengthControl.ToolTip" xml:space="preserve">
-    <value>プローブ(線源)とその波長・エネルギーを選びます。
-プローブは X線・電子線・中性子から選べ、切り替えると原子の散乱の仕方や有効なタブが
-変わります。
-X線・中性子では波長 λ(または光子エネルギー)を、電子線では加速電圧を設定します。
-波長は回折角を決め、この画面のすべての計算に使われます。</value>
+    <value>プローブ(線源)とその波長・エネルギーを選びます。プローブは X線・
+電子線・中性子から選べ、切り替えると原子の散乱の仕方や有効なタブ
+が変わります。
+X線では光子エネルギー、中性子線と電子線では運動エネルギーを設定
+します。波長を指定することもできます。波長は回折角を決め、この画
+面のすべての計算に使われます。</value>
   </data>
   <data name="checkBoxTest.ToolTip" xml:space="preserve">
     <value>テストモードを有効にします。物理的に許される反射だけでなく、任意の h, k, l 指数の範囲
@@ -261,11 +262,11 @@ Kirkland / Temari モデルが選べます。</value>
 等しく、高角ほど小さくなります。</value>
   </data>
   <data name="radioButtonXrayFqSq.ToolTip" xml:space="preserve">
-    <value>xraylib による2つのX線量を q = sinθ/λ に対して表示します:
-  F(q) - コヒーレント(弾性)形状因子。太線で描画。
-  S(q) - インコヒーレント(コンプトン)散乱関数。淡色で描画。
-低角でコヒーレント、高角でインコヒーレントへ移る様子が分かります。
-xraylib が無い場合は無効です。</value>
+    <value>xraylib で求めた X線散乱の2つの成分を q = sinθ/λ に対して表示
+します:  F(q) - コヒーレント(弾性)形状因子。太線で描画。  S(q) -
+インコヒーレント(コンプトン)散乱関数。淡色で描画。低角でコヒーレ
+ント、高角でインコヒーレントへ移る様子が分かります。xraylib が無
+い場合は無効です。</value>
   </data>
   <data name="radioButtonElectronPeng.ToolTip" xml:space="preserve">
     <value>Peng のパラメータ化(5つのガウス関数の和)による電子の原子散乱因子 fe(s)。
@@ -279,8 +280,9 @@ fe(s)。
 大きな s まで精度が保たれるため、高角・高分解能の像シミュレーションでよく好まれます。</value>
   </data>
   <data name="radioButtonElectronEightGaussian.ToolTip" xml:space="preserve">
-    <value>8つのガウス関数によるフィットの電子の原子散乱因子 fe(s)。
-別のパラメータ化で、Peng・Kirkland と比べてモデル選択が結果にどれだけ効くか確認できます。</value>
+    <value>8個のガウス関数の和で近似した電子散乱因子 fe(s)を表示します。別
+のパラメータ化で、Peng・Kirkland と比べてモデルの選択が計算結果
+にどの程度影響するかを確認できます。</value>
   </data>
   <data name="checkBoxDebyeWaller.ToolTip" xml:space="preserve">
     <value>散乱因子の曲線に Debye-Waller 因子 exp(-B·s²) を掛けます。これは原子の熱振動を取り入れる
@@ -292,9 +294,9 @@ B は結晶データの等方性の原子変位パラメータ (Biso) です。�
     <value>厚さ t</value>
   </data>
   <data name="numericBoxAttenThickness.ToolTip" xml:space="preserve">
-    <value>X線の透過率計算 T = exp(-µ·t) に使う試料厚です(µ は線吸収係数、t がこの厚さ)。
-表の「Transmission (t = ...)」の値と、透過率対エネルギー曲線に反映されます。
-単位: µm(マイクロメートル)。</value>
+    <value>X線の透過率計算 T = exp(-µ·t) に使う試料厚です(µ は線減衰係数、
+t がこの厚さ)。表の「Transmission (t = ...)」の値と、透過率対エ
+ネルギー曲線に反映されます。単位: µm(マイクロメートル)。</value>
   </data>
   <data name="tabPageReflections.Text" xml:space="preserve">
     <value>反射</value>
@@ -376,40 +378,45 @@ B は結晶データの等方性の原子変位パラメータ (Biso) です。�
 ピークも確認できます。</value>
   </data>
   <data name="radioButtonAttenMassMu.ToolTip" xml:space="preserve">
-    <value>質量吸収係数 µ/ρ(単位: cm²/g)を表示します。
-物質1グラムあたりに X線がどれだけ減衰(吸収+散乱)されるかを表し、物質の
-詰まり具合(密度)によりません。データ集に載るのはこの値です。密度 ρ を
-掛けると線吸収係数 µ になります。</value>
+    <value>質量減衰係数 µ/ρ(単位: cm²/g)を表示します。線減衰係数を密度で
+割った値です。同じ組成・光子エネルギーで比較すると、物質の密度に
+依存しません。データ集に載るのはこの値です。密度 ρ を掛けると線
+減衰係数 µ になります。</value>
   </data>
   <data name="radioButtonAttenLinMu.ToolTip" xml:space="preserve">
-    <value>線吸収係数 µ = (µ/ρ)·ρ(単位: cm⁻¹)を表示します。
-実際の密度の物質を1cm通るごとの減衰量です。透過強度は I = I₀·exp(−µ·t)
-(t=通過距離)に従い、1/µ は強度が約37%(1/e)になる距離に相当します。</value>
+    <value>線減衰係数 µ = (µ/ρ)·ρ(単位: cm⁻¹)を表示します。物質中での X
+線の単位長さあたりの減衰の程度を表す係数です。透過強度は I = I₀
+·exp(−µ·t)(t=通過距離)に従い、1/µ は強度が約37%(1/e)になる距離
+に相当します。</value>
   </data>
   <data name="radioButtonAttenTrans.ToolTip" xml:space="preserve">
-    <value>透過率 T = exp(−µ·t) を%で表示します。下の「Thickness t」で設定した試料厚 t
-に対し、吸収も散乱もされずに通り抜ける X線の割合です。
-100%=試料はビームに透明、0%=ビームは完全に遮られる。現在のエネルギーで
-適切な試料厚を決める目安になります。</value>
+    <value>透過率 T = exp(−µ·t) を%で表示します。「厚さ t」で設定した試料
+厚 tに対し、吸収も散乱もされずに通り抜ける X線の割合です。100%=
+試料はビームを素通しし、0%=ビームは完全に遮られます。現在のエネ
+ルギーで適切な試料厚を決める目安になります。</value>
   </data>
   <data name="radioButtonElecAll.ToolTip" xml:space="preserve">
-    <value>下の3曲線を各最大で規格化して重ね、形を1枚で比較できます(絶対値は表で確認)。</value>
+    <value>弾性散乱断面積、弾性平均自由行程、阻止能の大きさを、それぞれの最
+大値で規格化して重ねて表示します。</value>
   </data>
   <data name="radioButtonElecSigma.ToolTip" xml:space="preserve">
-    <value>σ 弾性 — 弾性散乱断面積: 原子1個が電子を曲げる起こりやすさ
-(大きいほどよく散乱)。</value>
+    <value>σ 弾性 — 弾性散乱断面積: 原子1個による電子の弾性散乱の起こりや
+すさ(大きいほどよく散乱)。</value>
   </data>
   <data name="radioButtonElecEMFP.ToolTip" xml:space="preserve">
-    <value>弾性MFP — 平均自由行程: 弾性散乱が起きる平均間隔の距離。</value>
+    <value>弾性MFP — 平均自由行程: ある弾性散乱から次の弾性散乱までに電子
+が進む平均距離です。</value>
   </data>
   <data name="radioButtonElecDeds.ToolTip" xml:space="preserve">
     <value>|dE/ds| — 阻止能の大きさ: 電子が1nm進むごとに失うエネルギー。</value>
   </data>
   <data name="radioButtonElecIMFP.ToolTip" xml:space="preserve">
-    <value>IMFP — 非弾性平均自由行程: エネルギーを失う衝突の平均間隔。</value>
+    <value>IMFP — 非弾性平均自由行程: ある非弾性散乱から次の非弾性散乱まで
+に電子が進む平均距離です。</value>
   </data>
   <data name="radioButtonElecRange.ToolTip" xml:space="preserve">
-    <value>飛程(CSDA) — 電子が止まるまでに進む総経路長。</value>
+    <value>飛程(CSDA) — 連続減速近似で求めた電子の経路長です。積分の下限は
+0.2 keV です。</value>
   </data>
   <data name="colElecA.ToolTipText" xml:space="preserve">
     <value>弾性散乱断面積 σ_el (NIST Mott 50 eV–36 keV、36 keV 超は遮蔽 Rutherford 近似)。</value>
@@ -472,19 +479,20 @@ B は結晶データの等方性の原子変位パラメータ (Biso) です。�
 ていますが、公開値は再量子化されています (最大差 5e-12 Å)。CC-BY-4.0。</value>
   </data>
   <data name="radioButtonXraySrcTemari.ToolTip" xml:space="preserve">
-    <value>この行は f(s) の値を「どこから取るか」(出典) を選びます。何を描くかを決める左の行 (f(
-s) / F(q)+S(q)) とは別の軸で、f(s) モードのときだけ有効です。
-Temari dataset-factors v2.0.0 による X 線原子散乱因子 f(s)。フィットによるパラメータ
-化ではなく第一原理計算 (完全 Dirac SCF と厳密交換 KLI) です。中性原子 Z = 1-86 のみ。
-全節点を使用し規定の補間法に準拠していますが、公開値は再量子化されています (最大差 5e
--11 電子単位)。CC-BY-4.0。</value>
+    <value>f(s)の計算に使用するデータの出典を選択します。何を描くかを決める
+左の行 (f(s) / F(q)+S(q)) とは別の軸で、f(s) モードのときだけ有
+効です。Temari dataset-factors v2.0.0 による X 線原子散乱因子
+f(s)。フィットによるパラメータ化ではなく第一原理計算 (完全 Dirac
+SCF と厳密交換 KLI) です。中性原子 Z = 1-86 のみ。全節点を使用し
+規定の補間法に準拠していますが、公開値は再量子化されています (最
+大差 5e-11 電子単位)。CC-BY-4.0。</value>
   </data>
   <data name="radioButtonXraySrcWK.ToolTip" xml:space="preserve">
-    <value>この行は f(s) の値を「どこから取るか」(出典) を選びます。何を描くかを決める左の行 (f(
-s) / F(q)+S(q)) とは別の軸で、f(s) モードのときだけ有効です。
-Waasmaier-Kirfel (1995) のパラメータ化 (5 個のガウス関数と定数項の和) による X 線原子
-散乱因子 f(s)。既定値であり、中性原子に加えイオンにも対応し Z = 1-98 を収録しています
-。</value>
+    <value>f(s)の計算に使用するデータの出典を選択します。何を描くかを決める
+左の行 (f(s) / F(q)+S(q)) とは別の軸で、f(s) モードのときだけ有
+効です。Waasmaier-Kirfel (1995) のパラメータ化 (5 個のガウス関数
+と定数項の和) による X 線原子散乱因子 f(s)。既定値であり、中性原
+子に加えイオンにも対応し Z = 1-98 を収録しています。</value>
   </data>
   <data name="colSfxModel.HeaderText" xml:space="preserve">
     <value>モデル</value>

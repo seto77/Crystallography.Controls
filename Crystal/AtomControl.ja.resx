@@ -444,20 +444,20 @@ Biso または Uiso として表示されます。</value>
     <value>カスタムシフトを適用</value>
   </data>
   <data name="buttonOriginShiftCustom.ToolTip" xml:space="preserve">
-    <value>下に入力した任意の (x, y, z) 分数座標だけ全原子の
-座標を平行移動し、対称等価位置を再生成します。</value>
+    <value>入力したシフト量をすべての原子の分率座標に加え、対称等価位置を再
+計算します。</value>
   </data>
   <data name="numericBoxOriginShiftX.ToolTip" xml:space="preserve">
-    <value>原点シフトの a 軸方向 (x) 成分（分数座標、範囲
--1〜1）。「Apply custom shift」で全原子に適用されます。</value>
+    <value>原点シフトの a 軸方向 (x) 成分（分率座標、範囲 -1〜1）。「カスタ
+ムシフトを適用」で全原子に適用されます。</value>
   </data>
   <data name="numericBoxOriginShiftY.ToolTip" xml:space="preserve">
-    <value>原点シフトの b 軸方向 (y) 成分（分数座標、範囲
--1〜1）。「Apply custom shift」で全原子に適用されます。</value>
+    <value>原点シフトの b 軸方向 (y) 成分（分率座標、範囲 -1〜1）。「カスタ
+ムシフトを適用」で全原子に適用されます。</value>
   </data>
   <data name="numericBoxOriginShiftZ.ToolTip" xml:space="preserve">
-    <value>原点シフトの c 軸方向 (z) 成分（分数座標、範囲
--1〜1）。「Apply custom shift」で全原子に適用されます。</value>
+    <value>原点シフトの c 軸方向 (z) 成分（分率座標、範囲 -1〜1）。「カスタ
+ムシフトを適用」で全原子に適用されます。</value>
   </data>
   <data name="buttonEditIsotopeAbundance.ToolTip" xml:space="preserve">
     <value>中性子散乱長の計算に用いる同位体存在度を
@@ -513,8 +513,7 @@ Biso または Uiso として表示されます。</value>
 U（および等方性 B）は Å²、異方性 B は無次元です。</value>
   </data>
   <data name="label7.ToolTip" xml:space="preserve">
-    <value>全原子に適用する分数座標の
-平行移動量 (x, y, z) を入力します。</value>
+    <value>全原子に適用する分率座標のシフト量 (x, y, z) を入力します。</value>
   </data>
   <data name="label4.ToolTip" xml:space="preserve">
     <value>この原子の電子線回折・像シミュレーションに

@@ -426,10 +426,12 @@ Hill 平均（Voigt と Reuss の平均）になります。</value>
     <value>平均Z (個数)</value>
   </data>
   <data name="numericBoxMeanZnumber.ToolTip" xml:space="preserve">
-    <value>個数平均の平均原子番号:  Z = Σ(n_i·Z_i) / Σ n_i   (n_i = 単位胞あたりの元素 i の原子数, 占有率込み)</value>
+    <value>原子数で重み付けした平均原子番号:  Z = Σ(n_i·Z_i) / Σ n_i
+(n_i = 単位胞あたりの元素 i の原子数, 占有率込み)</value>
   </data>
   <data name="numericBoxMeanZnumber.ToolTip1" xml:space="preserve">
-    <value>個数平均の平均原子番号:  Z = Σ(n_i·Z_i) / Σ n_i   (n_i = 単位胞あたりの元素 i の原子数, 占有率込み)</value>
+    <value>原子数で重み付けした平均原子番号:  Z = Σ(n_i·Z_i) / Σ n_i
+(n_i = 単位胞あたりの元素 i の原子数, 占有率込み)</value>
   </data>
   <data name="numericBoxMeanZmass.HeaderText" xml:space="preserve">
     <value>平均Z (質量)</value>
@@ -444,10 +446,12 @@ Hill 平均（Voigt と Reuss の平均）になります。</value>
     <value>平均A</value>
   </data>
   <data name="numericBoxMeanAtomicWeight.ToolTip" xml:space="preserve">
-    <value>原子あたりの平均原子量:  A = Σ(n_i·A_i) / Σ n_i   (Molar Mass=式単位あたり とは別物)</value>
+    <value>原子 1 mol あたりの平均質量:  A = Σ(n_i·A_i) / Σ n_i   (Molar
+Mass=式単位あたり とは別物)</value>
   </data>
   <data name="numericBoxMeanAtomicWeight.ToolTip1" xml:space="preserve">
-    <value>原子あたりの平均原子量:  A = Σ(n_i·A_i) / Σ n_i   (Molar Mass=式単位あたり とは別物)</value>
+    <value>原子 1 mol あたりの平均質量:  A = Σ(n_i·A_i) / Σ n_i   (Molar
+Mass=式単位あたり とは別物)</value>
   </data>
   <data name="numericBoxAtomicNumberDensity.HeaderText" xml:space="preserve">
     <value>原子数密度</value>
