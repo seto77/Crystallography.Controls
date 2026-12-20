@@ -76,6 +76,20 @@ public partial class FormMacro : FormBase
         InitializeComponent();
 
         Engine = engine;
+        // 261220Cl 追加: sys.stdout・sys.stderr の文字コードを UTF-16LE に固定する (RunMacro の捕捉がこの符号で読む)。
+        // 既定ではエンジンを作った時点の Console の符号になり、標準ハンドルの無い起動 (別プロセスの子など) では
+        // 「codepage___0」という存在しない名前になって print が例外を出す。io.py (標準ライブラリ) は同梱していないので組み込みの _io を使う。初めから UTF-16LE なら何もしない。
+        try
+        {
+            Engine.Execute("""
+                import sys, _io
+                if sys.stdout.encoding.lower().replace('_', '-') != 'utf-16-le':
+                    sys.stdout = sys.__stdout__ = _io.TextIOWrapper(sys.stdout.detach(), 'utf-16-le', 'strict', None, True)
+                if sys.stderr.encoding.lower().replace('_', '-') != 'utf-16-le':
+                    sys.stderr = sys.__stderr__ = _io.TextIOWrapper(sys.stderr.detach(), 'utf-16-le', 'backslashreplace', None, True)
+                """, Engine.CreateScope());
+        }
+        catch { /* 失敗しても従来の符号のまま続行 */ }
         // 260414Cl scopeObject を MacroBase 型へ。3 アプリすべて MacroBase 派生を渡している。
         obj = (MacroBase)scopeObject;
 
@@ -340,8 +354,28 @@ public partial class FormMacro : FormBase
     //   quiet=false (既定): 従来と同一挙動 (エラーは MessageBox 表示・print 出力は捨てる)。既存呼び出し元は戻り値無視でソース互換。
     //   quiet=true: MessageBox・エディタのエラー行選択を行わず、マクロの stdout/stderr を Output に、
     //               文法/実行時エラーの整形文字列を Error に返す (成功時は Error == "")。
-    public (string Output, string Error) RunMacro(string srcCode, bool quiet = false)
+    // public (string Output, string Error) RunMacro(string srcCode, bool quiet = false) // 261220Cl 変更前
+    /// <summary>261220Cl 変更: 省略できる引数を 3 つ足した。arguments = マクロの先頭の「# mcp-arg:」の引数に渡す値 (無いものは宣言の既定値。マクロの中では mcp_args["名前"])。
+    /// outputLimit = quiet のときに受ける出力の文字数の上限 (0 なら無制限。超えた分は捨て、記憶域も使わない)。errorOutput = 渡すと、stderr を Output に混ぜずにここへ入れる</summary>
+    public (string Output, string Error) RunMacro(string srcCode, bool quiet = false, IReadOnlyDictionary<string, object> arguments = null, int outputLimit = 0, StringBuilder errorOutput = null)
     {
+        // 261220Cl 追加: 先頭の「# mcp」の行。窓から走らせたときも、書き方の誤りを知らせ、既定値を入れた mcp_args を渡す (AI に許可する前に、ここで試せる)
+        var header = MacroHeader.Parse(srcCode);
+        if (header.Error != null)
+        {
+            if (!quiet)
+                MessageBox.Show(header.Error, "Syntax error");
+            return ("", header.Error);
+        }
+        Scope.RemoveVariable("mcp_args"); // 前に走らせたマクロの引数を、宣言の無いマクロに見せない
+        if (header.Description != null)
+        {
+            var mcpArgs = new IronPython.Runtime.PythonDictionary();
+            foreach (var a in header.Arguments)
+                mcpArgs[a.Name] = arguments != null && arguments.TryGetValue(a.Name, out var v) ? v : a.Default;
+            Scope.SetVariable("mcp_args", mcpArgs);
+        }
+
         // 260414Cl 旧: Compile() を 2 回呼んでいたが ErrorListener 方式に差し替え。
         // IronPython は文法エラー時に例外を投げず黙って null を返すケースがあるため、
         // ErrorListener でエラーを収集し、行番号付きでまとめて表示する。
@@ -370,7 +404,9 @@ public partial class FormMacro : FormBase
         var io = Engine.Runtime.IO;
         Stream oldOutStream = null, oldErrStream = null;
         TextWriter oldOutWriter = null, oldErrWriter = null;
-        using var captureStream = quiet ? new MemoryStream() : null;
+        // using var captureStream = quiet ? new MemoryStream() : null; // 261220Cl 変更前
+        using var captureStream = quiet ? new CaptureStream(outputLimit) : null; // 261220Cl 変更: 上限つき
+        using var errorStream = quiet && errorOutput != null ? new CaptureStream(outputLimit) : null; // 261220Cl 追加
         string runtimeError = null;
         try
         {
@@ -381,7 +417,8 @@ public partial class FormMacro : FormBase
                 // Encoding 引数を経由せず OutputStream へ直接バイトを書く (実測)。よって UTF-16LE (BOM無し) で統一する。
                 var enc = new UnicodeEncoding(false, false);
                 io.SetOutput(captureStream, enc);
-                io.SetErrorOutput(captureStream, enc); // stdout/stderr は同一ストリームへ統合 (Error はコンパイル/実行失敗専用)
+                // io.SetErrorOutput(captureStream, enc); // stdout/stderr は同一ストリームへ統合 (Error はコンパイル/実行失敗専用) // 261220Cl 変更前
+                io.SetErrorOutput(errorStream ?? captureStream, enc); // stdout/stderr は同一ストリームへ統合 (Error はコンパイル/実行失敗専用)。261220Cl 変更: errorOutput を渡されたときだけ分ける
             }
             dataGridViewDebug.Rows.Clear();
 
@@ -398,7 +435,8 @@ public partial class FormMacro : FormBase
             compiled.Execute(Scope);
         }
         // 260414Cl Step 実行の Cancel による中断は通知不要 (ユーザー操作)
-        catch (OperationCanceledException) { }
+        // catch (OperationCanceledException) { } // 261220Cl 変更前
+        catch (OperationCanceledException) { if (quiet) runtimeError = "The macro was cancelled."; } // 261220Cl 変更: 窓の無い実行では、途中までの出力を成功と取り違えないように伝える
         // 260414Cl ArgumentTypeException / MissingMemberException / 一般例外を統合。
         // ExceptionOperations.FormatException は Python スタイルのトレースバック
         // (行番号・呼び出しチェーン付き) を返すので "素の ex.Message" より情報量が多い。
@@ -434,7 +472,16 @@ public partial class FormMacro : FormBase
             }
         }
         splitContainer2.SplitterDistance = splitContainer2.Width;
+        if (errorStream != null) errorOutput.Append(Encoding.Unicode.GetString(errorStream.ToArray())); // 261220Cl 追加
         return (quiet ? Encoding.Unicode.GetString(captureStream.ToArray()) : "", runtimeError ?? ""); // 260723Cl 追加 (UTF-16LE でデコード)
+    }
+
+    /// <summary>261220Cl 追加: マクロの出力 (UTF-16LE) を受ける。limit 文字 (0 なら無制限) を超えた分は捨てる (大量に print するマクロで記憶域を使い切らない)</summary>
+    private sealed class CaptureStream(int limit) : MemoryStream
+    {
+        public override void Write(byte[] buffer, int offset, int count) => base.Write(buffer, offset, limit == 0 ? count : (int)Math.Min(count, Math.Max(0, 2L * limit - Length)));
+        public override void Write(ReadOnlySpan<byte> buffer) { foreach (var b in buffer) if (limit == 0 || Length < 2L * limit) base.WriteByte(b); else break; }
+        public override void WriteByte(byte value) => Write([value], 0, 1);
     }
 
     // 260414Cl 追加 Compile 時の文法エラーを行番号付きで収集する ErrorListener
@@ -814,38 +861,29 @@ public partial class FormMacro : FormBase
                 ? _userMacroSnapshot
                 : listBoxMacro.Items.Cast<MacroEntry>().ToArray();
 
-            var strList = new List<string>();
-            foreach (var m in entries)
-            {
-                strList.Add(m.Name);
-                strList.Add(m.Body);
-            }
-
-            // 260414Cl using で確実に Dispose。
-            using var ms = new MemoryStream();
-            using (var ds = new DeflateStream(ms, CompressionMode.Compress, true))
-            {
-                var serializer = new XmlSerializer(typeof(List<string>));
-                serializer.Serialize(ds, strList);
-            }
-            return ms.ToArray();
+            // 261220Cl 変更: 中身を ZipMacros に移した (突き合わせた一覧も同じ形で保存するため)
+            return ZipMacros(entries.Select(m => KeyValuePair.Create(m.Name, m.Body)));
         }
         set
         {
             if (value == null || value.Length == 0) return;
 
-            using var ms = new MemoryStream(value);
-            using var ds = new DeflateStream(ms, CompressionMode.Decompress, true);
-            var serializer = new XmlSerializer(typeof(List<string>));
-            var strList = (List<string>)serializer.Deserialize(ds);
+            // 261220Cl 変更前 (4 行): 読み取りを UnzipMacros に分けた (MCP サーバーが窓を作らずに読むため)
+            // using var ms = new MemoryStream(value);
+            // using var ds = new DeflateStream(ms, CompressionMode.Decompress, true);
+            // var serializer = new XmlSerializer(typeof(List<string>));
+            // var strList = (List<string>)serializer.Deserialize(ds);
+            var macros = UnzipMacros(value); // 261220Cl 変更
 
             // 260414Cl 一括ロード中は SelectedIndexChanged / TextChanged による確認ダイアログを抑止
             skipEvent = true;
             try
             {
                 listBoxMacro.Items.Clear();
-                for (int i = 0; i < strList.Count; i += 2)
-                    listBoxMacro.Items.Add(new MacroEntry(strList[i], strList[i + 1]));
+                // for (int i = 0; i < strList.Count; i += 2) // 261220Cl 変更前 (2 行)
+                //     listBoxMacro.Items.Add(new MacroEntry(strList[i], strList[i + 1]));
+                foreach (var m in macros) // 261220Cl 変更
+                    listBoxMacro.Items.Add(new MacroEntry(m.Key, m.Value));
             }
             finally { skipEvent = false; }
             if (listBoxMacro.Items.Count > 0)
@@ -853,6 +891,26 @@ public partial class FormMacro : FormBase
             setDirty(false);
             _previousSelectedIndex = listBoxMacro.SelectedIndex;
         }
+    }
+
+    /// <summary>261220Cl 追加: <see cref="ZippedMacros"/> の形 (レジストリに保存したもの) から、マクロの名前と本文を読む</summary>
+    public static List<KeyValuePair<string, string>> UnzipMacros(byte[] zipped)
+    {
+        using var ms = new MemoryStream(zipped);
+        using var ds = new DeflateStream(ms, CompressionMode.Decompress, true);
+        var strList = (List<string>)new XmlSerializer(typeof(List<string>)).Deserialize(ds);
+        return [.. Enumerable.Range(0, strList.Count / 2).Select(i => KeyValuePair.Create(strList[2 * i], strList[2 * i + 1]))];
+    }
+
+    /// <summary>261220Cl 追加: マクロの名前と本文を <see cref="ZippedMacros"/> の形にする (<see cref="UnzipMacros"/> の逆)</summary>
+    public static byte[] ZipMacros(IEnumerable<KeyValuePair<string, string>> macros)
+    {
+        List<string> strList = [.. macros.SelectMany(m => new[] { m.Key, m.Value })];
+        // 260414Cl using で確実に Dispose。
+        using var ms = new MemoryStream();
+        using (var ds = new DeflateStream(ms, CompressionMode.Compress, true))
+            new XmlSerializer(typeof(List<string>)).Serialize(ds, strList);
+        return ms.ToArray();
     }
 
     // 260414Cl 旧名 "Macro" を "MacroEntry" に改名 (private struct なので外部影響なし)。
