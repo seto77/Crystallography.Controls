@@ -2161,10 +2161,10 @@ collisions.</value>
     <value>Segoe UI, 9pt</value>
   </data>
   <data name="graphControlAtten.Location" type="System.Drawing.Point, System.Drawing">
-    <value>316, 59</value>
+    <value>333, 59</value>
   </data>
   <data name="graphControlAtten.Size" type="System.Drawing.Size, System.Drawing">
-    <value>557, 482</value>
+    <value>540, 482</value>
   </data>
   <data name="graphControlAtten.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
@@ -2347,6 +2347,9 @@ above 36 keV).</value>
   <data name="&gt;&gt;miniTableAttenNeutron.ZOrder" xml:space="preserve">
     <value>3</value>
   </data>
+  <data name="flowLayoutPanel9.AutoScroll" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
   <data name="flowLayoutPanel9.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Left</value>
   </data>
@@ -2360,7 +2363,7 @@ above 36 keV).</value>
     <value>3, 3, 3, 3</value>
   </data>
   <data name="flowLayoutPanel9.Size" type="System.Drawing.Size, System.Drawing">
-    <value>313, 482</value>
+    <value>330, 482</value>
   </data>
   <data name="flowLayoutPanel9.TabIndex" type="System.Int32, mscorlib">
     <value>7</value>
@@ -2843,10 +2846,10 @@ above 36 keV).</value>
     <value>Fill</value>
   </data>
   <data name="panel4.Location" type="System.Drawing.Point, System.Drawing">
-    <value>330, 3</value>
+    <value>347, 3</value>
   </data>
   <data name="panel4.Size" type="System.Drawing.Size, System.Drawing">
-    <value>543, 538</value>
+    <value>526, 538</value>
   </data>
   <data name="panel4.TabIndex" type="System.Int32, mscorlib">
     <value>4</value>
@@ -2935,6 +2938,9 @@ above 36 keV).</value>
   <data name="&gt;&gt;miniTableFluorLines.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
+  <data name="flowLayoutPanel7.AutoScroll" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
   <data name="flowLayoutPanel7.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Left</value>
   </data>
@@ -2948,10 +2954,13 @@ above 36 keV).</value>
     <value>3, 3, 3, 3</value>
   </data>
   <data name="flowLayoutPanel7.Size" type="System.Drawing.Size, System.Drawing">
-    <value>327, 538</value>
+    <value>344, 538</value>
   </data>
   <data name="flowLayoutPanel7.TabIndex" type="System.Int32, mscorlib">
     <value>7</value>
+  </data>
+  <data name="flowLayoutPanel7.WrapContents" type="System.Boolean, mscorlib">
+    <value>False</value>
   </data>
   <data name="&gt;&gt;flowLayoutPanel7.Name" xml:space="preserve">
     <value>flowLayoutPanel7</value>

@@ -73,12 +73,16 @@ public partial class FormCrystalSelection : FormBase
                 crystalControl1.Location = new Point(panel1.Width + 2, 0);
                 crystalControl1.Visible = true;
 
-                panel1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-                crystalControl1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Right;
+                //panel1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; // 261221Cl 変更前
+                //crystalControl1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Right; // 261221Cl 変更前
+                // 261221Cl 変更 (作者指示): 展開中は、横に広げた幅を右の結晶情報 (原子情報などの表) へ渡す。左の一覧の幅は固定
+                panel1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Left;
+                crystalControl1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             }
             else
             {
                 buttonExpand.Text = ">>>>>>>>>>";
+                crystalControl1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Right; // 261221Cl 追加: 左にも固定したまま幅を縮めると、右欄の幅が 0 になり、次に展開したときに使えない
                 panel1.Anchor = AnchorStyles.Bottom | AnchorStyles.Top | AnchorStyles.Left;
                 this.ClientSize = new Size(panel1.Width, this.ClientSize.Height);
                 crystalControl1.Visible = false;

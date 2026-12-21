@@ -1022,6 +1022,7 @@
             // miniTableAttenNeutron
             // 
             miniTableAttenNeutron.AllowVerticalScroll = true;
+            miniTableAttenNeutron.AutoFitHeight = true; // 261221Cl 追加 (作者指示): X線・電子線の表と同じく、元素の数だけ伸ばす (無いと 1 行分の高さのまま)
             miniTableAttenNeutron.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             miniTableAttenNeutron.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { colNeutElem, colNeutBcoh, colNeutScoh, colNeutAt });
             resources.ApplyResources(miniTableAttenNeutron, "miniTableAttenNeutron");
