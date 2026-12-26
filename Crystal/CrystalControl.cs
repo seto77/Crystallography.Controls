@@ -485,23 +485,94 @@ public partial class CrystalControl : UserControlBase
     //    catch (Exception ex) { if (AssemblyState.IsDebug) MessageBox.Show(ex.ToString()); }
     //}
     /// <summary>CIF・AMC のファイルから結晶を読む。261105Cl 変更 (監査 #28): 読めなければ今の結晶はそのまま (以前は黙って null を入れ、
-    /// その後の回転などで例外になっていた)。showError なら、読めなかったことを画面に出す (マクロからの呼び出しでは出さない)</summary>
+    /// その後の回転などで例外になっていた)。showError なら、読めなかったことを画面に出す (マクロからの呼び出しでは出さない)。
+    /// 261219Cl 追加: showError なら、読めたときも、元素を決められずに読まなかったサイトと、CIF に構造が複数あって最初の 1 つだけを読んだことを知らせる。
+    /// 読めなかったときは、空間群を決められなかったことが原因ならそれも書く</summary>
     /// <returns>261105Cl 追加: 読めたら true</returns>
     public bool ReadCrystal(string filename, bool showError = false)
     {
         Crystal c = null;
-        try { c = ConvertCrystalData.ConvertToCrystal(filename); }
+        var report = new CifReadReport(); // 261219Cl 追加
+        // try { c = ConvertCrystalData.ConvertToCrystal(filename); } // 261219Cl 変更前
+        try { c = ConvertCrystalData.ConvertToCrystal(filename, report); } // 261219Cl 変更
         catch (Exception ex) { if (AssemblyState.IsDebug) MessageBox.Show(ex.ToString()); }
+        var fileName = System.IO.Path.GetFileName(filename); // 261219Cl 追加
         if (c == null)
         {
             if (showError)
-                MessageBox.Show(System.Globalization.CultureInfo.CurrentUICulture.Name == "ja"
-                    ? $"{System.IO.Path.GetFileName(filename)} から結晶を読み込めませんでした。今の結晶はそのままです。"
-                    : $"Could not read a crystal from {System.IO.Path.GetFileName(filename)}. The current crystal is unchanged.",
+                // MessageBox.Show(System.Globalization.CultureInfo.CurrentUICulture.Name == "ja" // 261219Cl 変更前 (4 行。ja と en だけだった)
+                //     ? $"{System.IO.Path.GetFileName(filename)} から結晶を読み込めませんでした。今の結晶はそのままです。"
+                //     : $"Could not read a crystal from {System.IO.Path.GetFileName(filename)}. The current crystal is unchanged.",
+                //     Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning); // 共有の部品なので題はアプリ名
+                MessageBox.Show(Crystallography.Localization.Loc( // 261219Cl 変更: 11 言語に。空間群を決められなかったときはその旨も
+                    en: $"Could not read a crystal from {fileName}. The current crystal is unchanged.",
+                    ja: $"{fileName} から結晶を読み込めませんでした。今の結晶はそのままです。",
+                    de: $"Aus {fileName} konnte kein Kristall gelesen werden. Der aktuelle Kristall bleibt unverändert.",
+                    fr: $"Impossible de lire un cristal depuis {fileName}. Le cristal actuel est inchangé.",
+                    es: $"No se pudo leer un cristal de {fileName}. El cristal actual no cambia.",
+                    pt: $"Não foi possível ler um cristal de {fileName}. O cristal atual permanece inalterado.",
+                    it: $"Impossibile leggere un cristallo da {fileName}. Il cristallo attuale resta invariato.",
+                    ru: $"Не удалось прочитать кристалл из {fileName}. Текущий кристалл не изменён.",
+                    zhHans: $"无法从 {fileName} 读取晶体。当前晶体保持不变。",
+                    zhHant: $"無法從 {fileName} 讀取晶體。目前的晶體保持不變。",
+                    ko: $"{fileName}에서 결정을 읽을 수 없습니다. 현재 결정은 그대로입니다.")
+                    + (!report.SpaceGroupNotFound ? "" : "\n\n" + Crystallography.Localization.Loc(
+                    en: "The space group could not be determined. Check the space-group symbol (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) or, if there is none, that the list of symmetry operations is complete and agrees with the space-group number.",
+                    ja: "空間群を決められませんでした。空間群の記号 (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) を確かめてください。記号が無い場合は、対称操作の並びが完全で、空間群の番号と合っているかを確かめてください。",
+                    de: "Die Raumgruppe konnte nicht bestimmt werden. Prüfen Sie das Raumgruppensymbol (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) oder, falls keines vorhanden ist, ob die Liste der Symmetrieoperationen vollständig ist und zur Raumgruppennummer passt.",
+                    fr: "Le groupe d'espace n'a pas pu être déterminé. Vérifiez le symbole du groupe d'espace (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) ou, s'il n'y en a pas, que la liste des opérations de symétrie est complète et concorde avec le numéro du groupe d'espace.",
+                    es: "No se pudo determinar el grupo espacial. Compruebe el símbolo del grupo espacial (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) o, si no lo hay, que la lista de operaciones de simetría esté completa y concuerde con el número del grupo espacial.",
+                    pt: "Não foi possível determinar o grupo espacial. Verifique o símbolo do grupo espacial (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) ou, se não houver, se a lista de operações de simetria está completa e concorda com o número do grupo espacial.",
+                    it: "Non è stato possibile determinare il gruppo spaziale. Controlla il simbolo del gruppo spaziale (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) oppure, se manca, che l'elenco delle operazioni di simmetria sia completo e concordi con il numero del gruppo spaziale.",
+                    ru: "Не удалось определить пространственную группу. Проверьте символ пространственной группы (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) или, если его нет, что список операций симметрии полон и согласуется с номером пространственной группы.",
+                    zhHans: "无法确定空间群。请检查空间群符号 (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M)；如果没有符号，请检查对称操作列表是否完整并与空间群编号一致。",
+                    zhHant: "無法確定空間群。請檢查空間群符號 (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M)；如果沒有符號，請檢查對稱操作清單是否完整並與空間群編號一致。",
+                    ko: "공간군을 결정할 수 없습니다. 공간군 기호 (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M)를 확인하십시오. 기호가 없으면 대칭 조작 목록이 완전하고 공간군 번호와 일치하는지 확인하십시오.")),
                     Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning); // 共有の部品なので題はアプリ名
             return false;
         }
         Crystal = c;
+
+        // 261219Cl 追加: 読めたが知らせることがあれば出す (対話的な読み込みのときだけ)。サイトが欠けたときは警告、構造が複数なだけなら情報
+        if (showError && (report.SkippedSites.Count > 0 || report.StructureBlocks > 1))
+        {
+            var notes = new List<string>();
+            if (report.SkippedSites.Count > 0)
+            {
+                var n = report.SkippedSites.Count;
+                var labels = string.Join(", ", report.SkippedSites.Take(10)) + (n > 10 ? ", …" : "");
+                notes.Add(Crystallography.Localization.Loc(
+                    en: $"Atom sites not read ({n}): {labels}\nTheir element could not be identified from _atom_site_type_symbol or the label, so the crystal lacks these atoms.",
+                    ja: $"読まなかった原子のサイト ({n} 個): {labels}\n元素を _atom_site_type_symbol やラベルから決められなかったため、結晶にはこれらの原子が入っていません。",
+                    de: $"Nicht gelesene Atomlagen ({n}): {labels}\nIhr Element ließ sich weder aus _atom_site_type_symbol noch aus der Bezeichnung bestimmen; diese Atome fehlen daher im Kristall.",
+                    fr: $"Sites atomiques non lus ({n}) : {labels}\nLeur élément n'a pu être déterminé ni à partir de _atom_site_type_symbol ni à partir de l'étiquette ; ces atomes manquent donc dans le cristal.",
+                    es: $"Sitios atómicos no leídos ({n}): {labels}\nSu elemento no pudo identificarse a partir de _atom_site_type_symbol ni de la etiqueta, por lo que estos átomos faltan en el cristal.",
+                    pt: $"Sítios atômicos não lidos ({n}): {labels}\nO elemento não pôde ser identificado a partir de _atom_site_type_symbol nem do rótulo; por isso esses átomos estão ausentes no cristal.",
+                    it: $"Siti atomici non letti ({n}): {labels}\nIl loro elemento non è stato identificato né da _atom_site_type_symbol né dall'etichetta, quindi questi atomi mancano nel cristallo.",
+                    ru: $"Непрочитанные атомные позиции ({n}): {labels}\nЭлемент не удалось определить ни по _atom_site_type_symbol, ни по метке, поэтому этих атомов в кристалле нет.",
+                    zhHans: $"未读取的原子位置 ({n} 个)：{labels}\n无法从 _atom_site_type_symbol 或标签确定其元素，因此晶体中缺少这些原子。",
+                    zhHant: $"未讀取的原子位置 ({n} 個)：{labels}\n無法從 _atom_site_type_symbol 或標籤確定其元素，因此晶體中缺少這些原子。",
+                    ko: $"읽지 않은 원자 자리 ({n}개): {labels}\n_atom_site_type_symbol이나 라벨에서 원소를 결정할 수 없어 결정에 이 원자들이 들어 있지 않습니다."));
+            }
+            if (report.StructureBlocks > 1)
+            {
+                var (n, block) = (report.StructureBlocks, report.BlockName);
+                notes.Add(Crystallography.Localization.Loc(
+                    en: $"{fileName} contains {n} crystal structures (data blocks). Only the first one, '{block}', was read. To read another one, save its data block as a separate CIF file.",
+                    ja: $"{fileName} には {n} 個の結晶構造 (データブロック) があります。最初の '{block}' だけを読みました。ほかの構造を読むには、そのデータブロックを別の CIF ファイルに保存してください。",
+                    de: $"{fileName} enthält {n} Kristallstrukturen (Datenblöcke). Nur die erste, '{block}', wurde gelesen. Um eine andere zu lesen, speichern Sie ihren Datenblock als eigene CIF-Datei.",
+                    fr: $"{fileName} contient {n} structures cristallines (blocs de données). Seule la première, « {block} », a été lue. Pour en lire une autre, enregistrez son bloc de données dans un fichier CIF séparé.",
+                    es: $"{fileName} contiene {n} estructuras cristalinas (bloques de datos). Solo se leyó la primera, '{block}'. Para leer otra, guarde su bloque de datos como un archivo CIF aparte.",
+                    pt: $"{fileName} contém {n} estruturas cristalinas (blocos de dados). Apenas a primeira, '{block}', foi lida. Para ler outra, salve o bloco de dados dela como um arquivo CIF separado.",
+                    it: $"{fileName} contiene {n} strutture cristalline (blocchi di dati). È stata letta solo la prima, '{block}'. Per leggerne un'altra, salva il suo blocco di dati come file CIF separato.",
+                    ru: $"Кристаллических структур (блоков данных) в {fileName}: {n}. Прочитана только первая, «{block}». Чтобы прочитать другую, сохраните её блок данных в отдельный файл CIF.",
+                    zhHans: $"{fileName} 包含 {n} 个晶体结构 (数据块)。只读取了第一个 '{block}'。要读取其他结构，请将其数据块另存为单独的 CIF 文件。",
+                    zhHant: $"{fileName} 包含 {n} 個晶體結構 (資料區塊)。只讀取了第一個 '{block}'。要讀取其他結構，請將其資料區塊另存為單獨的 CIF 檔案。",
+                    ko: $"{fileName}에는 결정 구조 (데이터 블록)가 {n}개 있습니다. 첫 번째 '{block}'만 읽었습니다. 다른 구조를 읽으려면 해당 데이터 블록을 별도의 CIF 파일로 저장하십시오."));
+            }
+            MessageBox.Show(string.Join("\n\n", notes), Application.ProductName, MessageBoxButtons.OK,
+                report.SkippedSites.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        }
         return true;
     }
 
