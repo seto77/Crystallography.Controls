@@ -1415,11 +1415,19 @@ public partial class GraphControl : UserControlBase
                 {
                     if (i < pt.Length - 1)
                         nextPt = ConvToPicBoxCoord(pt[i + 1].X, pt[i + 1].Y);
-                    if (presentPt.X > minY - 0.001 && presentPt.X < maxX + 0.001)
+                    // 261231Cl 変更前
+                    //if (presentPt.X > minY - 0.001 && presentPt.X < maxX + 0.001)
+                    //{
+                    //    float x = Math.Max((beforePt.X + presentPt.X) / 2f - 0.5f, minX);
+                    //    float y = Math.Max(presentPt.Y, minY);
+                    //    float width = Math.Min((nextPt.X - beforePt.X) / 2f + 1f, (maxX - beforePt.X) / 2f + 1f);
+                    // 261231Cl 変更: 棒の左右の端を求めてから、作図の領域に切る (範囲のすぐ左の点の棒が、左端に元の幅のまま重なっていた)
+                    float left = (beforePt.X + presentPt.X) / 2f - 0.5f, right = (presentPt.X + nextPt.X) / 2f + 0.5f;
+                    if (right > minX && left < maxX)
                     {
-                        float x = Math.Max((beforePt.X + presentPt.X) / 2f - 0.5f, minX);
+                        float x = Math.Max(left, minX);
                         float y = Math.Max(presentPt.Y, minY);
-                        float width = Math.Min((nextPt.X - beforePt.X) / 2f + 1f, (maxX - beforePt.X) / 2f + 1f);
+                        float width = Math.Min(right, maxX) - x;
                         float height = Math.Min(zeroY - y, maxY - y);
                         G.FillRectangle(brush, x, y, width, height);
                     }
@@ -1808,21 +1816,28 @@ public partial class GraphControl : UserControlBase
     {
         double dev = double.PositiveInfinity;
         int index = -1;
-        if (xLog)
+        // 261231Cl 変更前: 対数軸で X が 1 以下のとき、左側の下限が無くなっていた。近さに絶対値が無く、範囲の中で一番右の線を選んでいた
+        //if (xLog)
+        //{
+        //    upperX = Math.Pow(10, upperX);
+        //
+        //    if (lowerX > 0) lowerX = Math.Pow(10, lowerX);
+        //    else lowerX = -Math.Pow(10, lowerX);
+        //}
+        //for (int i = 0; i < verticalLineList.Count; i++)
+        //{
+        //    if (upperX > verticalLineList[i].X && lowerX < verticalLineList[i].X)
+        //        if (dev > (upperX + lowerX) / 2 - verticalLineList[i].X)
+        //        {
+        //            dev = (upperX + lowerX) / 2 - verticalLineList[i].X;
+        //            index = i;
+        //        }
+        //}
+        for (int i = 0; i < verticalLineList.Count; i++) // 261231Cl 変更: 描いている位置と同じ軸の座標 (対数軸は log10) で比べる
         {
-            upperX = Math.Pow(10, upperX);
-
-            if (lowerX > 0) lowerX = Math.Pow(10, lowerX);
-            else lowerX = -Math.Pow(10, lowerX);
-        }
-        for (int i = 0; i < verticalLineList.Count; i++)
-        {
-            if (upperX > verticalLineList[i].X && lowerX < verticalLineList[i].X)
-                if (dev > (upperX + lowerX) / 2 - verticalLineList[i].X)
-                {
-                    dev = (upperX + lowerX) / 2 - verticalLineList[i].X;
-                    index = i;
-                }
+            double x = verticalLineAxisX(i), d = Math.Abs((upperX + lowerX) / 2 - x);
+            if (upperX > x && lowerX < x && d < dev)
+                (dev, index) = (d, i);
         }
         return index;
     }

@@ -101,8 +101,10 @@ public partial class AtomCoordinateTable : UserControlBase
         var atoms = Search(Crystal, Atom, numericUpDownMaxLength.Value); // 260704Cl NumericBox.Value は double のためキャスト不要
         lastAtoms = atoms; // 260704Cl 追加
         dataSet.Tables[0].Clear();
+        dataSet.Tables[0].BeginLoadData(); // 261231Cl 追加: 行ごとの通知を止める (最大距離が長いと行が多い)
         foreach (var (label, distance) in atoms)
             dataSet.Tables[0].Rows.Add([label, distance]);
+        dataSet.Tables[0].EndLoadData(); // 261231Cl 追加
         DrawGraph(atoms);
     }
 
@@ -120,35 +122,42 @@ public partial class AtomCoordinateTable : UserControlBase
         var max2 = maxLengthAngstrom * maxLengthAngstrom;
         var atoms = new List<(string Label, double Distance)>();
         // 隣接単位格子の原子位置を全探索しリストへ蓄積
-        for (int max = 0; max < 8; max++)
+        // 261231Cl 変更前: ±7 胞で打ち切っていたので、格子定数の約 7 倍より遠い原子が、知らせずに抜けた
+        //for (int max = 0; max < 8; max++)
+        //{
+        //    bool flag = false;
+        //    Parallel.For(-max, max + 1, xShift =>
+        //    {
+        //        for (int yShift = -max; yShift <= max; yShift++)
+        //            for (int zShift = -max; zShift <= max; zShift++)
+        //            {
+        //                if (Math.Abs(xShift) != max && Math.Abs(yShift) != max && Math.Abs(zShift) != max)
+        //                    continue;
+        //                (原子ごとの判定は下と同じ。見つかれば flag = true)
+        //            }
+        //    });
+        //    if (!flag && max > 2) break;
+        //}
+        // 261231Cl 変更: 探す胞の範囲を、最大距離 ÷ 格子面の間隔 (= 最大距離 × 逆格子ベクトルの長さ) から軸ごとに決める。+1 は胞の中の座標の差 (1 未満) の分
+        if (crystal.A_Star == null) crystal.SetAxis();
+        var (xMax, yMax, zMax) = (range(crystal.A_Star), range(crystal.B_Star), range(crystal.C_Star));
+        int range(Vector3DBase star) => (int)(maxLengthAngstrom / 10 * star.Length) + 1;
+        Parallel.For(-xMax, xMax + 1, xShift =>
         {
-            bool flag = false;
-            Parallel.For(-max, max + 1, xShift =>
-            {
-                for (int yShift = -max; yShift <= max; yShift++)
-                    for (int zShift = -max; zShift <= max; zShift++)
-                    {
-                        if (Math.Abs(xShift) != max && Math.Abs(yShift) != max && Math.Abs(zShift) != max)
-                            continue;
-                        foreach (var atm in crystal.Atoms)
-                            foreach (var v in atm.Atom)
+            for (int yShift = -yMax; yShift <= yMax; yShift++)
+                for (int zShift = -zMax; zShift <= zMax; zShift++)
+                    foreach (var atm in crystal.Atoms)
+                        foreach (var v in atm.Atom)
+                        {
+                            var tempPos = mat * (v + new Vector3DBase(xShift, yShift, zShift));
+                            if (max2 > (tempPos - pos).Length2)
                             {
-                                var tempPos = mat * (v + new Vector3DBase(xShift, yShift, zShift));
-                                if (max2 > (tempPos - pos).Length2)
-                                {
-                                    rwLock.EnterWriteLock();
-                                    try
-                                    {
-                                        atoms.Add((atm.Label, (tempPos - pos).Length));
-                                        flag = true; // 1個でも見つかれば外側ループ続行
-                                    }
-                                    finally { rwLock.ExitWriteLock(); }
-                                }
+                                rwLock.EnterWriteLock();
+                                try { atoms.Add((atm.Label, (tempPos - pos).Length)); }
+                                finally { rwLock.ExitWriteLock(); }
                             }
-                    }
-            });
-            if (!flag && max > 2) break;
-        }
+                        }
+        });
         atoms.Sort((a1, a2) => a1.Distance.CompareTo(a2.Distance));
         return atoms;
     }

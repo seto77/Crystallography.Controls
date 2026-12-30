@@ -229,7 +229,8 @@ public partial class FormGroupRelations : FormBase
             //ComputeThenApplyOnUi(() => TSubgroupFinder.GetMinimalTSupergroups(it), result => // 261105Cl 変更前
             ComputeThenApplyOnUi(() => ToViewedSetting(TSubgroupFinder.GetMinimalTSupergroups(it), seriesNumber), result => // 261105Cl 変更 (監査 B14)
             {
-                _supersPending = false;
+                //_supersPending = false; // 261231Cl 変更前
+                if (_currentSeries == seriesNumber) _supersPending = false; // 261231Cl 変更: 前に表示していた群の計算の完了では、表示中の群の「計算中」を消さない
                 if (result != null && !IsDisposed && _currentSeries == seriesNumber)
                 {
                     _supers = result;
@@ -261,7 +262,8 @@ public partial class FormGroupRelations : FormBase
             //ComputeThenApplyOnUi(() => KSubgroupFinder.GetMinimalKSupergroups(itK), result => // 261105Cl 変更前
             ComputeThenApplyOnUi(() => ToViewedSetting(KSubgroupFinder.GetMinimalKSupergroups(itK), seriesNumber), result => // 261105Cl 変更 (監査 B14)
             {
-                _ksupersPending = false;
+                //_ksupersPending = false; // 261231Cl 変更前
+                if (_currentSeries == seriesNumber) _ksupersPending = false; // 261231Cl 変更: 前に表示していた群の計算の完了では、表示中の群の「計算中」を消さない
                 if (result != null && !IsDisposed && _currentSeries == seriesNumber)
                 {
                     _ksupers = result;
@@ -503,7 +505,8 @@ public partial class FormGroupRelations : FormBase
         // 変換式が異なる、codex R7)。
         int isoMax = (int)numericIsoMax.Value;
         iNode.Nodes.Add(new TreeNode(string.Format(Loc(en: "index ≤ {0} shown — isomorphic series continue to higher indices", ja: "index ≤ {0} のみ表示 — 同型系列はより高い指数へ続きます", de: "nur Index ≤ {0} — isomorphe Serien setzen sich zu höheren Indizes fort", fr: "index ≤ {0} uniquement — les séries isomorphes continuent aux indices supérieurs", es: "solo índice ≤ {0} — las series isomorfas continúan en índices mayores", pt: "apenas índice ≤ {0} — as séries isomorfas continuam em índices maiores", it: "solo indice ≤ {0} — le serie isomorfe continuano a indici superiori", ru: "только индекс ≤ {0} — изоморфные серии продолжаются при больших индексах", zhHans: "仅显示 index ≤ {0} — 同型系列延伸至更高指数", zhHant: "僅顯示 index ≤ {0} — 同型系列延伸至更高指數", ko: "index ≤ {0}만 표시 — 동형 계열은 더 높은 지수로 이어집니다"), isoMax)) { ForeColor = SystemColors.GrayText });
-        var isoOnly = _ksubs.Where(s => s.Kind == GroupRelationKind.Isomorphic).ToArray();
+        //var isoOnly = _ksubs.Where(s => s.Kind == GroupRelationKind.Isomorphic).ToArray(); // 261231Cl 変更前
+        var isoOnly = _ksubs.Where(s => s.Kind == GroupRelationKind.Isomorphic && s.Index <= isoMax).ToArray(); // 261231Cl 変更: 上限を 2・3 にしたときも、上の注記のとおりに絞る
         if (_isoOrbits == null)
         {
             // 軌道が未計算 (バックグラウンド処理中 or 失敗): index ≤ 4 の類を従来どおりフラット表示 (codex R11)
@@ -1948,7 +1951,7 @@ public partial class FormGroupRelations : FormBase
     private void DrawElementsEnlargedNote(Graphics g, RectangleF area) => DrawElementsCenteredNote(g, area, Loc(
         //en: "This cell-enlarging relation is not shown as a symmetry-element overlay: its cell change is oblique/non-orthogonal, or it enlarges the cell along the viewing axis (c), where the lost symmetry cannot be drawn without ambiguity. The lost lattice symmetry is on the Domains & Twins and New reflections tabs.", // 261105Cl 変更前
         en: "This cell-enlarging relation is not shown as a symmetry-element overlay: its cell change is oblique/non-orthogonal, or it enlarges the cell along the viewing axis (c), where the lost symmetry cannot be drawn without ambiguity. The lost lattice symmetry is on the Domains & twins and New reflections tabs.", // 261105Cl 変更 (作者決定 K5: タブの名前を sentence case にしたのに合わせる)
-        ja: "この胞拡大関係は対称要素の重ね描きでは表示しません: 胞の変化が斜交/非直交か、視線方向 (c 軸) に胞を拡大しており、失われる対称を曖昧さなく描けないためです。失われる格子対称は Domains & Twins / New reflections タブをご覧ください。",
+        ja: "この胞拡大関係は対称要素の重ね描きでは表示しません: 胞の変化が斜交/非直交か、視線方向 (c 軸) に胞を拡大しており、失われる対称を曖昧さなく描けないためです。失われる格子対称は「ドメイン・双晶」「新規反射」タブをご覧ください。",
         de: "Diese zellvergrößernde Relation wird nicht als Symmetrieelement-Überlagerung gezeigt: Die Zelländerung ist schiefwinklig/nicht orthogonal, oder sie vergrößert die Zelle entlang der Blickachse (c), wo die verlorene Symmetrie nicht eindeutig darstellbar ist. Die verlorene Gittersymmetrie steht auf den Registerkarten Domänen & Zwillinge und Neue Reflexe.",
         fr: "Cette relation qui agrandit la maille n'est pas montrée comme superposition d'éléments de symétrie : le changement de maille est oblique/non orthogonal, ou elle agrandit la maille selon l'axe de visée (c), où la symétrie perdue ne peut être tracée sans ambiguïté. La symétrie de réseau perdue est sur les onglets Domaines & Macles et Nouvelles réflexions.",
         es: "Esta relación que amplía la celda no se muestra como superposición de elementos de simetría: el cambio de celda es oblicuo/no ortogonal, o amplía la celda a lo largo del eje de visión (c), donde la simetría perdida no puede dibujarse sin ambigüedad. La simetría de red perdida está en las pestañas Dominios y maclas y Nuevas reflexiones.",

@@ -98,7 +98,8 @@ public partial class PoleFigureControl : UserControlBase
             DrawDensity(g, pixels);
             DrawOutline(g);
         }
-        Clipboard.SetDataObject(bmp);
+        //Clipboard.SetDataObject(bmp); // 261231Cl 変更前
+        Clipboard.SetImage(bmp); // 261231Cl 変更: bmp はこの後に破棄されるので、クリップボードへ複製を渡す (PoleFigureControl2 と同じ)
     }
 
     public void DrawDensity(Graphics g, double[][] pixels)

@@ -929,7 +929,9 @@ public partial class CrystalDatabaseControl : UserControlBase
     {
         var ratio = Math.Min(1, (double)current / total);
         var elapsedSec = elapsedMilliseconds / 1E3;
-        return (ratio, $"{message} Completed: {ratio * 100:f1} %. Elapsed time: {elapsedSec:f1} sec. Remaining time: {elapsedSec / current * (total - current):f1} sec.");
+        //return (ratio, $"{message} Completed: {ratio * 100:f1} %. Elapsed time: {elapsedSec:f1} sec. Remaining time: {elapsedSec / current * (total - current):f1} sec."); // 261231Cl 変更前
+        return (ratio, $"{message} Completed: {ratio * 100:f1} %. Elapsed time: {elapsedSec:f1} sec."
+            + (current > 0 ? $" Remaining time: {elapsedSec / current * (total - current):f1} sec." : "")); // 261231Cl 変更: 始めた直後 (current = 0) は残り時間が決まらない (NaN と出ていた)
     }
     #endregion
 

@@ -642,7 +642,7 @@
             resources.ApplyResources(numericBoxCutoffD, "numericBoxCutoffD");
             numericBoxCutoffD.FooterBackColor = System.Drawing.Color.Transparent;
             numericBoxCutoffD.HeaderBackColor = System.Drawing.Color.Transparent;
-            numericBoxCutoffD.Maximum = 10D;
+            numericBoxCutoffD.Maximum = 100D;
             numericBoxCutoffD.Minimum = 0.001D;
             numericBoxCutoffD.Name = "numericBoxCutoffD";
             numericBoxCutoffD.ShowUpDown = true;

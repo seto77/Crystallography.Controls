@@ -134,6 +134,8 @@ public partial class HorizontalAxisUserControl : UserControlBase
             {
                 if (radioButtonXray.Checked)
                     return HorizontalAxis.EnergyXray;
+                else if (radioButtonNeutron.Checked) // 261231Cl 追加 (以前は中性子でも電子として返していた)
+                    return HorizontalAxis.EnergyNeutron;
                 else
                     return HorizontalAxis.EnergyElectron;
             }

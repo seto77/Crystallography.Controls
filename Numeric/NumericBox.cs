@@ -1014,6 +1014,7 @@ public partial class NumericBox : UserControlBase
     /// (textBox_TextChanged / Calculate に丸ごと重複していたカーソル行特定→式配列→評価の 12 行を集約)。</summary>
     private double EvaluateFormulaAtCursor()
     {
+        if (textBox.Lines.Length == 0) return double.NaN; // 261231Cl 追加: 空の欄で Ctrl/Shift+Enter を押すと、下の Array.Copy が例外を投げていた
         int count = 0, selectionLine = 0;
         for (int i = 0; i < textBox.Lines.Length; i++)
         {

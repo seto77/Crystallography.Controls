@@ -494,6 +494,13 @@ public partial class FormCaptureGUI : FormBase
             return;
         }
 
+        try { Directory.CreateDirectory(outputDir); } // 261231Cl 追加: 保存先が無ければ作る (以前は 1 枚も保存されず、最後に例外になった)
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Capture", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         progressBar.Minimum = 0;
         progressBar.Maximum = checkedNodes.Count;
         progressBar.Value = 0;

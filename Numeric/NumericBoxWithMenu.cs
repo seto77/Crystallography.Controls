@@ -28,10 +28,14 @@ namespace Crystallography.Controls
             textBox.MouseDown += textBox_MouseDown;
 
             toolStripComboBoxMouseDirection.SelectedIndex = 0;
+
+            contextMenuStripUpDown.Opening += (_, _) => smartIncrementToolStripMenuItem.Checked = SmartIncrement; // 261231Cl 追加: チェックを実際の設定に合わせる
         }
 
-        private void smartIncrementToolStripMenuItem_CheckedChanged(object sender, EventArgs e)
-            => SmartIncrement = smartIncrementToolStripMenuItem.Checked;
+        //private void smartIncrementToolStripMenuItem_CheckedChanged(object sender, EventArgs e) // 261231Cl 変更前 (2 行): 親の項目のイベントにつながっていて、呼ばれなかった
+        //    => SmartIncrement = smartIncrementToolStripMenuItem.Checked;
+        private void smartIncrementToolStripMenuItem_CheckedChanged(object sender, EventArgs e) // 261231Cl 変更: 刻みの欄は、Smart increment を使わないときに選べる
+            => toolStripComboBoxIncrement.Enabled = !(SmartIncrement = smartIncrementToolStripMenuItem.Checked);
 
         private void toolStripComboBoxIncrement_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -77,6 +81,12 @@ namespace Crystallography.Controls
             // 260712Cl 修正: TryParse の戻り値を無視していたため、空欄/無効テキストで閉じると min/max=0 が採用され Minimum/Maximum が 0 に化けていた。
             // パース成功時のみ適用するよう戻り値を条件に含める。
             // double.TryParse(toolStripTextBoxMimimum.Text, out double min); if (min < Maximum && Minimum != min) // 260712Cl 変更前
+            // 261231Cl 追加: 両方を今の最大値より上へ変えるときは、先に最大値を入れる (最小値だけが捨てられていた)
+            if (double.TryParse(toolStripTextBoxMaximum.Text, out double newMax) && newMax > Maximum)
+            {
+                Maximum = newMax;
+                LimitChanged?.Invoke(this, e);
+            }
             if (double.TryParse(toolStripTextBoxMimimum.Text, out double min) && min < Maximum && Minimum != min)
             {
                 Minimum = min;

@@ -150,7 +150,8 @@ public partial class BoundControl : UserControlBase
     private void buttonChange_Click(object sender, EventArgs e)
     {
         var pos = bindingSource.Position;
-        if (pos < 0) return;
+        //if (pos < 0) return; // 261231Cl 変更前
+        if (pos < 0 || index == (0, 0, 0)) return; // 261231Cl 変更: (000) は面にならない (buttonAdd_Click と同じ)
         Replace(GetFromInterface(), pos);
         bindingSource.Position = pos;
     }
@@ -178,6 +179,7 @@ public partial class BoundControl : UserControlBase
     private void checkBoxEquivalency_CheckedChanged(object sender, EventArgs e)
     {
         indexControl.Bracket = checkBoxEquivalency.Checked ? IndexControl.BracketEnum.Angle : IndexControl.BracketEnum.Round;
+        if (SkipEvent) return; // 261231Cl 追加: 行を選んで値を画面へ写している途中では、写し終えていない値で行を書き換えない
         if (checkBoxImmediateUpdate.Checked)
             buttonChange_Click(sender, e);
     }
@@ -205,6 +207,9 @@ public partial class BoundControl : UserControlBase
 
     private void numericBoxMaximumDistanceFromOrigin_ValueChanged(object sender, EventArgs e) =>
         ItemsChanged?.Invoke(this, EventArgs.Empty);
+
+    // 261231Cl 追加: 以前は numericBoxDistanceD_ValueChanged につながっていて、平行移動の量を変えると、距離が d 単位の欄の丸めた値から作り直されていた
+    private void numericBoxTranslation_ValueChanged(object sender, EventArgs e) => colorControl_ColorChanged(sender, e);
 
     private void colorControl_ColorChanged(object sender, EventArgs e)
     {

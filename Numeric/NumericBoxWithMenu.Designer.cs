@@ -66,7 +66,6 @@
             incrementToolStripMenuItem.Name = "incrementToolStripMenuItem";
             incrementToolStripMenuItem.Size = new System.Drawing.Size(133, 22);
             incrementToolStripMenuItem.Text = "Increment";
-            incrementToolStripMenuItem.CheckedChanged += new System.EventHandler(smartIncrementToolStripMenuItem_CheckedChanged);
             // 
             // smartIncrementToolStripMenuItem
             // 
@@ -77,6 +76,7 @@
             smartIncrementToolStripMenuItem.ToolTipText = resources.GetString("smartIncrementToolStripMenuItem.ToolTipText"); // 260531Cl
             smartIncrementToolStripMenuItem.Size = new System.Drawing.Size(181, 22);
             smartIncrementToolStripMenuItem.Text = "Smart increment";
+            smartIncrementToolStripMenuItem.CheckedChanged += new System.EventHandler(smartIncrementToolStripMenuItem_CheckedChanged);
             // 
             // toolStripComboBoxIncrement
             // 

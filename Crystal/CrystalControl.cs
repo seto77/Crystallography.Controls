@@ -1005,6 +1005,7 @@ public partial class CrystalControl : UserControlBase
                     (a.X, a.Y, a.Z) = shift(a.X, a.Y, a.Z, sgNum, src.Origin == 1);
                 (a.X, a.Y, a.Z) = exchangeOrtho(a.X, a.Y, a.Z, dst.Setting, true);
                 (a.X_err, a.Y_err, a.Z_err) = exchangeOrtho(a.X_err, a.Y_err, a.Z_err, dst.Setting, true);
+                (a.X_err, a.Y_err, a.Z_err) = (Math.Abs(a.X_err), Math.Abs(a.Y_err), Math.Abs(a.Z_err)); // 261231Cl 追加: 負号を含む設定 (ba-c など) でも、誤差は正のまま
             }
             (cry.A, cry.B, cry.C) = exchangeOrtho(cry.A, cry.B, cry.C, src.Setting, false, true);
             (cry.A, cry.B, cry.C) = exchangeOrtho(cry.A, cry.B, cry.C, dst.Setting, true, true);

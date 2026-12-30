@@ -284,7 +284,8 @@ public partial class FormMacro : FormBase
                         //    foreach (int n in v)
                         //        value += n + ", ";
                         //}
-                        var value = kv.Value is int[] { Length: > 0 } v ? string.Concat(v.Select(n => n + ", ")) : kv.Value.ToString(); // 261230Cl 変更
+                        //var value = kv.Value is int[] { Length: > 0 } v ? string.Concat(v.Select(n => n + ", ")) : kv.Value.ToString(); // 261230Cl 変更 // 261231Cl 変更前
+                        var value = kv.Value is int[] { Length: > 0 } v ? string.Concat(v.Select(n => n + ", ")) : kv.Value?.ToString() ?? "None"; // 261231Cl 変更: 値が None の変数も一覧に出す
                         dataGridViewDebug.Rows.Add([key, value]);
                     }
                 }
@@ -368,7 +369,9 @@ public partial class FormMacro : FormBase
     {
         if (_waitingForStep) { WarnIfRunning(); return; } // 261230Cl 追加: 待っているマクロのステップ実行を解除する前に断る
         stepByStepMode = _stepByStepMode;
-        var match = listBoxMacro.Items.Cast<MacroEntry>().FirstOrDefault(m => m.Name == macroName);
+        //var match = listBoxMacro.Items.Cast<MacroEntry>().FirstOrDefault(m => m.Name == macroName); // 261231Cl 変更前
+        // 261231Cl 変更: サンプルの表示中は、一覧がサンプルに入れ替わっているので、退避してある利用者のマクロを先に探す
+        var match = (checkBoxSamples.Checked ? _userMacroSnapshot : []).Concat(listBoxMacro.Items.Cast<MacroEntry>()).FirstOrDefault(m => m.Name == macroName);
         if (match.Name == null)
         {
             MessageBox.Show("The macro name is not found");
@@ -582,16 +585,27 @@ public partial class FormMacro : FormBase
         // 260414Cl 旧: StreamReader を手で Close。File.ReadLines は遅延読み込みで
         // \r\n / \n 両方の改行を吸収するので、元の StreamReader.ReadLine と同等。
         // 260414Cl テキスト一括ロード中は TextChanged によるダーティ更新を抑止する
+        checkBoxSamples.Checked = false; // 261231Cl 追加: サンプルの表示中なら利用者のマクロの一覧へ戻す (サンプルの一覧に足され、表示を戻すと消えていた)
+        var (name, body, dirty) = (textBoxMacroName.Text, pyRichTextBox.Text, _isDirty); // 261231Cl 追加
         skipEvent = true;
         try
         {
-            pyRichTextBox.Text = "";
-            foreach (var line in File.ReadLines(filename, Encoding.UTF8))
-                pyRichTextBox.AppendText(line + "\n");
+            // 261231Cl 変更前: 読み込みと保存を繰り返すたびに、末尾の空行が 1 つずつ増えていた
+            //pyRichTextBox.Text = "";
+            //foreach (var line in File.ReadLines(filename, Encoding.UTF8))
+            //    pyRichTextBox.AppendText(line + "\n");
+            pyRichTextBox.Text = string.Join("\n", File.ReadLines(filename, Encoding.UTF8)); // 261231Cl 変更
             textBoxMacroName.Text = Path.GetFileNameWithoutExtension(filename);
         }
         finally { skipEvent = false; }
+        setDirty(true); // 261231Cl 追加
         buttonAddMacro_Click(this, EventArgs.Empty); // 260717Cl: 無意味な new object()/new EventArgs() を慣用形へ (ハンドラは引数未使用)
+        if (!_isDirty) return; // 261231Cl 追加: 一覧に加わった
+        // 261231Cl 追加: 同じ名前のマクロの置き換えを断ったら、読み込む前の内容に戻す (選ばれているのは前のマクロのままなので、続けて保存すると上書きした)
+        skipEvent = true;
+        try { (textBoxMacroName.Text, pyRichTextBox.Text) = (name, body); }
+        finally { skipEvent = false; }
+        setDirty(dirty);
     }
 
     private void saveToolStripMenuItem_Click(object sender, EventArgs e)
@@ -649,7 +663,7 @@ public partial class FormMacro : FormBase
     public bool ConfirmSaveDirty(bool closing = false) // 261230Cl 変更
     {
         // if (!_isDirty || _previousSelectedIndex < 0 || _previousSelectedIndex >= listBoxMacro.Items.Count) // 261230Cl 変更前
-        // 261230Cl 追加: 一覧のマクロを編集しているか。「Add」の後も一覧の選択は前のマクロのままなので、終了のときは名前が同じときだけ (Ctrl+S と同じ条件) その行へ上書きする。
+        // 261230Cl 追加: 一覧のマクロを編集しているか。名前を書き換えていれば別のマクロなので、終了のときは名前が同じときだけ (Ctrl+S と同じ条件) その行へ上書きする。
         //  違えば下の「Add」の扱いにし、選択されているだけの別のマクロを消さない
         bool listed = _previousSelectedIndex >= 0 && _previousSelectedIndex < listBoxMacro.Items.Count
             && (!closing || ((MacroEntry)listBoxMacro.Items[_previousSelectedIndex]).Name == textBoxMacroName.Text);
@@ -745,6 +759,7 @@ public partial class FormMacro : FormBase
         {
             if (existing >= 0) items[existing] = m;
             else items.Add(m);
+            listBoxMacro.SelectedIndex = existing >= 0 ? existing : items.Count - 1; // 261231Cl 追加: 足した行を選ぶ (前の行を選んだままだと、続けて編集して保存したとき、前のマクロを上書きした)
         }
         finally { skipEvent = false; }
         setMenuItemOfMain();
@@ -860,25 +875,48 @@ public partial class FormMacro : FormBase
         buttonUpper.Enabled = editable && idx >= 1;
     }
 
-    private void buttonUpper_Click(object sender, EventArgs e)
-    {
-        int n = listBoxMacro.SelectedIndex;
-        if (n < 1) return;
-        var item = listBoxMacro.SelectedItem;
-        listBoxMacro.Items.RemoveAt(n);
-        listBoxMacro.Items.Insert(n - 1, item);
-        listBoxMacro.SelectedIndex = n - 1;
-        setMenuItemOfMain();
-    }
+    // 261231Cl 変更前
+    //private void buttonUpper_Click(object sender, EventArgs e)
+    //{
+    //    int n = listBoxMacro.SelectedIndex;
+    //    if (n < 1) return;
+    //    var item = listBoxMacro.SelectedItem;
+    //    listBoxMacro.Items.RemoveAt(n);
+    //    listBoxMacro.Items.Insert(n - 1, item);
+    //    listBoxMacro.SelectedIndex = n - 1;
+    //    setMenuItemOfMain();
+    //}
+    //
+    //private void buttonLower_Click(object sender, EventArgs e)
+    //{
+    //    int n = listBoxMacro.SelectedIndex;
+    //    if (n < 0 || n >= listBoxMacro.Items.Count - 1) return;
+    //    var item = listBoxMacro.SelectedItem;
+    //    listBoxMacro.Items.RemoveAt(n);
+    //    listBoxMacro.Items.Insert(n + 1, item);
+    //    listBoxMacro.SelectedIndex = n + 1;
+    //    setMenuItemOfMain();
+    //}
+    private void buttonUpper_Click(object sender, EventArgs e) => moveSelectedMacro(-1); // 261231Cl 変更
+    private void buttonLower_Click(object sender, EventArgs e) => moveSelectedMacro(1); // 261231Cl 変更
 
-    private void buttonLower_Click(object sender, EventArgs e)
+    /// <summary>261231Cl 追加: 選択中のマクロを、一覧の中で delta だけ動かす。編集中の本文と未保存の印には触れない
+    /// (以前は選択の変更の処理が走り、保存の確認で「はい」と答えると、編集中の本文が別のマクロに書き込まれていた)</summary>
+    private void moveSelectedMacro(int delta)
     {
-        int n = listBoxMacro.SelectedIndex;
-        if (n < 0 || n >= listBoxMacro.Items.Count - 1) return;
+        int n = listBoxMacro.SelectedIndex, to = n + delta;
+        if (n < 0 || to < 0 || to >= listBoxMacro.Items.Count) return;
         var item = listBoxMacro.SelectedItem;
-        listBoxMacro.Items.RemoveAt(n);
-        listBoxMacro.Items.Insert(n + 1, item);
-        listBoxMacro.SelectedIndex = n + 1;
+        listBoxMacro.SelectedIndexChanged -= listBox_SelectedIndexChanged;
+        try
+        {
+            listBoxMacro.Items.RemoveAt(n);
+            listBoxMacro.Items.Insert(to, item);
+            listBoxMacro.SelectedIndex = to;
+        }
+        finally { listBoxMacro.SelectedIndexChanged += listBox_SelectedIndexChanged; }
+        _previousSelectedIndex = to;
+        updateListButtons();
         setMenuItemOfMain();
     }
 

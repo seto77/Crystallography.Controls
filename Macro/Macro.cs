@@ -62,7 +62,8 @@ public class MacroTrigger : DataObject
                 {
                     t.Obj[i] = e.ValueKind switch
                     {
-                        JsonValueKind.Number => e.TryGetInt64(out var l) ? l : e.GetDouble(),
+                        //JsonValueKind.Number => e.TryGetInt64(out var l) ? l : e.GetDouble(), // 261231Cl 変更前
+                        JsonValueKind.Number => e.TryGetInt64(out var l) ? (object)l : e.GetDouble(), // 261231Cl 変更: 整数は整数のまま (以前は条件式の型が double に決まり、いつも double になっていた)
                         JsonValueKind.String => e.GetString(),
                         JsonValueKind.True => true,
                         JsonValueKind.False => false,

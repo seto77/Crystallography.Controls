@@ -417,7 +417,10 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
         int index = isUpper
             ? (graphControl.VerticalLines[0].X > graphControl.VerticalLines[1].X ? 0 : 1)
             : (graphControl.VerticalLines[0].X < graphControl.VerticalLines[1].X ? 0 : 1);
-        graphControl.VerticalLines[index].X = value;
+        //graphControl.VerticalLines[index].X = value; // 261231Cl 変更前: VerticalLines は写しを返すので、線は動いていなかった
+        var lines = graphControl.VerticalLines; // 261231Cl 変更
+        lines[index].X = value;
+        graphControl.VerticalLines = lines;
         graphControl.Draw(); // (260322Ch) graph の vertical line 再描画を一箇所へ集約する
     }
 
@@ -446,11 +449,20 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     private void SyncScaleSelectionFromPseudoBitmap()
     {
         comboBoxGradient.SelectedIndex = PseudoBitmap.IsNegative ? 1 : 0;
-        comboBoxScale2.SelectedIndex = PseudoBitmap.GrayScale ? 0 : 1;
-        if (PseudoBitmap.GrayScale)
-            comboBoxScale1.SelectedIndex = PseudoBitmap.ColorScale == PseudoBitmap.ColorScaleGrayLog ? 0 : 1;
-        else
-            comboBoxScale1.SelectedIndex = PseudoBitmap.ColorScale == PseudoBitmap.ColorScaleColdWarmLog ? 0 : 1; // (260322Ch) 現状サポートする scale との対応を helper へまとめる
+        // 261231Cl 変更前: SetScaleGray なども GrayScale を false にするので、一度でも配色を変えると、いつも Cold-warm と表示していた
+        //comboBoxScale2.SelectedIndex = PseudoBitmap.GrayScale ? 0 : 1;
+        //if (PseudoBitmap.GrayScale)
+        //    comboBoxScale1.SelectedIndex = PseudoBitmap.ColorScale == PseudoBitmap.ColorScaleGrayLog ? 0 : 1;
+        //else
+        //    comboBoxScale1.SelectedIndex = PseudoBitmap.ColorScale == PseudoBitmap.ColorScaleColdWarmLog ? 0 : 1; // (260322Ch) 現状サポートする scale との対応を helper へまとめる
+        // 261231Cl 変更: 実際に使っている配色の表で決める
+        var scale = PseudoBitmap.ColorScale;
+        (comboBoxScale2.SelectedIndex, comboBoxScale1.SelectedIndex) =
+            scale == PseudoBitmap.ColorScaleGrayLiner ? (0, 1) : scale == PseudoBitmap.ColorScaleGrayLog ? (0, 0) :
+            scale == PseudoBitmap.ColorScaleColdWarmLiner ? (1, 1) : scale == PseudoBitmap.ColorScaleColdWarmLog ? (1, 0) :
+            scale == PseudoBitmap.ColorScaleSpectrumLiner ? (2, 1) : scale == PseudoBitmap.ColorScaleSpectrumLog ? (2, 0) :
+            scale == PseudoBitmap.ColorScaleFireLiner ? (3, 1) : scale == PseudoBitmap.ColorScaleFireLog ? (3, 0) :
+            (PseudoBitmap.GrayScale ? 0 : 1, 1);
     }
 
     private void ApplyIntensityState(double min, double max, double lower, double upper)
@@ -724,14 +736,16 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
         {
             PseudoBitmap.SetDustAndScratches(numericBoxDustScratchesRadius.Value, numericBoxDustScratchesThreshold.Value, originalFlag);
             originalFlag = false;
-            StatusLabel += "Dust && Scratches: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f3") + "msec.  ";
+            //StatusLabel += "Dust && Scratches: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f3") + "msec.  "; // 261231Cl 変更前
+            StatusLabel += "Dust && Scratches: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f3") + " sec.  "; // 261231Cl 変更: 値は秒
         }
         sw.Restart();
         if (checkBoxGaussianBlur.Checked)
         {
             PseudoBitmap.SetBlurImage(numericBoxGaussianFWHM.Value / 2, PseudoBitmap.BlurModeEnum.Gaussian, originalFlag);
             originalFlag = false;
-            StatusLabel += "Gaussian Blur: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f3") + "msec.  ";
+            //StatusLabel += "Gaussian Blur: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f3") + "msec.  "; // 261231Cl 変更前
+            StatusLabel += "Gaussian Blur: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f3") + " sec.  "; // 261231Cl 変更: 値は秒
         }
         if (originalFlag)
         {

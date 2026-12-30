@@ -276,7 +276,7 @@
             numericBoxTranslation.ThousandsSeparator = true;
             toolTip.SetToolTip(numericBoxTranslation, resources.GetString("numericBoxTranslation.ToolTip1"));
             numericBoxTranslation.UpDown_Increment = 0.1D;
-            numericBoxTranslation.ValueChanged += numericBoxDistanceD_ValueChanged;
+            numericBoxTranslation.ValueChanged += numericBoxTranslation_ValueChanged;
             // 
             // label6
             // 

@@ -360,13 +360,17 @@ public partial class PyRichTextBox : RichTextBox
     {
         int i = this.SelectionStart; //カレット位置
         string s = Text[..i]; //カレット位置までの文字を取得
-        int c = 0; //区切り開始位置取得用
-        if (c < s.LastIndexOf(' ')) c = s.LastIndexOf(' '); //半角空白位置取得
-        if (c < s.LastIndexOf('　')) c = s.LastIndexOf('　');//全角空白位置取得
-        if (c < s.LastIndexOf('\t')) c = s.LastIndexOf('\t'); //空白タブ位置取得
-        if (c < s.LastIndexOf('\n')) c = s.LastIndexOf('\n'); //改行(ラインフィールド)位置取得
-        this.SelectionStart = c == 0 ? c : c + 1;
-        this.SelectionLength = c == 0 ? i - c : i - c - 1;
+        // 261231Cl 変更前: 「区切りなし」と「先頭の文字が区切り」を区別できず、先頭の改行などを補完で消していた
+        //int c = 0; //区切り開始位置取得用
+        //if (c < s.LastIndexOf(' ')) c = s.LastIndexOf(' '); //半角空白位置取得
+        //if (c < s.LastIndexOf('　')) c = s.LastIndexOf('　');//全角空白位置取得
+        //if (c < s.LastIndexOf('\t')) c = s.LastIndexOf('\t'); //空白タブ位置取得
+        //if (c < s.LastIndexOf('\n')) c = s.LastIndexOf('\n'); //改行(ラインフィールド)位置取得
+        //this.SelectionStart = c == 0 ? c : c + 1;
+        //this.SelectionLength = c == 0 ? i - c : i - c - 1;
+        int c = s.LastIndexOfAny([' ', '　', '\t', '\n']); // 261231Cl 変更: 直前の区切り (半角・全角の空白、タブ、改行) の位置。無ければ -1
+        this.SelectionStart = c + 1;
+        this.SelectionLength = i - c - 1;
         this.SelectedText = listBox.SelectedItem.ToString();
 
         if (listBox.SelectedItem != null && listBox.SelectedItem.ToString().Contains('(') && listBox.SelectedItem.ToString().Contains(')'))
@@ -374,7 +378,8 @@ public partial class PyRichTextBox : RichTextBox
             string str = listBox.SelectedItem.ToString();
             int first = str.IndexOf('(') + 1;
             int end = str.IndexOf(')');
-            this.SelectionStart -= end - first + 1;
+            //this.SelectionStart -= end - first + 1; // 261231Cl 変更前
+            this.SelectionStart -= str.Length - first; // 261231Cl 変更: 「):」のように「)」の後に文字がある候補でも、かっこの中を選ぶ
             this.SelectionLength = end - first;
         }
     }

@@ -465,7 +465,8 @@ public partial class FormBeamInteraction : FormBase
 
         // 回折する反射のみ (2θ が有限。d < λ/2 は NaN→PositiveInfinity で除外)
         //var valid = peaks.Where(p => !double.IsNaN(p.twoTheta) && !double.IsInfinity(p.twoTheta) && p.inten > 0).ToList(); // 261230Cl 変更前
-        var valid = peaks.Where(p => double.IsFinite(p.twoTheta) && p.inten > 0).ToList(); // 261230Cl 変更
+        //var valid = peaks.Where(p => double.IsFinite(p.twoTheta) && p.inten > 0).ToList(); // 261230Cl 変更 // 261231Cl 変更前
+        var valid = peaks.Where(p => double.IsFinite(p.twoTheta) && p.twoTheta > 0 && p.inten > 0).ToList(); // 261231Cl 変更: 000 (2θ = 0) は d が無限大になり、横軸の範囲が決まらないので除く
         if (valid.Count == 0)
         {
             graphControlReflections.Annotations = [];
@@ -559,6 +560,7 @@ public partial class FormBeamInteraction : FormBase
         // 261105Cl 変更 (監査 J8): 下限も単位と一緒に換算する。値が下限で切られないよう、nm→Å は値を先に、Å→nm は下限を先に変える
         if (LengthUnit == LengthUnitEnum.Angstrom) // 261105Cl
         {
+            numericBoxCutoffD.Maximum *= 10; // 261231Cl 追加: 上限も換算する (1 nm を超える値が 10 Å に切られていた)
             numericBoxCutoffD.Value *= 10; // 261105Cl
             numericBoxCutoffD.Minimum *= 10; // 261105Cl
         }
@@ -566,6 +568,7 @@ public partial class FormBeamInteraction : FormBase
         {
             numericBoxCutoffD.Minimum /= 10; // 261105Cl
             numericBoxCutoffD.Value /= 10; // 261105Cl
+            numericBoxCutoffD.Maximum /= 10; // 261231Cl 追加
         }
     }
 

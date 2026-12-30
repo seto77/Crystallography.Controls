@@ -612,7 +612,8 @@ namespace Crystallography.Controls
                     if (UpperX > MaximalX) UpperX = MaximalX;
 
                     LowerY = LowerY * 1.5f - UpperY * 0.5f;
-                    if (LowerY < 0) LowerY = 0;
+                    //if (LowerY < 0) LowerY = 0; // 261231Cl 変更前
+                    if (LowerY < MinimalY) LowerY = MinimalY; // 261231Cl 変更: X と同じく、データの下限で止める
 
                     UpperY = UpperY * 1.5f - LowerY * 0.5f;
                     if (UpperY > MaximalY) UpperY = MaximalY;

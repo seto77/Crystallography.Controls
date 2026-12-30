@@ -155,7 +155,9 @@ public partial class BondInputControl : UserControlBase
     {
         var pos = bindingSource.Position;
         if (pos < 0) return;
-        Replace(GetFromInterface(), pos);
+        //Replace(GetFromInterface(), pos); // 261231Cl 変更前
+        if (GetFromInterface() is not { } bond) return; // 261231Cl 変更: 元素が選ばれていないときは何もしない (buttonAdd_Click と同じ。以前は NullReferenceException)
+        Replace(bond, pos);
         bindingSource.Position = pos;
     }
 

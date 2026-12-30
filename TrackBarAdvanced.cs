@@ -170,19 +170,28 @@ namespace Crystallography.Controls
                                 trackBar.Value = (int)((value - Minimum) / (Maximum - Minimum) * trackBar.Maximum + 0.5);
                             else
                             {
+                                // 261231Cl 変更前: log(値) を使っていたので、最小値からの差が 1 より小さい所で負や −∞ になり、つまみが前の位置に残った
+                                //if (Minimum < 0 && Maximum > 0)
+                                //{
+                                //    double center = trackBar.Maximum * Math.Log(-numericBox.Minimum) / (Math.Log(numericBox.Maximum) + Math.Log(-numericBox.Minimum));
+                                //
+                                //    if (value >= 0)
+                                //        trackBar.Value = (int)(Math.Log(value, Maximum) * (trackBar.Maximum - center) + center + 0.5);
+                                //    else
+                                //        trackBar.Value = (int)(center * (1 - Math.Log(-value, -Minimum)) + 0.5);
+                                //}
+                                //else
+                                //{
+                                //    trackBar.Value = (int)(Math.Log(value - Minimum, Maximum - Minimum) * trackBar.Maximum + 0.5);
+                                //}
+                                // 261231Cl 変更: log(1 + 値) を使う。両端と 0 がちょうど合い、範囲が 1 より狭くても動く (trackBar_ValueChanged はこの逆)
                                 if (Minimum < 0 && Maximum > 0)
                                 {
-                                    double center = trackBar.Maximum * Math.Log(-numericBox.Minimum) / (Math.Log(numericBox.Maximum) + Math.Log(-numericBox.Minimum));
-
-                                    if (value >= 0)
-                                        trackBar.Value = (int)(Math.Log(value, Maximum) * (trackBar.Maximum - center) + center + 0.5);
-                                    else
-                                        trackBar.Value = (int)(center * (1 - Math.Log(-value, -Minimum)) + 0.5);
+                                    double neg = Math.Log(1 - Minimum), pos = Math.Log(1 + Maximum);
+                                    trackBar.Value = (int)((neg + (value >= 0 ? Math.Log(1 + value) : -Math.Log(1 - value))) / (neg + pos) * trackBar.Maximum + 0.5);
                                 }
                                 else
-                                {
-                                    trackBar.Value = (int)(Math.Log(value - Minimum, Maximum - Minimum) * trackBar.Maximum + 0.5);
-                                }
+                                    trackBar.Value = (int)(Math.Log(1 + value - Minimum) / Math.Log(1 + Maximum - Minimum) * trackBar.Maximum + 0.5);
                             }
 
                             SkipTrackBarEvent = false;
@@ -260,19 +269,30 @@ namespace Crystallography.Controls
                 Value = (numericBox.Maximum - numericBox.Minimum) * ((double)trackBar.Value / trackBar.Maximum) + numericBox.Minimum;
             else
             {//logモードの時
+                // 261231Cl 変更前
+                //if (numericBox.Minimum < 0 && numericBox.Maximum > 0)
+                //{
+                //    int center = (int)(trackBar.Maximum * Math.Log(-numericBox.Minimum) / (Math.Log(numericBox.Maximum) + Math.Log(-numericBox.Minimum)) + 0.5);
+                //
+                //    if (trackBar.Value > center)
+                //        Value = Math.Pow(numericBox.Maximum, (double)(trackBar.Value - center) / (trackBar.Maximum - center));
+                //    else
+                //        Value = -Math.Pow(-numericBox.Minimum, (double)(center - trackBar.Value) / (center));
+                //}
+                //else
+                //{
+                //    Value = Math.Pow((numericBox.Maximum - numericBox.Minimum), (double)trackBar.Value / trackBar.Maximum) + numericBox.Minimum;
+                //}
+                // 261231Cl 変更: Value の setter の log(1 + 値) の逆
+                double t = (double)trackBar.Value / trackBar.Maximum;
                 if (numericBox.Minimum < 0 && numericBox.Maximum > 0)
                 {
-                    int center = (int)(trackBar.Maximum * Math.Log(-numericBox.Minimum) / (Math.Log(numericBox.Maximum) + Math.Log(-numericBox.Minimum)) + 0.5);
-
-                    if (trackBar.Value > center)
-                        Value = Math.Pow(numericBox.Maximum, (double)(trackBar.Value - center) / (trackBar.Maximum - center));
-                    else
-                        Value = -Math.Pow(-numericBox.Minimum, (double)(center - trackBar.Value) / (center));
+                    double neg = Math.Log(1 - numericBox.Minimum), pos = Math.Log(1 + numericBox.Maximum), x = t * (neg + pos) - neg;
+                    Value = trackBar.Value == 0 ? numericBox.Minimum : trackBar.Value == trackBar.Maximum ? numericBox.Maximum : // 両端は範囲の端
+                        Math.Abs(x) < 0.5 * (neg + pos) / trackBar.Maximum ? 0 : x > 0 ? Math.Exp(x) - 1 : 1 - Math.Exp(-x); // 0 にいちばん近い目盛りは、ちょうど 0
                 }
                 else
-                {
-                    Value = Math.Pow((numericBox.Maximum - numericBox.Minimum), (double)trackBar.Value / trackBar.Maximum) + numericBox.Minimum;
-                }
+                    Value = Math.Pow(1 + numericBox.Maximum - numericBox.Minimum, t) - 1 + numericBox.Minimum;
             }
             ValueChanged?.Invoke(this, Value);
 
