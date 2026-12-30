@@ -51,7 +51,6 @@ public partial class SymmetryControl : UserControlBase
         }
     }
 
-    /// <summary>長さの単位の get/set</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(LengthUnitEnum.Angstrom)] // 260607Cl
     public LengthUnitEnum LengthUnit

@@ -188,7 +188,7 @@ public partial class AtomControl : UserControlBase
     /// <summary>原子のパラメータが変更された時のイベント</summary>
     public event EventHandler ItemsChanged;
 
-    /// <summary>GLEnabled チェックが変更された時のみのイベント (現状 FormStructure のみが受け取る)</summary>
+    /// <summary>GLEnabled チェックが変更された時のみのイベント (現状 FormStructureViewer のみが受け取る) (261230Cl 訂正)</summary>
     public event EventHandler GLEnableChanged;
 
     #endregion
@@ -626,8 +626,9 @@ public partial class AtomControl : UserControlBase
             SetToInterface(table.Get(bindingSource.Position));
     }
 
-    private void listBoxAtoms_MouseUp(object sender, MouseEventArgs e) { }
-    private void listBoxAtoms_MouseLeave(object sender, EventArgs e) { }
+    // 261230Cl 変更前 (2 行): Designer からも配線されておらず、使われていない
+    //private void listBoxAtoms_MouseUp(object sender, MouseEventArgs e) { }
+    //private void listBoxAtoms_MouseLeave(object sender, EventArgs e) { }
 
     private void buttonOriginShift_Click(object sender, EventArgs e)
     {

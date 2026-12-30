@@ -598,7 +598,7 @@ namespace Crystallography.Controls
             }
 
             // 261026Cl 追加: 内容がはみ出す時だけフォームの幅を広げる (縮めはしない。ユーザーが広げた幅も保つ)。
-            // 既定の幅 560 は en/ja/zh/ko 向け。de/fr/es/pt/it/ru は見出しが長く、そのままだと右の表が切れる (実測で最大 674)
+            // 既定の幅 540 は en/ja/zh/ko 向け。de/fr/es/pt/it/ru は見出しが長く、そのままだと右の表が切れる (実測で最大 674) (261230Cl 訂正)
             if (WindowState == FormWindowState.Normal)
             {
                 //var vScroll = miniTable1.Controls.OfType<VScrollBar>().Any(v => v.Visible) ? SystemInformation.GetVerticalScrollBarWidthForDpi(DeviceDpi) : 0; // 261026Cl 変更前

@@ -276,13 +276,15 @@ public partial class FormMacro : FormBase
                     var key = (string)kv.Key;
                     if (!(key.StartsWith("__") && key.EndsWith("__")) && key != ScopeName)
                     {
-                        var value = kv.Value.ToString();
-                        if (kv.Value is int[] v && v.Length != 0)
-                        {
-                            value = "";
-                            foreach (int n in v)
-                                value += n + ", ";
-                        }
+                        // 261230Cl 変更前
+                        //var value = kv.Value.ToString();
+                        //if (kv.Value is int[] v && v.Length != 0)
+                        //{
+                        //    value = "";
+                        //    foreach (int n in v)
+                        //        value += n + ", ";
+                        //}
+                        var value = kv.Value is int[] { Length: > 0 } v ? string.Concat(v.Select(n => n + ", ")) : kv.Value.ToString(); // 261230Cl 変更
                         dataGridViewDebug.Rows.Add([key, value]);
                     }
                 }
@@ -638,7 +640,6 @@ public partial class FormMacro : FormBase
         this.Text = dirty ? _titleBase + "*" : _titleBase;
     }
 
-    // 260414Cl 追加 現在のテキストボックス内容を指定インデックスへ書き戻す (Replace 相当)
     /// <summary>260717Cl 追加 (/simplify): 未保存変更の確認ダイアログ (Yes=旧選択へ保存 / No=破棄 / Cancel=中断)。
     /// 続行してよければ true。巻き戻し処理は呼び出し側に残す (checkBoxSamples 復元 / SelectedIndex 復元で異なるため)。
     /// 旧: 同一の 12 行ブロックが checkBoxSamples_CheckedChanged / listBox_SelectedIndexChanged に重複していた。</summary>
@@ -680,6 +681,7 @@ public partial class FormMacro : FormBase
         return ok;
     }
 
+    // 260414Cl 追加 現在のテキストボックス内容を指定インデックスへ書き戻す (Replace 相当) (261230Cl 訂正)
     private bool saveCurrentToIndex(int index)
     {
         if (index < 0 || index >= listBoxMacro.Items.Count) return false;

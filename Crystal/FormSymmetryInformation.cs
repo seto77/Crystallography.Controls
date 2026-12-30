@@ -28,7 +28,6 @@ public partial class FormSymmetryInformation : FormBase
     #endregion 
 
     #region コンストラクタ、ロード、クローズ
-    /// <summary>デザイナ生成のコントロールを初期化する。</summary>
     public FormSymmetryInformation()
     {
         InitializeComponent(); // (260426Ch)
@@ -41,9 +40,6 @@ public partial class FormSymmetryInformation : FormBase
         }
     }
 
-    /// <summary>
-    /// Load イベントハンドラ。<see cref="CrystalControl.CrystalChanged"/> を購読し、初期表示として <see cref="ChangeCrystal"/> を呼ぶ。
-    /// </summary>
     private void FormCrystallographicInformation_Load(object sender, EventArgs e)
     {
         CrystalControl.CrystalChanged += (_, _) => ChangeCrystal(); // (260426Ch) 1 行 handler をインライン化
@@ -222,8 +218,9 @@ public partial class FormSymmetryInformation : FormBase
             ? $@"\overline{{{match.Groups[1].Value}}}"
             : $@"\bar{{{match.Groups[1].Value}}}");
 
-    private static string ConditionIndicesToLatex(string str) // 260708Ch: Conditions の indices 列専用。-2h は \overline{2h} として扱う。
-        => string.IsNullOrWhiteSpace(str) ? str : ToLatex(OverlineIndicesPrefix(str.Trim())); // 260708Ch
+    // 261230Cl: 呼び出しが 1 か所だけなので ChangeCrystal に展開
+    //private static string ConditionIndicesToLatex(string str) // 260708Ch: Conditions の indices 列専用。-2h は \overline{2h} として扱う。
+    //    => string.IsNullOrWhiteSpace(str) ? str : ToLatex(OverlineIndicesPrefix(str.Trim())); // 260708Ch
 
     private static string CoordinateToLatex(string str) // 260706Ch: Wyckoff 座標セル用。parse 不能時はセル側が通常描画へ退避する。
     {
@@ -369,7 +366,7 @@ public partial class FormSymmetryInformation : FormBase
 
         labelLaTexNumber.Text = $"{symmetry.SpaceGroupNumber}: {symmetry.SpaceGroupSubNumber}";
 
-        // 260427Cl 追加: LabelLaTeX 各種への流し込み (richTextBox 群と並走表示)。
+        // 260427Cl 追加: LabelLaTeX 各種への流し込み (並走表示していた richTextBox 群は削除済み) (261230Cl 訂正)。
         // 空間群・点群 HM 系 (HM, HM_full, PG_HM, LG) は対称要素軸ごとに thin space で区切る。
         // Hall は表記体系が異なるため spaced 指定なし。
         labelLaTexSG_HM.Text = ToLatex(symmetry.SpaceGroupHMStr, spaced: true);
@@ -402,7 +399,8 @@ public partial class FormSymmetryInformation : FormBase
                 if (parts.Length == 3)
                     conditionRows.Add([
                         //IndicesPrefixBarRegex().Replace(ToLatex(parts[0].Trim()), @"\bar{$1}"), // 260708Ch: -2h を \bar{2h} として扱う
-                        ConditionIndicesToLatex(parts[0]), // 260708Ch
+                        //ConditionIndicesToLatex(parts[0]), // 260708Ch // 261230Cl 変更前
+                        ToLatex(OverlineIndicesPrefix(parts[0].Trim())), // 261230Cl 変更: 指数の -2h は \overline{2h} として扱う
                         ToLatex(parts[1].Trim()),
                         ToLatex(parts[2].Trim())]); // 260708Ch
                 else
@@ -610,7 +608,7 @@ public partial class FormSymmetryInformation : FormBase
     // 260705Cl: tooltip 行 index を控えるフィールド _propertyTooltips は SetPropertiesTable 内で完結していたため削除 (ローカル化)。
     //private readonly List<(int Row, string Tip)> _propertyTooltips = new(4);
 
-    /// <summary>3 つの新規タブ (Operations/Properties/Settings) の列定義を一度だけ構築する。ヘッダは Loc() で多言語化 (方式②)。</summary>
+    /// <summary>5 つのタブ (Wyckoff/Conditions/Operations/Properties/Settings) の列定義を一度だけ構築する。ヘッダは Loc() で多言語化 (方式②)。(261230Cl 訂正)</summary>
     private void SetupExtraTables()
     {
         const DataGridViewContentAlignment L = DataGridViewContentAlignment.MiddleLeft;

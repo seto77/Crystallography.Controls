@@ -61,7 +61,6 @@ public partial class NumericBox : UserControlBase
     public int RoundErrorAccuracy { get; set; } = -1;
 
 
-    /// <summary>UpDownボタンを有効にするかどうか</summary>
     [DefaultValue(false)]
     [Category("Spin button")]
     public bool ShowUpDown
@@ -124,7 +123,6 @@ public partial class NumericBox : UserControlBase
     [Category("Spin button")]
     public bool SmartIncrement { set; get; } = false;
 
-    /// <summary>最大値</summary>
     [DefaultValue(double.PositiveInfinity)]
     [Category("Value")]
     public double Maximum
@@ -143,7 +141,6 @@ public partial class NumericBox : UserControlBase
     }
     private double maximum = double.PositiveInfinity;
 
-    /// <summary>最小値</summary>
     [DefaultValue(double.NegativeInfinity)]
     [Category("Value")]
     public double Minimum
@@ -393,7 +390,6 @@ public partial class NumericBox : UserControlBase
     public new AutoSizeMode AutoSizeMode { get => base.AutoSizeMode; set => base.AutoSizeMode = value; }
 
 
-    /// <summary>＋を表示するかどうか</summary>
     [DefaultValue(false)]
     [Category("Value format")]
     public bool ShowPositiveSign { set; get; } = false;
@@ -470,7 +466,6 @@ public partial class NumericBox : UserControlBase
         skipTextChangeEvent = skip;
     }
 
-    /// <summary>小数点以下の桁数</summary>
     [DefaultValue(-1)]
     [Category("Value format")]
     public int DecimalPlaces
@@ -513,7 +508,6 @@ public partial class NumericBox : UserControlBase
     [Category("Value format")]
     public bool TrimEndZero { get; set; } = false;
 
-    /// <summary>読み取り専用かどうか</summary>
     [DefaultValue(false)]
     [Category("Behavior")]
     public bool ReadOnly                                                                                                                              // 260413Cl null安全化
@@ -527,7 +521,6 @@ public partial class NumericBox : UserControlBase
         get => textBox.ReadOnly;
     }
 
-    /// <summary>複数行表示をするかどうか</summary>
     [DefaultValue(false)]
     [Category("Value box")]
     public bool Multiline                                                                                                                             // 260424Cl 変更 MinimumSize/MaximumSizeの自動クランプを撤廃
@@ -945,7 +938,7 @@ public partial class NumericBox : UserControlBase
     //true を返すと textBox_KeyDown は走らないので二重評価にはならない。
     //★ Calculate を直接呼ばずに textBox_KeyDown へ委譲すること。あちらは Calculate の後に公開イベント KeyDown を
     //再送出しており、SearchCrystalControl がそれを購読して Enter (修飾キーを見ない) で検索を実行している
-    //(SearchCrystalControl.cs:368、姉妹アプリ 4 本にも同じ配線がある)。直接呼ぶと Shift+Enter でその検索が走らなくなる。
+    //(SearchCrystalControl の textBoxSearchName_KeyDown、姉妹アプリ 4 本にも同じ配線がある)。直接呼ぶと Shift+Enter でその検索が走らなくなる。(261230Cl 訂正)
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if ((keyData == (Keys.Return | Keys.Shift) || keyData == (Keys.Return | Keys.Control)) && textBox.Focused)
@@ -1004,12 +997,15 @@ public partial class NumericBox : UserControlBase
 
         if ((e.Control || e.Shift) && e.KeyCode == Keys.Return)
             Calculate(sender, e);
-        else if (e.KeyCode == Keys.Return && SkipEventDuringInput)
-        {
-            SkipEventDuringInput = false;
-            textBox_TextChanged(sender, e);
-            SkipEventDuringInput = true;
-        }
+        // 261230Cl 変更前
+        //else if (e.KeyCode == Keys.Return && SkipEventDuringInput)
+        //{
+        //    SkipEventDuringInput = false;
+        //    textBox_TextChanged(sender, e);
+        //    SkipEventDuringInput = true;
+        //}
+        else if (e.KeyCode == Keys.Return)
+            textBox_Leave(sender, e); // 261230Cl 変更: 入力の確定 (ProcessCmdKey と同じ。SkipEventDuringInput の判定も textBox_Leave の中)
 
         KeyDown?.Invoke(sender, e);
     }
@@ -1035,7 +1031,6 @@ public partial class NumericBox : UserControlBase
 
     public void Calculate(object sender, EventArgs e)
     {
-        //現在のカーソル位置のテキストを計算する
         var d = EvaluateFormulaAtCursor(); // 260717Cl: textBox_TextChanged と重複していた 12 行を集約
         if (!double.IsNaN(d))
         {
@@ -1048,8 +1043,12 @@ public partial class NumericBox : UserControlBase
             this.numericalValue = d;
             if (textBox.Multiline)
             {
-                if (textBox.Text.IndexOf("\r\n", textBox.SelectionStart, StringComparison.Ordinal) >= 0)
-                    textBox.Text = textBox.Text.Remove(textBox.Text.IndexOf("\r\n", textBox.SelectionStart, StringComparison.Ordinal));
+                // 261230Cl 変更前
+                //if (textBox.Text.IndexOf("\r\n", textBox.SelectionStart, StringComparison.Ordinal) >= 0)
+                //    textBox.Text = textBox.Text.Remove(textBox.Text.IndexOf("\r\n", textBox.SelectionStart, StringComparison.Ordinal));
+                int lineEnd = textBox.Text.IndexOf("\r\n", textBox.SelectionStart, StringComparison.Ordinal); // 261230Cl 変更: カーソル行の終わり
+                if (lineEnd >= 0)
+                    textBox.Text = textBox.Text[..lineEnd];
 
                 textBox.Text += "\r\n" + GetString();
             }
@@ -1066,7 +1065,7 @@ public partial class NumericBox : UserControlBase
         }
     }
 
-    /// <summary>現在のnumericalValueからテキストボックスの文字列を設定する</summary>
+    /// <summary>現在のnumericalValueからテキストボックスに表示する文字列を作って返す (261230Cl 訂正)</summary>
     internal string GetString()
     {
         var threshold = DecimalPlaces >= 0 ? Math.Pow(10, -decimalPlaces) : 0.0000000001;
@@ -1194,17 +1193,21 @@ public partial class NumericBox : UserControlBase
             // → Padding.Top = targetY - label.Top - ascent
             var newTop = Math.Max(0, (int)Math.Round(targetY - label.Top - ascentPx(label.Font)));
             if (label.Padding.Top == newTop) return;
-            var p = label.Padding;
-            p.Top = newTop;
-            label.Padding = p;
+            // 261230Cl 変更前
+            //var p = label.Padding;
+            //p.Top = newTop;
+            //label.Padding = p;
+            label.Padding = label.Padding with { Top = newTop }; // 261230Cl 変更
         }
 
         static void resetPaddingTop(Label label)
         {
             if (label.Padding.Top == 0) return;
-            var p = label.Padding;
-            p.Top = 0;
-            label.Padding = p;
+            // 261230Cl 変更前
+            //var p = label.Padding;
+            //p.Top = 0;
+            //label.Padding = p;
+            label.Padding = label.Padding with { Top = 0 }; // 261230Cl 変更
         }
 
         static float ascentPx(Font font)
@@ -1228,15 +1231,18 @@ public partial class NumericBox : UserControlBase
         {
             double value = Math.Abs(this.Value);
 
-            int n = 0;
+            // 261230Cl 変更前
+            //int n = 0;
             int sign = this.Value > 0 ? 1 : -1;
 
-            if (value != 0)
-                n = (int)(Math.Floor(Math.Log10(Math.Abs(value))));
-            else if (DecimalPlaces >= 0)
-                n = -DecimalPlaces;
-            else
-                n = -1;
+            //if (value != 0)
+            //    n = (int)(Math.Floor(Math.Log10(Math.Abs(value))));
+            //else if (DecimalPlaces >= 0)
+            //    n = -DecimalPlaces;
+            //else
+            //    n = -1;
+            int n = value != 0 ? (int)Math.Floor(Math.Log10(value)) // 261230Cl 変更: 値の桁 (value は絶対値)
+                : DecimalPlaces >= 0 ? -DecimalPlaces : -1;
 
             double step = 0;
             if ((direction == 1 && sign == 1) || (direction == -1 && sign == -1))

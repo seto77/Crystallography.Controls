@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq; // 261106Cl 追加: enumContainerToolTips の OfType
+using System.Linq; // 261106Cl 追加: RelayHostToolTip の OfType (261230Cl 訂正)
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -110,7 +110,8 @@ public partial class UserControlBase : UserControl
         {
             ToolTip hostTT = null; string text = null;
             for (var host = self.Parent; host != null && text == null; host = host.Parent)
-                foreach (var tt in enumContainerToolTips(host))
+                //foreach (var tt in enumContainerToolTips(host)) // 261230Cl 変更前
+                foreach (var tt in enumContainerComponents(host).OfType<ToolTip>()) // 261230Cl 変更
                 {
                     var s = tt.GetToolTip(self);
                     if (!string.IsNullOrEmpty(s)) { hostTT = tt; text = s; break; }
@@ -135,9 +136,10 @@ public partial class UserControlBase : UserControl
         }
     }
 
-    /// <summary>host の型から designer 生成の components (IContainer) を取り出し、登録された ToolTip を列挙する。260531Cl 追加</summary>
+    // 261230Cl 変更前: 呼び出しが RelayHostToolTip の 1 か所だけになった (FormBase は enumContainerComponents を使う) ので展開した
+    ///// <summary>host の型から designer 生成の components (IContainer) を取り出し、登録された ToolTip を列挙する。260531Cl 追加</summary>
     //private static IEnumerable<ToolTip> enumContainerToolTips(Control host) // 261105Cl 変更前
-    internal static IEnumerable<ToolTip> enumContainerToolTips(Control host) // 261105Cl 変更: FormBase.ApplyShowToolTips からも使うため internal に
+    //internal static IEnumerable<ToolTip> enumContainerToolTips(Control host) // 261105Cl 変更: FormBase.ApplyShowToolTips からも使うため internal に
     //{ // 261106Cl 変更前 (本体は下の enumContainerComponents へ移した)
     //    FieldInfo fi = null;
     //    for (var t = host.GetType(); fi == null && t != null && t != typeof(object); t = t.BaseType)
@@ -146,7 +148,7 @@ public partial class UserControlBase : UserControl
     //        foreach (Component comp in cont.Components)
     //            if (comp is ToolTip tt) yield return tt;
     //}
-        => enumContainerComponents(host).OfType<ToolTip>(); // 261106Cl 変更
+    //    => enumContainerComponents(host).OfType<ToolTip>(); // 261106Cl 変更
 
     /// <summary>261106Cl 追加 (作者の決定 C9): host の型から designer 生成の components (IContainer) を取り出し、登録された部品をすべて列挙する
     /// (ToolTip のほか、FormBase.ApplyShowToolTips がコンテキストメニュー (ContextMenuStrip) を見つけるのに使う)。</summary>

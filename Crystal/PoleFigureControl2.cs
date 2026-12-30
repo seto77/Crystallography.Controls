@@ -269,7 +269,7 @@ public partial class PoleFigureControl2 : UserControlBase
 
     #region DrawOutline 輪郭を描画する
 
-    private Pen MakeGridPen(int w) => StereonetDrawing.MakeGridPen(w, TenDegColor, OneDegColor);
+    //private Pen MakeGridPen(int w) => StereonetDrawing.MakeGridPen(w, TenDegColor, OneDegColor); // 261230Cl 変更前: 呼び出しが 1 か所なので展開
 
     public void DrawOutline(Graphics g)
     {
@@ -288,7 +288,8 @@ public partial class PoleFigureControl2 : UserControlBase
             for (int w = 1; w < 180; w++)
             {
                 if (!showOneDeg && w % 10 != 0) continue;
-                using var pen = MakeGridPen(w);
+                //using var pen = MakeGridPen(w); // 261230Cl 変更前
+                using var pen = StereonetDrawing.MakeGridPen(w, TenDegColor, OneDegColor); // 261230Cl 変更
                 double theta = w * Math.PI / 180.0;
                 g.DrawLine(pen, -Math.Cos(theta), -Math.Sin(theta), Math.Cos(theta), Math.Sin(theta));
                 if (w < 90)

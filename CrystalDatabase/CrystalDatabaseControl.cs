@@ -117,11 +117,13 @@ public partial class CrystalDatabaseControl : UserControlBase
 
         //先頭の4バイトは、データの長さを格納する。
         var data = compressor.ToArray();
-        var length = BitConverter.GetBytes(data.Length);
-        var buffer = new byte[data.Length + 4];
-        Buffer.BlockCopy(length, 0, buffer, 0, 4);
-        Buffer.BlockCopy(data, 0, buffer, 4, data.Length);
-        return buffer;
+        // 261230Cl 変更前
+        //var length = BitConverter.GetBytes(data.Length);
+        //var buffer = new byte[data.Length + 4];
+        //Buffer.BlockCopy(length, 0, buffer, 0, 4);
+        //Buffer.BlockCopy(data, 0, buffer, 4, data.Length);
+        //return buffer;
+        return [.. BitConverter.GetBytes(data.Length), .. data]; // 261230Cl 変更
     }
     
     static Crystal2[] deserialize(Stream stream)
@@ -155,7 +157,7 @@ public partial class CrystalDatabaseControl : UserControlBase
 
     #region バイト書き込み/読み込み
     private static int readInt(FileStream s) => BitConverter.ToInt32(readBytes(s, 4), 0);
-    private static int readByte(FileStream s) => s.ReadByte();
+    //private static int readByte(FileStream s) => s.ReadByte(); // 261230Cl 変更前: FileStream.ReadByte の言い換えだけなので、呼び出し 2 か所へ展開
     private static long readLong(FileStream s) => BitConverter.ToInt64(readBytes(s, 8), 0);
 
     private static byte[] readBytes(FileStream s, int length)
@@ -167,7 +169,7 @@ public partial class CrystalDatabaseControl : UserControlBase
 
     private static void writeInt(FileStream s, in int v) => s.Write(BitConverter.GetBytes(v), 0, 4);
     private static void writeLong(FileStream s, in long v) => s.Write(BitConverter.GetBytes(v), 0, 8);
-    private static void writeByte(FileStream s, in byte v) => s.WriteByte(v);
+    //private static void writeByte(FileStream s, in byte v) => s.WriteByte(v); // 261230Cl 変更前: FileStream.WriteByte の言い換えだけなので、呼び出し 2 か所へ展開
     private static void writeBytes(FileStream s, in byte[] v) => s.Write(v, 0, v.Length);
 
     #endregion
@@ -259,7 +261,8 @@ public partial class CrystalDatabaseControl : UserControlBase
             if (filename.EndsWith("cdb4", StringComparison.OrdinalIgnoreCase)) // 261201Cl 変更 (cdb4)。旧形式 (cdb3) は読まない
             {
                 using var fs = new FileStream(filename, FileMode.Open, FileAccess.Read);
-                int flag = readByte(fs), total = readInt(fs);
+                //int flag = readByte(fs), total = readInt(fs); // 261230Cl 変更前
+                int flag = fs.ReadByte(), total = readInt(fs); // 261230Cl 変更
                 Table.BeginLoadData(); //260322Cl 追加 DataTable一括読み込み高速化
                 try //260322Cl 追加
                 {
@@ -322,7 +325,7 @@ public partial class CrystalDatabaseControl : UserControlBase
 
         //bindingSource.Position = 0; // 261111Cl 変更前: ワーカースレッドから BindingSource を触っていた
         //e.Result = true; // 261111Cl 追加: Position = 0 を UI スレッドで行う印 (従来どおり cdb3 以外のファイルでは行わない) // 261111Cl 変更前 (BackgroundWorker の廃止)
-        return true; // 261111Cl: Position = 0 を UI スレッドで行う印 (従来どおり cdb3 以外のファイルでは行わない)
+        return true; // 261111Cl: Position = 0 を UI スレッドで行う印 (従来どおり、読まない形式のファイルでは行わない。読むのは、261201Cl から cdb4 だけ) (261230Cl 訂正)
     }
 
     /// <summary>260717Cl 統合 (旧: ReadDatabaseWorker_/SaveDatabaseWorker_/DownloadCodWorker_ProgressChanged):
@@ -427,7 +430,8 @@ public partial class CrystalDatabaseControl : UserControlBase
         using (var fs = new FileStream(tmpFn, FileMode.Create, FileAccess.Write)) // 261105Cl
         { // 261105Cl 追加
 
-        writeByte(fs, 100);//とりあえず先頭に100 (分割なし)を書き込む
+        //writeByte(fs, 100);//とりあえず先頭に100 (分割なし)を書き込む // 261230Cl 変更前
+        fs.WriteByte(100);//とりあえず先頭に100 (分割なし)を書き込む // 261230Cl 変更
         writeInt(fs, total);//データの個数を書き込む
 
         var fileCounter = 0;
@@ -558,7 +562,8 @@ public partial class CrystalDatabaseControl : UserControlBase
                 writeBytes(fs, getMD5(parts[i].Tmp)); // 261105Cl: 一時ファイルの MD5 (置き換え後も同じ内容)
             //最後に先頭に戻って200を書き込み
             fs.Position = 0;
-            writeByte(fs, 200);
+            //writeByte(fs, 200); // 261230Cl 変更前
+            fs.WriteByte(200); // 261230Cl 変更
         }
         } // 261105Cl 追加: ここで一時ファイルを閉じる
 
@@ -610,11 +615,11 @@ public partial class CrystalDatabaseControl : UserControlBase
 
             if (File.Exists(filename))
             {
-                //データ個数、ファイル数を取得
                 // using (var fs = new FileStream(filename, FileMode.Open)) // 261202Cl 変更前
                 using (var fs = new FileStream(filename, FileMode.Open, FileAccess.Read)) // 261202Cl 変更: 読むだけ
                 {
-                    var head = readByte(fs);
+                    //var head = readByte(fs); // 261230Cl 変更前
+                    var head = fs.ReadByte(); // 261230Cl 変更
                     dataNum = readInt(fs);
                     fileNum = readInt(fs);
                     if (head != 200 || dataNum <= 0 || fileNum <= 0 || fs.Length != 9 + 24L * fileNum) // 261202Cl 追加 (作者の決定、codex2 第 4 回): 分割の見出しの形 (旗・件数・分割数・長さ)。旧は「分割 0 個」の見出しを正しいとみなし、0 件の読み込みを成功にした
@@ -630,7 +635,6 @@ public partial class CrystalDatabaseControl : UserControlBase
                 }
                 if (checkMD5)
                 {
-                    //md5をチェック
                     bool flag = true;
                     for (int i = 0; i < fileNum && flag; i++)
                         flag = CrystalDatabaseControl.checkMD5($"{subDir}{nameWithoutExt}.{i:000}", checkSums[i]);
@@ -658,10 +662,6 @@ public partial class CrystalDatabaseControl : UserControlBase
         return MD5.HashData(fs);
     }
 
-    /// <summary>
-    /// MD5とファイルが一致するかどうか調べる。
-    /// 
-    /// </summary>
     private static bool checkMD5(string path, byte[] md5)
     {
         var _md5 = getMD5(path);
@@ -911,21 +911,25 @@ public partial class CrystalDatabaseControl : UserControlBase
     #endregion
 
     #region 進捗状況のレポート
-    /// <summary>進捗状況</summary>
-    /// <param name="elapsedMilliseconds">経過時間</param>
-    /// <param name="message">メッセージ</param>
-    private static (double Progress, string Message) report(long current, long total, long elapsedMilliseconds, string message,
-        bool showPercentage = true, bool showElapsedTime = true, bool showRemainTime = true, int digit = 1)
+    // 261230Cl 変更前 (showPercentage 以下の 4 つの引数は、どの呼び出しも既定値のままだった)
+    //private static (double Progress, string Message) report(long current, long total, long elapsedMilliseconds, string message,
+    //    bool showPercentage = true, bool showElapsedTime = true, bool showRemainTime = true, int digit = 1)
+    //{
+    //    var ratio = Math.Min(1, (double)current / total);
+    //    var elapsedSec = elapsedMilliseconds / 1E3;
+    //    var format = $"f{digit}";
+    //
+    //    if (showPercentage) message += $" Completed: {(ratio * 100).ToString(format)} %.";
+    //    if (showElapsedTime) message += $" Elapsed time: {elapsedSec.ToString(format)} sec.";
+    //    if (showRemainTime) message += $" Remaining time: {(elapsedSec / current * (total - current)).ToString(format)} sec.";
+    //
+    //    return (ratio, message);
+    //}
+    private static (double Progress, string Message) report(long current, long total, long elapsedMilliseconds, string message) // 261230Cl 変更
     {
         var ratio = Math.Min(1, (double)current / total);
         var elapsedSec = elapsedMilliseconds / 1E3;
-        var format = $"f{digit}";
-
-        if (showPercentage) message += $" Completed: {(ratio * 100).ToString(format)} %.";
-        if (showElapsedTime) message += $" Elapsed time: {elapsedSec.ToString(format)} sec.";
-        if (showRemainTime) message += $" Remaining time: {(elapsedSec / current * (total - current)).ToString(format)} sec.";
-
-        return (ratio, message);
+        return (ratio, $"{message} Completed: {ratio * 100:f1} %. Elapsed time: {elapsedSec:f1} sec. Remaining time: {elapsedSec / current * (total - current):f1} sec.");
     }
     #endregion
 

@@ -59,7 +59,8 @@ namespace Crystallography.Controls
 
         private void toolStripTextBoxMaximum_KeyPress(object sender, KeyPressEventArgs e)
         {
-            e.Handled = !((e.KeyChar >= '0' && e.KeyChar <= '9') || e.KeyChar == '.' || e.KeyChar == ',' || e.KeyChar == '\b');
+            //e.Handled = !((e.KeyChar >= '0' && e.KeyChar <= '9') || e.KeyChar == '.' || e.KeyChar == ',' || e.KeyChar == '\b'); // 261230Cl 変更前
+            e.Handled = e.KeyChar is not ((>= '0' and <= '9') or '.' or ',' or '\b'); // 261230Cl 変更
         }
 
         // 260801Cl 修正: サブメニューの Enabled を切り替えるだけで AllowMouseControl 本体を書き換えていなかったため、

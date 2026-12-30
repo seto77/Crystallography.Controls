@@ -68,12 +68,15 @@ public partial class AtomCoordinateTable : UserControlBase
         {
             atom = value;
             if (atom == null) return;
-            for (int i = 0; i < crystal.Atoms.Length; i++)
-                if (crystal.Atoms[i] == atom)
-                {
-                    comboBox.SelectedIndex = i;
-                    break;
-                }
+            // 261230Cl 変更前 (6 行)
+            //for (int i = 0; i < crystal.Atoms.Length; i++)
+            //    if (crystal.Atoms[i] == atom)
+            //    {
+            //        comboBox.SelectedIndex = i;
+            //        break;
+            //    }
+            if (Array.FindIndex(crystal.Atoms, a => a == atom) is >= 0 and var i) // 261230Cl 変更 (同じオブジェクトを探す。Array.IndexOf は値が等しい別の原子にも当たる)
+                comboBox.SelectedIndex = i;
         }
     }
 
@@ -282,7 +285,7 @@ public partial class AtomCoordinateTable : UserControlBase
         using var gridPenDark = new Pen(Color.FromArgb(80, 80, 80)); //260731Cl 追加
         var gridPen = Application.IsDarkModeEnabled ? gridPenDark : Pens.LightGray; //260731Cl 追加
 
-        // 角度方向の目盛り
+        // 距離方向 (横軸) の目盛り (261230Cl 訂正)
         float angleGrad = ChooseGradiation(UpperX - LowerX, [1.1, 2.2, 5.0]);
         g.DrawLine(SystemPens.ControlText, OriginPos.X, pictureBox.Height - OriginPos.Y, pictureBox.Width, pictureBox.Height - OriginPos.Y); //260731Cl: Pens.Black→ControlText
         //using var strFont = new Font(new FontFamily(WineCompat.Resolve("tahoma")), 8); //260610Cl Wine時フォント切替 // (260611Ch) 旧: FontFamily 一時生成が不要
@@ -295,7 +298,7 @@ public partial class AtomCoordinateTable : UserControlBase
             g.DrawLine(gridPen, x, pictureBox.Height - OriginPos.Y, x, 0); //260731Cl: Pens.LightGray→gridPen
         }
 
-        // 強度方向の目盛り
+        // 個数方向 (縦軸) の目盛り (261230Cl 訂正)
         float intensityGrad = ChooseGradiation(UpperY - LowerY, [1.6, 2.2, 8.0]);
         g.DrawLine(SystemPens.ControlText, OriginPos.X, 0, OriginPos.X, pictureBox.Height - OriginPos.Y); //260731Cl: Pens.Black→ControlText
         for (int i = (int)(LowerY / intensityGrad) + 1; i < UpperY / intensityGrad; i++)

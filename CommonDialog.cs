@@ -93,7 +93,7 @@ namespace Crystallography.Controls
             }
         }
 
-        private string versionAndDate = "";// e.g., "ver3.456(2020/12/31)"　
+        private string versionAndDate = "";// e.g., "ver4.946 (2026/08/05)" (261230Cl 訂正)　
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string VersionAndDate
@@ -137,7 +137,6 @@ namespace Crystallography.Controls
 
         private int currentHintIndex = 0;
 
-        /// <summary>License</summary>
         static public string License =
             "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation" +
             " files(the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy," +

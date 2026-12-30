@@ -14,7 +14,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
 {
     #region 定数 (単位は全て pixel。ITC Vol.A 慣用)
     // 線幅
-    private const float DefaultPenWidth       = 1.2f;  // セル枠線・反転中心 ○
+    private const float DefaultPenWidth       = 1.2f;  // 反転中心 ○ (セル枠線は CellOutlinePenWidth) (261230Cl 訂正)
     private const float MirrorPenWidth        = 1.8f;  // 紙面垂直な mirror/glide の線幅
     private const float OutlinePenWidth       = 1.2f;  // 多角形輪郭の線幅・screw fin
     private const float ScrewFinPenWidth      = 1.2f;  // 2_1 lens 上下の弧
@@ -50,7 +50,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
 
     // 260504Cl 追加: 立方晶 m-3m / -43m 系の斜め鏡映 (例: (011), (101), (110)) を inset stereonet で表示する。
     // 輪郭半径 (1× 基準) は斜め 2/3 回軸の shaft 全長 (= DiagonalShaftTotalLen) と同じ値。
-    // 実際の inset 半径は呼び出し側で指定し、ヘルパー内では r / DiagonalStereonetRadius を全体倍率として用いる。
+    // 実際の inset 半径は呼び出し側で指定し、ヘルパー内の 2/3 回軸記号の全体倍率は DiagonalStereonetSymbolScale を用いる (r には追従しない)。 (261230Cl 訂正)
     private const float DiagonalStereonetRadius = DiagonalShaftTotalLen;
     private const float DiagonalStereonetInsetScale = 1.8f; // 260505Cl: 実 inset の半径倍率 (= 1.2 × 1.25 → 260505Cl さらに 1.2 倍 = 1.8)
     // 260505Cl: 輪郭半径だけを 1.2 倍したいので 2/3 回軸シンボルの倍率は分離。旧 InsetScale (1.5) と同じ値を保持。
@@ -96,14 +96,14 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
     private const float EGlideDotDashUnit  = 2.6f;
     /// <summary>(260505Cl 整理) 2_1 螺旋 fin (円弧) 描画の overlap 角 (deg)。レンズ角 AA 境界の 1 px すき間を埋めるためレンズ側に食い込ませる。</summary>
     private const float TwofoldFinOverlapDeg = 6f;
-    /// <summary>(260505Cl 整理) stereonet 上の d-glide 大円に置く接線アローの位置 (大円中心から見た角度、deg)。</summary>
+    /// <summary>(260505Cl 整理) stereonet 上の d-glide 大円に置く接線アローの位置 (大円中心から見た角度、rad)。 (261230Cl 訂正)</summary>
     private static readonly double[] StereonetDGlideArrowAnglesRad =
         [-35.0 * Math.PI / 180.0, 0, 35.0 * Math.PI / 180.0];
 
     // 紙面内 4 回軸の平行四辺形定数 (1x scale): 左右辺長 = 2*vHalf、上下辺は slant = ArrowHeadLen*tan(30°)。
     private const float InPlaneFourfoldVHalf = 6f;
     private const float InPlaneFourfoldSlant = ArrowHeadLen * 0.5773502692f;
-    // 立方晶 stereonet inset 専用の図形パラメータ。全体倍率は r (stereonet 半径) / DiagonalStereonetRadius (= 1× 基準 29.2 px) として helper 内で計算する。
+    // 立方晶 stereonet inset 専用の図形パラメータ。2/3 回軸記号の全体倍率は DiagonalStereonetSymbolScale (r には追従しない)。 (261230Cl 訂正)
     private const float StereonetTwofoldOverallScale = 0.8f;   // 2 回軸 lens 全体の倍率 (長軸・短軸とも)
     private const float StereonetTwofoldWidthScale   = 0.75f;  // 2 回軸 lens の幅 (短軸方向) のみ細める追加倍率
     private const float StereonetThreefoldApexDeg    = 80f;    // 3 回軸 二等辺三角の apex 角 (80°-50°-50°)
@@ -290,7 +290,6 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
             SpaceGroupHM = sym.SpaceGroupHMStr, // 260510Ch
         };
 
-        // 旧: quadrantClip による後段の表示範囲制限は廃止。
         // 紙面平行 mirror 集約 / 紙面垂直 mirror draft 集約 / 紙面内 2/4/-4 軸 draft 集約。
         var parallelMirrors = new HashSet<(double Height, bool Glide, double GlideSx, double GlideSy)>();
         // (260503Cl) key に order を追加して 2 / 4 / -4 を別々に集める。draw 時に高次優先で重複を抑制。
@@ -510,7 +509,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         }
     }
 
-    /// <summary>(260505Cl) 点記号 (中心 pt、半径 symbolR) の右上に高さラベル h を描く。記号外側 + 1 px に左端、記号上 + 2 px に下端を合わせる。
+    /// <summary>(260505Cl) 点記号 (中心 pt、半径 symbolR) の右上に高さラベル h を描く。記号外側 + 1 px に左端、記号上 + 1 px に下端を合わせる。 (261230Cl 訂正)
     /// (260505Ch) radiusScale: ラベル位置算出に使う実効半径倍率。立方晶 -4 のように外接四角形の角が空いている記号は小さめにして記号寄りに引き寄せる。</summary>
     private static void DrawHeightLabel(Graphics g, Brush fill, PointF pt, float symbolR, string h, float radiusScale = 1f)
     {
@@ -682,8 +681,10 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
             foreach (var (dxf, dyf) in EdgeReplicatedPoints(sx, sy, ctx.DisplayMaxS))
             {
                 var anchor = ctx.C.ToScreen(dxf, dyf);
-                if (ax.Order == 2) DrawDiagonalTwofoldPerp(ctx.G, ctx.Fill, anchor, dirX, dirY, ax.Screw);
-                else DrawDiagonalThreefoldPerp(ctx.G, ctx.Fill, anchor, dirX, dirY, finCount, edgeStep);
+                // 261230Cl 変更前
+                //if (ax.Order == 2) DrawDiagonalTwofoldPerp(ctx.G, ctx.Fill, anchor, dirX, dirY, ax.Screw);
+                //else DrawDiagonalThreefoldPerp(ctx.G, ctx.Fill, anchor, dirX, dirY, finCount, edgeStep);
+                DrawDiagonalAxisPerp(ctx.G, ctx.Fill, anchor, dirX, dirY, ax.Order, ax.Screw, finCount, edgeStep); // 261230Cl 変更: 2 回軸では finCount/edgeStep、3 回軸では Screw は使われない
             }
         }
     }
@@ -705,19 +706,19 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
     // 中央記号 → 白丸 → shaft2) の ~20 行が逐語重複していたため DrawDiagonalAxisPerp へ集約。中央記号のみ
     // order で分岐 (delegate 割り当てを避けるため callback でなく分岐方式)。描画順・Pen 構成は旧実装と同一で、
     // 全 540 設定 × 3 軸のピクセルハーネスで回帰ゼロを確認済み。
-    /// <summary>立方晶 [111] 系 体対角 3 回回転軸を ITC Vol.A 風に描画。foot 黒丸 → shaft1 → 三角 (重心に白丸) → shaft2 (dir 方向, 端 round) の構造。
+    // 261230Cl 変更前: 次の 2 つは order を決めて DrawDiagonalAxisPerp を呼ぶだけなので、呼び出し側 (DrawDiagonalRotationMarks) で直接呼ぶ。説明は DrawDiagonalAxisPerp へ移した。
+    //private static void DrawDiagonalThreefoldPerp(Graphics g, Brush fill, PointF anchor, float dirX, float dirY,
+    //                                              int finCount = 0, int edgeStep = 0)
+    //    => DrawDiagonalAxisPerp(g, fill, anchor, dirX, dirY, order: 3, screw: false, finCount, edgeStep);
+    //private static void DrawDiagonalTwofoldPerp(Graphics g, Brush fill, PointF anchor, float dirX, float dirY, bool screw)
+    //    => DrawDiagonalAxisPerp(g, fill, anchor, dirX, dirY, order: 2, screw, finCount: 0, edgeStep: 0);
+
+    /// <summary>260717Cl 追加 (/simplify): 斜め軸描画の共通骨格 (上記 2 メソッドの本体を統合)。
+    /// order = 3: 立方晶 [111] 系 体対角 3 回回転軸を ITC Vol.A 風に描画。foot 黒丸 → shaft1 → 三角 (重心に白丸) → shaft2 (dir 方向, 端 round) の構造。
     /// 三角は dir と CCW 90° 方向の 2 脚から成る直角三角形を画面 CCW 45° 回転、重心を shaft1 の端点に一致させる。
-    /// finCount/edgeStep が非零なら 3_k 螺旋として三角の各頂点に fin (DrawScrewFins と同形式) を生やす。</summary>
-    private static void DrawDiagonalThreefoldPerp(Graphics g, Brush fill, PointF anchor, float dirX, float dirY,
-                                                  int finCount = 0, int edgeStep = 0)
-        => DrawDiagonalAxisPerp(g, fill, anchor, dirX, dirY, order: 3, screw: false, finCount, edgeStep);
-
-    /// <summary>(260502Ch) 立方晶 [101]/[011] 系などの斜め 2/2_1 軸を ITC Vol.A 風に描画。
+    /// finCount/edgeStep が非零なら 3_k 螺旋として三角の各頂点に fin (DrawScrewFins と同形式) を生やす。
+    /// order = 2: (260502Ch) 立方晶 [101]/[011] 系などの斜め 2/2_1 軸を ITC Vol.A 風に描画。
     /// shaft/foot は斜め 3 回軸と同じ要領、中心記号は通常の 2 回軸 lens をそのまま使う。</summary>
-    private static void DrawDiagonalTwofoldPerp(Graphics g, Brush fill, PointF anchor, float dirX, float dirY, bool screw)
-        => DrawDiagonalAxisPerp(g, fill, anchor, dirX, dirY, order: 2, screw, finCount: 0, edgeStep: 0);
-
-    /// <summary>260717Cl 追加 (/simplify): 斜め軸描画の共通骨格 (上記 2 メソッドの本体を統合)。</summary>
     private static void DrawDiagonalAxisPerp(Graphics g, Brush fill, PointF anchor, float dirX, float dirY,
                                              int order, bool screw, int finCount, int edgeStep)
     {
@@ -855,8 +856,8 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         return result;
     }
 
-    /// <summary>(260505Cl) m-3m / -43m 系で stereonet inset を描く位置のスクリーン pixel キー集合。
-    /// in-plane axis arrow を stereonet 輪郭の外側へずらす判定に用いる。</summary>
+    // (260505Cl) m-3m / -43m 系で stereonet inset を描く位置のスクリーン pixel キー集合。
+    // in-plane axis arrow を stereonet 輪郭の外側へずらす判定に用いる。 (261230Cl 訂正: 消した関数の説明なので /// をやめた)
     // 260717Cl: 1 行 LINQ・呼び出し 1 箇所のためインライン化して削除。
     //private static HashSet<(long X, long Y)> CollectStereonetAnchorKeys(CellLayout layout, (double Sx, double Sy)[] positions)
     //    => [.. positions.Select(p => ScreenPointKey(layout.ToScreen(p.Sx, p.Sy)))]; // 260510Cl: foreach + Add を collection expr へ。
@@ -1043,7 +1044,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
     /// 上下辺は 8→2 方向 (右へ進むと axis 垂直方向に slant ぶん移動)。</summary>
     private static PointF[] BuildInPlaneFourfoldParallelogram(PointF center, double ux, double uy)
     {
-        // 局所 +y = axis に垂直で「上向き」(axis を +x として CCW 90° 回転)。
+        // 局所 +y = axis に垂直 (axis を +x として CCW 90° 回転。画面は y 下向きなので、axis が右向きなら画面の下)。 (261230Cl 訂正)
         // 平行四辺形は局所座標で左右辺 x = ±paraW/2、左辺中点 y = +slant/2、右辺中点 y = -slant/2、上下辺は y = midY ± vHalf。
         const float paraW = ArrowHeadLen;
         const float vHalf = InPlaneFourfoldVHalf;
@@ -1054,12 +1055,8 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         PointF Local(float lx, float ly) => new(
             (float)(center.X + lx * ux + ly * px),
             (float)(center.Y + lx * uy + ly * py));
-        // 左辺中点 y_local = +slant/2 (= 局所「上」方向 = axis 進行方向に対し CCW 90°), 右辺中点 y_local = -slant/2。
-        // bl = 左辺下 (y_local 大)、tl = 左辺上 (y_local 小)、tr = 右辺上、br = 右辺下。
-        // ただし test 設計に合わせて画面の「上下」と局所「上下」を整合させる必要がある。
-        // test (ux=1, uy=0): perpendicular (px, py) = (0, 1) → 局所 +y は画面 +y (= 下)。
-        //   このとき bl = 左下 = (lEdgeX, lMidY + paraVHalf) = 局所 (-paraW/2, +slant/2 + vHalf)。
-        //   tl = 左上 = 局所 (-paraW/2, +slant/2 − vHalf)。整合する。
+        // 上下は画面の向き。axis が右向き (ux=1, uy=0) のとき (px, py) = (0, 1) で、局所 +y は画面 +y (= 下)。
+        // bl = 左辺下 (y_local 大)、tl = 左辺上 (y_local 小)、tr = 右辺上、br = 右辺下。 (261230Cl 訂正)
         return
         [
             Local(-paraW / 2f,  slant / 2f + vHalf), // bl
@@ -1090,14 +1087,18 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
 
         // (260503Ch) [ITA-D2], [ITA-D4] mirror は高さ 0 を優先、glide は方向ごとに低い高さを採用、e-glide (Ccce 等) は同高さの直交ペアを 1 個の bracket に統合。
         var symbols = new List<ParallelMirrorSymbol>();
-        var mirrorHeights = markers
-            .Where(m => !HasInPlaneGlide(m))
-            .Select(m => HeightKey(m.Height))
-            .Distinct()
-            .OrderBy(h => h)
-            .ToList();
-        if (mirrorHeights.Count > 0)
-            symbols.Add(new(mirrorHeights[0], 0, 0, 0, 0, false, false, 0));
+        // 261230Cl 変更前
+        //var mirrorHeights = markers
+        //    .Where(m => !HasInPlaneGlide(m))
+        //    .Select(m => HeightKey(m.Height))
+        //    .Distinct()
+        //    .OrderBy(h => h)
+        //    .ToList();
+        //if (mirrorHeights.Count > 0)
+        //    symbols.Add(new(mirrorHeights[0], 0, 0, 0, 0, false, false, 0));
+        var mirrors = markers.Where(m => !HasInPlaneGlide(m)).ToList(); // 261230Cl 変更: 使うのは最小の高さだけ
+        if (mirrors.Count > 0)
+            symbols.Add(new(mirrors.Min(m => HeightKey(m.Height)), 0, 0, 0, 0, false, false, 0));
 
         var glideReps = markers.Where(HasInPlaneGlide) .GroupBy(GlideKey) .Select(grp =>
             {
@@ -1498,10 +1499,12 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
                                                                              MirrorGlideStyle style)
     {
         // 260510Ch: forced style の描画では幾何情報だけが必要な場合があるため、該当 glide 候補が無ければ最小 glide 候補へ fallback。
-        return drafts
-            .OrderBy(d => DraftMatchesStyle(proj, d, style) ? 0 : 1)
-            .ThenBy(d => Math.Abs(d.Glide.U) + Math.Abs(d.Glide.V) + Math.Abs(d.Glide.W))
-            .First();
+        // 261230Cl 変更前
+        //return drafts
+        //    .OrderBy(d => DraftMatchesStyle(proj, d, style) ? 0 : 1)
+        //    .ThenBy(d => Math.Abs(d.Glide.U) + Math.Abs(d.Glide.V) + Math.Abs(d.Glide.W))
+        //    .First();
+        return drafts.MinBy(d => (DraftMatchesStyle(proj, d, style) ? 0 : 1, Math.Abs(d.Glide.U) + Math.Abs(d.Glide.V) + Math.Abs(d.Glide.W))); // 261230Cl 変更: 同じ順位なら先頭 (従来と同じ)
     }
 
     private static bool DraftMatchesStyle(Projection proj, PerpendicularMirrorDraft draft, MirrorGlideStyle style)
@@ -1602,8 +1605,8 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         return (R6(ux), R6(uy), (long)Math.Round((ux * pt.X + uy * pt.Y) * 1000));
     }
 
-    /// <summary>紙面垂直 mirror/glide を法線直交直線で描画。線種は IT 分解で選択 (純=実線、a/b=長破線、c=短点線、n=dash-dot、d=dot-dash-dot-dash-dot-arrow、e=dot-dot-dash)。
-    /// 直交を CellLayout (実空間 cartesian) で計算するので非直交セルでも正しい角度になる。</summary>
+    /// <summary>紙面垂直 mirror/glide を法線直交直線で描画。線種は IT 分解で選択 (純=実線、a/b=長破線、c=短点線、n=dash-dot、d=dot-dash-dot-dash-dot-arrow、e=dash-dot-dot)。
+    /// 直交を CellLayout (実空間 cartesian) で計算するので非直交セルでも正しい角度になる。 (261230Cl 訂正)</summary>
     private static void DrawMirrorPerpToScreen(ElementsContext ctx, double sx, double sy, (int U, int V, int W) dir, (double U, double V, double W) it,
                                                MirrorGlideStyle? styleOverride = null)
     {
@@ -1641,10 +1644,12 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         {
             lineSx = NormalizeCellBoundary(lineSx);
             lineSy = NormalizeCellBoundary(lineSy);
-            var (start, end) = SpanLineThroughCell(c, lineSx, lineSy, perpSx, perpSy, ctx.DisplayMaxS); // (260505Ch) F 格子は線分そのものを 1/4 領域で切る。
-            if (!start.HasValue || !end.HasValue) return;
-            var startPt = start.Value;
-            var endPt = end.Value;
+            // 261230Cl 変更前
+            //var (start, end) = SpanLineThroughCell(c, lineSx, lineSy, perpSx, perpSy, ctx.DisplayMaxS); // (260505Ch) F 格子は線分そのものを 1/4 領域で切る。
+            //if (!start.HasValue || !end.HasValue) return;
+            //var startPt = start.Value;
+            //var endPt = end.Value;
+            if (SpanLineThroughCell(c, lineSx, lineSy, perpSx, perpSy, ctx.DisplayMaxS) is not ({ } startPt, { } endPt)) return; // (260505Ch) F 格子は線分そのものを 1/4 領域で切る。// 261230Cl 変更
             ExtendLineForStereonetEndpoints(ctx, ref startPt, ref endPt);
             double nLen = Math.Sqrt(nX * nX + nY * nY);
             if (nLen < 1e-9) return;
@@ -1815,7 +1820,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
             : [(0, 0), (0.5, 0), (0, 0.5), (0.5, 0.5), (1, 0), (1, 1), (0, 1), (0.5, 1), (1, 0.5)];
     }
 
-    /// <summary>(260505Cl 追加) Mod1 し dedup した stereonet 位置キー集合。cell-side の 3 回軸描画スキップ判定に使う。</summary>
+    // (260505Cl 追加) Mod1 し dedup した stereonet 位置キー集合。cell-side の 3 回軸描画スキップ判定に使う。 (261230Cl 訂正: 消した関数の説明なので /// をやめた)
     // 260717Cl: 1 行 LINQ・呼び出し 1 箇所のためインライン化して削除。
     //private static HashSet<(long, long)> ComputeStereonetSkipKeys((double Sx, double Sy)[] positions)
     //    => [.. positions.Select(p => PeriodicPositionKey(p.Sx, p.Sy))]; // 260510Cl: foreach + Add を collection expr へ。
@@ -1832,7 +1837,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
     }
 
     /// <summary>(260505Cl 追加) m-3m / -43m 系空間群の指定位置に inset stereonet を描画する。
-    /// 各 inset には: 輪郭円、補助大円 4 本 ((101)/(10-1)/(011)/(01-1))、site (z=0 厳密) を通る実鏡映/d 映進、3 回軸を載せる。
+    /// 各 inset には: 輪郭円、補助大円 4 本 ((101)/(10-1)/(011)/(01-1))、投影点の depth column と交わる実鏡映/映進、site (depth=0 厳密) を通る 2/3 回軸を載せる。 (261230Cl 訂正)
     /// 補助線は cell 輪郭と同じ細色線で先描き。実鏡映が同じ平面に存在すれば mirrorPen で上塗りされて見えなくなる (設計)。</summary>
     private static void DrawCubicStereonetInsets(ElementsContext ctx, Crystallography.SymmetryElementsTable table,
                                                  ProjectionAxis projAxis, (double Sx, double Sy)[] positions)
@@ -1854,7 +1859,6 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         var axialDotPen  = ctx.DepthPen;    // 1/2 along 紙面と斜め: 点線
         var ePen         = ctx.EPen;        // e-glide (double glide): dash-dot-dot
 
-        // 補助線として描く 4 つの大円 (cell 輪郭と同じ色・線幅)。実鏡映があれば後段の mirrorPen 描画で上塗りされる。
         foreach (var (sxScreen, syScreen) in positions)
         {
             // site 判定は Mod1 で正規化した screen 位置 + Sz=0 を結晶座標に変換 (260506Cl: 1 行 switch にインライン化)。
@@ -1928,7 +1932,8 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
     }
 
     /// <summary>(260505Cl) 同一 (h,k,l) 平面に対し、site で集めた glide ベクトル群から最終 style を決める。
-    /// 純鏡映を含めば Mirror、独立な非零 glide が 2 つ以上で EGlide、1 つだけなら glide ベクトルから AxialInPlane/AxialDepth/NGlide/Diamond を分類。</summary>
+    /// 先に空間群ごとの位相の規則 (TryResolveCubicStereonetPhaseStyle など) で決める。決まらなければ、純鏡映を含めば Mirror、斜め e 映進を持つ群で独立な half-glide が 2 つ以上なら EGlide、
+    /// 残りは glide ベクトルから DGlide/NGlide/AxialDepth/AxialInPlane の順に選ぶ。 (261230Cl 訂正)</summary>
     private static MirrorGlideStyle ResolveStereonetGroupStyle(List<GlideCoset> glides, ProjectionAxis projAxis,
                                                                   string spaceGroupHM = null,
                                                                   (int H, int K, int L) hkl = default,
@@ -1943,8 +1948,12 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
             if (!distinctNonZero.Any(d => d.SameAs(g)))
                 distinctNonZero.Add(g);
         }
-        bool allowEGlide = AllowsDiagonalEGlide(spaceGroupHM); // 260510Ch
-        bool allowDGlide = AllowsDiagonalDGlide(spaceGroupHM); // 260510Ch
+        // 261230Cl 変更前
+        //bool allowEGlide = AllowsDiagonalEGlide(spaceGroupHM); // 260510Ch
+        //bool allowDGlide = AllowsDiagonalDGlide(spaceGroupHM); // 260510Ch
+        bool allowEGlide = spaceGroupHM is "Im-3m" or "I-43m"; // 260510Ch: ITA 確認事項。斜め e 映進はこの I 格子 2 群のみ。// 261230Cl 変更: AllowsDiagonal*Glide を展開
+        bool allowDGlide = spaceGroupHM is "Ia-3d" or "I-43d"; // 260510Ch: ITA 確認事項。斜め d 映進はこの 2 群のみ。
+        bool allowNGlide = spaceGroupHM?.Contains('n', StringComparison.OrdinalIgnoreCase) == true; // 260510Ch: quarter 系を機械的に n にせず、n を defining symbol に持つ群だけ許可。
 
         // 260510Ch: 両者は origin shift だけの差なので、h*x+k*y+l*z の原点補正 phase へ共通化し、Pn/Pm 系も含めて単一リゾルバへ集約。
         if (TryResolveCubicStereonetPhaseStyle(spaceGroupHM, hkl, siteX, siteY, siteZ, out var phaseStyle)) // 260510Ch
@@ -1969,7 +1978,8 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         // 260510Ch: 同じ hkl/site に複数 glide coset が載る群 (Fd-3c, Pm-3n など) では、列挙順で代表を決めると
         // e/d/n/dot/dash が不安定に入れ替わる。全候補を分類してから ITA で許可される defining symbol を選ぶ。
         var candidateStyles = distinctNonZero
-            .Select(g => ClassifyStereonetGlideVector(g, projAxis, allowDGlide, AllowsDiagonalNGlide(spaceGroupHM)))
+            //.Select(g => ClassifyStereonetGlideVector(g, projAxis, allowDGlide, AllowsDiagonalNGlide(spaceGroupHM))) // 261230Cl 変更前
+            .Select(g => ClassifyStereonetGlideVector(g, projAxis, allowDGlide, allowNGlide)) // 261230Cl 変更
             .Distinct()
             .ToList();
         if (candidateStyles.Contains(MirrorGlideStyle.DGlide)) return MirrorGlideStyle.DGlide;
@@ -2052,14 +2062,15 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         return Mod1(phase);
     }
 
-    private static bool AllowsDiagonalDGlide(string spaceGroupHM)
-        => spaceGroupHM is "Ia-3d" or "I-43d"; // 260510Ch: ITA 確認事項。斜め d 映進はこの 2 群のみ。
+    // 261230Cl 変更前: 呼び出しが 1 か所ずつなので ResolveStereonetGroupStyle の中へ展開
+    //private static bool AllowsDiagonalDGlide(string spaceGroupHM)
+    //    => spaceGroupHM is "Ia-3d" or "I-43d"; // 260510Ch: ITA 確認事項。斜め d 映進はこの 2 群のみ。
 
-    private static bool AllowsDiagonalEGlide(string spaceGroupHM)
-        => spaceGroupHM is "Im-3m" or "I-43m"; // 260510Ch: ITA 確認事項。斜め e 映進はこの I 格子 2 群のみ。
+    //private static bool AllowsDiagonalEGlide(string spaceGroupHM)
+    //    => spaceGroupHM is "Im-3m" or "I-43m"; // 260510Ch: ITA 確認事項。斜め e 映進はこの I 格子 2 群のみ。
 
-    private static bool AllowsDiagonalNGlide(string spaceGroupHM)
-        => spaceGroupHM?.Contains('n', StringComparison.OrdinalIgnoreCase) == true; // 260510Ch: quarter 系を機械的に n にせず、n を defining symbol に持つ群だけ許可。
+    //private static bool AllowsDiagonalNGlide(string spaceGroupHM)
+    //    => spaceGroupHM?.Contains('n', StringComparison.OrdinalIgnoreCase) == true; // 260510Ch: quarter 系を機械的に n にせず、n を defining symbol に持つ群だけ許可。
 
     private static MirrorGlideStyle ClassifyStereonetGlideVector(GlideCoset glide, ProjectionAxis projAxis,
                                                                     bool allowDGlide, bool allowNGlide)
@@ -2289,8 +2300,8 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         g.DrawArc(pen, gcCx - gcR, gcCy - gcR, 2 * gcR, 2 * gcR, startDeg, sweepDeg); // (260505Ch) 見えている弧そのものを描き、dash-dot の位相を始端に揃える。
     }
 
-    /// <summary>(cx,cy) 中心・半径 r の単位 stereonet (上半球を南極から赤道面へ投影) 上に、
-    /// Miller (h,k,l) の鏡映面の大円を描画する。equator 内側だけクリップして描く。
+    /// <summary>stereonetCenter 中心・半径 r の単位 stereonet (上半球を南極から赤道面へ投影) 上に、
+    /// Miller (h,k,l) の鏡映面の大円を描画する。描くのは equator の内側に見える弧だけ (clip は使わない)。 (261230Cl 訂正)
     /// 法線が紙面と平行 (l=0 で C 投影) なら直径線、それ以外は半径 r/|n_c| の円弧。</summary>
     private static void DrawMirrorGreatCircle(Graphics g, Pen pen, PointF stereonetCenter, float r, (int H, int K, int L) hkl)
     {
@@ -2301,7 +2312,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
 
     /// <summary>(260504Cl 追加) 斜め d 映進面の大円を stereonet 上に描画する。
     /// d-glide dash パターンの大円に加え、矢印重心が弧の -35°, 0, +35° に来るよう接線方向のアローを 3 個配置する。
-    /// アローはクリップから外して描画 (apex の dash と重なって視認しにくいのを避ける)。</summary>
+    /// アローは clip を使わず大円の後に描く (apex の dash と重なって視認しにくいのを避ける)。重心が stereonet の外に出るものは省く。 (261230Cl 訂正)</summary>
     private static void DrawDGlideGreatCircle(Graphics g, Pen pen, Brush fill, PointF stereonetCenter, float r, (int H, int K, int L) hkl)
     {
         if (!TryProjectGreatCircle(hkl, stereonetCenter, r, out bool isDiameter, out double dx, out double dy,
@@ -2309,7 +2320,7 @@ public class SymmetryDiagramElements : SymmetryDiagramCommon
         DrawGreatCircleArc(g, pen, stereonetCenter, r, isDiameter, dx, dy, gcCx, gcCy, gcR);
         if (isDiameter) return;
 
-        // アローを clip 外で描画。接線方向 (大円中心から見た角度の +90° 方向) で置く。
+        // アローを接線方向 (大円中心から見た角度の +90° 方向) で置く。 (261230Cl 訂正)
         double apexAngle = Math.Atan2(stereonetCenter.Y - gcCy, stereonetCenter.X - gcCx);
         foreach (double off in StereonetDGlideArrowAnglesRad)
         {

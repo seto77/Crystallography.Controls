@@ -252,29 +252,33 @@ namespace Crystallography.Controls
         private void convertAxis()
         {
             destData = new Ellipse[data.Count];
-            double x = 0, y = 0;
+            //double x = 0, y = 0; // 261230Cl 変更前
             for (int i = 0; i < data.Count; i++)
             {
                 destData[i] = new Ellipse(data[i]);
-                if (!xLog)
-                    x = destData[i].Center.X;
-                else
-                {
-                    if (destData[i].Center.X == 0)
-                        x = double.NegativeInfinity;
-                    else
-                        x = Math.Log10(destData[i].Center.X);
-                }
-
-                if (!yLog)
-                    y = destData[i].Center.Y;
-                else
-                {
-                    if (destData[i].Center.Y == 0)
-                        y = double.NegativeInfinity;
-                    else
-                        y = Math.Log10(destData[i].Center.Y);
-                }
+                // 261230Cl 変更前
+                //if (!xLog)
+                //    x = destData[i].Center.X;
+                //else
+                //{
+                //    if (destData[i].Center.X == 0)
+                //        x = double.NegativeInfinity;
+                //    else
+                //        x = Math.Log10(destData[i].Center.X);
+                //}
+                //
+                //if (!yLog)
+                //    y = destData[i].Center.Y;
+                //else
+                //{
+                //    if (destData[i].Center.Y == 0)
+                //        y = double.NegativeInfinity;
+                //    else
+                //        y = Math.Log10(destData[i].Center.Y);
+                //}
+                // 261230Cl 変更: Math.Log10(0) は −∞ なので、0 の場合分けは要らない
+                double x = xLog ? Math.Log10(destData[i].Center.X) : destData[i].Center.X;
+                double y = yLog ? Math.Log10(destData[i].Center.Y) : destData[i].Center.Y;
                 if (!double.IsNaN(x) && !double.IsNaN(y))
                     destData[i].Center = new PointD(x, y);
             }
@@ -540,7 +544,6 @@ namespace Crystallography.Controls
 
         private void pictureBox_MouseMove(object sender, MouseEventArgs e)
         {
-            //マウスが動いたとき
             PointD pt = ConvToRealCoord(e.X, e.Y);
             double x = xLog ? Math.Pow(10, pt.X) : pt.X;
             x = IsIntegerX ? (int)(Math.Round(x)) : x;
@@ -554,7 +557,7 @@ namespace Crystallography.Controls
             if (MouseMovingMode)
             {
                 pictureBox.Cursor = Cursors.SizeAll;
-                //MouseRangingStartが現在の中心位置に来るように設定を治す
+                //MouseMovingStartPtが現在のマウスの位置に来るように描画範囲をずらす (261230Cl 訂正)
                 double devX = -pt.X + MouseMovingStartPt.X;
                 double devY = -pt.Y + MouseMovingStartPt.Y;
 

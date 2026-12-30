@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq; // 261230Cl 追加: IsCaptureEnabled・HasAnyCaptureTargets の Any・SelectMany
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -70,36 +71,40 @@ public sealed class CaptureExtender : Component, IExtenderProvider
         }
     }
 
-    internal bool HasCaptureTargets() => captureTargets.Count > 0;
+    //internal bool HasCaptureTargets() => captureTargets.Count > 0; // 261230Cl 変更前: 呼び出しは HasAnyCaptureTargets の 1 か所だけなので展開した
 
     // 260523Cl: ReciPro/GuiCapture.cs の非対話クロップから使うため public 化していたが、260820Cl に利用元 (GuiCaptureHarness / FormCaptureGUI) が
     // 同一アセンブリへ揃ったので internal へ戻した (旧: public static bool IsCaptureEnabled(Component extendee))。
     internal static bool IsCaptureEnabled(Component extendee)
     {
-        foreach (var extender in EnumerateCandidateExtenders(extendee))
-        {
-            if (extender.GetCapture(extendee))
-                return true;
-        }
-        return false;
+        // 261230Cl 変更前
+        //foreach (var extender in EnumerateCandidateExtenders(extendee))
+        //{
+        //    if (extender.GetCapture(extendee))
+        //        return true;
+        //}
+        //return false;
+        return EnumerateOwningContainers(extendee).SelectMany(GetExtenders).Any(extender => extender.GetCapture(extendee)); // 261230Cl 変更
     }
 
     internal static bool HasAnyCaptureTargets(Control root)
     {
         if (root == null) return false;
 
-        var visitedContainers = new HashSet<object>();
-        foreach (var container in EnumerateVisualContainers(root))
-        {
-            if (!visitedContainers.Add(container)) continue;
-
-            foreach (var extender in GetExtenders(container))
-            {
-                if (extender.HasCaptureTargets())
-                    return true;
-            }
-        }
-        return false;
+        // 261230Cl 変更前
+        //var visitedContainers = new HashSet<object>();
+        //foreach (var container in EnumerateVisualContainers(root))
+        //{
+        //    if (!visitedContainers.Add(container)) continue;
+        //
+        //    foreach (var extender in GetExtenders(container))
+        //    {
+        //        if (extender.HasCaptureTargets())
+        //            return true;
+        //    }
+        //}
+        //return false;
+        return EnumerateVisualContainers(root).Distinct().SelectMany(GetExtenders).Any(extender => extender.captureTargets.Count > 0); // 261230Cl 変更
     }
 
     private static IEnumerable<object> EnumerateVisualContainers(Control root)
@@ -138,18 +143,19 @@ public sealed class CaptureExtender : Component, IExtenderProvider
         }
     }
 
-    private static IEnumerable<CaptureExtender> EnumerateCandidateExtenders(Component extendee)
-    {
-        var visitedContainers = new HashSet<object>();
-
-        foreach (var container in EnumerateOwningContainers(extendee))
-        {
-            if (!visitedContainers.Add(container)) continue;
-
-            foreach (var extender in GetExtenders(container))
-                yield return extender;
-        }
-    }
+    // 261230Cl 変更前: 呼び出しは IsCaptureEnabled の 1 か所だけなので展開した
+    //private static IEnumerable<CaptureExtender> EnumerateCandidateExtenders(Component extendee)
+    //{
+    //    var visitedContainers = new HashSet<object>();
+    //
+    //    foreach (var container in EnumerateOwningContainers(extendee))
+    //    {
+    //        if (!visitedContainers.Add(container)) continue;
+    //
+    //        foreach (var extender in GetExtenders(container))
+    //            yield return extender;
+    //    }
+    //}
 
     private static IEnumerable<object> EnumerateOwningContainers(Component extendee)
     {

@@ -768,8 +768,8 @@ public abstract partial class GuiCaptureHarness // 261111Cl 変更: LibraryImpor
     /// RDP セッションが非表示・最小化・フォーカス喪失だと CopyFromScreen は <see cref="System.ComponentModel.Win32Exception"/>
     /// ("ハンドルが無効です") を投げたり全面単色を返したりする。そこで失敗時は foregroundForm を取り直して待ち、
     /// 数回まで再試行する。最終的に撮れなければ null を返し、呼び出し側は画像を保存せず次へ進む (1 枚の失敗で全体を止めない)。
-    /// retryIfSolid=true (フォーム全体) では全面単色も「実描画が読めていない」とみなして再試行・null 化する
-    /// (黒画像で既存 Wiki 画像を上書きしないため)。クロップ (retryIfSolid=false) の単色は呼び出し側 IsSolidColor が正規にスキップする。
+    /// retryIfSolid=true (フォーム全体と、表示中のコントロール・タブのクロップ) では全面単色も「実描画が読めていない」とみなして再試行・null 化する
+    /// (黒画像で既存 Wiki 画像を上書きしないため)。非表示のコントロールとメニューのクロップ (retryIfSolid=false) の単色は呼び出し側 IsSolidColor が正規にスキップする。(261230Cl 訂正)
     /// </summary>
     protected static Bitmap CaptureScreen(Rectangle screenRect, Form foregroundForm = null, Action<string> trace = null, string label = null, bool retryIfSolid = false)
     {
@@ -1045,9 +1045,10 @@ public abstract partial class GuiCaptureHarness // 261111Cl 変更: LibraryImpor
     /// <summary>260527Cl 追加: フォーム内の全 ToolStripItem を列挙する (Controls 配下の ToolStrip + designer field の ContextMenuStrip 等。ドロップダウン項目も再帰)。</summary>
     private static IEnumerable<ToolStripItem> EnumerateToolStripItems(Form form)
     {
-        var toolStrips = new HashSet<ToolStrip>();
-        foreach (var toolStrip in EnumerateControls(form).OfType<ToolStrip>())
-            toolStrips.Add(toolStrip);
+        //var toolStrips = new HashSet<ToolStrip>(); // 261230Cl 変更前
+        //foreach (var toolStrip in EnumerateControls(form).OfType<ToolStrip>())
+        //    toolStrips.Add(toolStrip);
+        var toolStrips = EnumerateControls(form).OfType<ToolStrip>().ToHashSet(); // 261230Cl 変更
         // Controls 配下にない ToolStrip (ContextMenuStrip 等) を designer field から拾う (FormCaptureGUI.GetOwnedToolStrips と同趣旨)
         for (var type = form.GetType(); type != null; type = type.BaseType)
             foreach (var field in type.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))
@@ -1100,7 +1101,8 @@ public abstract partial class GuiCaptureHarness // 261111Cl 変更: LibraryImpor
             return contextMenuStrip;
         }
 
-        return item.Owner is ToolStripDropDown toolStripDropDown ? toolStripDropDown : item.Owner;
+        //return item.Owner is ToolStripDropDown toolStripDropDown ? toolStripDropDown : item.Owner; // 261230Cl 変更前
+        return item.Owner; // 261230Cl 変更: どちらの枝も同じ Owner を返していた
     }
 
     /// <summary>260527Cl 追加: 対象項目の祖先ドロップダウンを順に開く (ネストしたサブメニュー対応)。</summary>
@@ -1715,16 +1717,18 @@ public abstract partial class GuiCaptureHarness // 261111Cl 変更: LibraryImpor
     //   空白で折り返し可。CJK/かなは文字間で折り返せるので 2 文字以上あれば可。それ以外の単一トークン
     //   (° ± ∓ % mm kV l1 θ 等の記号/単位/変数名) は折り返せない (クリップするだけ) → WrapsBeyondHeight 対象外。
     private static bool HasWrapOpportunity(string text)
-    {
-        if (string.IsNullOrEmpty(text)) return false;
-        int cjk = 0;
-        foreach (char ch in text)
-        {
-            if (char.IsWhiteSpace(ch)) return true;
-            if (ch >= 0x3040) cjk++; // ひらがな以降 (かな/CJK 漢字/ハングル等) は文字間で折り返し可
-        }
-        return cjk >= 2;
-    }
+    //{ // 261230Cl 変更前
+    //    if (string.IsNullOrEmpty(text)) return false;
+    //    int cjk = 0;
+    //    foreach (char ch in text)
+    //    {
+    //        if (char.IsWhiteSpace(ch)) return true;
+    //        if (ch >= 0x3040) cjk++; // ひらがな以降 (かな/CJK 漢字/ハングル等) は文字間で折り返し可
+    //    }
+    //    return cjk >= 2;
+    //}
+        => !string.IsNullOrEmpty(text)
+            && (text.Any(char.IsWhiteSpace) || text.Count(ch => ch >= 0x3040) >= 2); // 261230Cl 変更: 0x3040 = ひらがな以降 (かな/CJK 漢字/ハングル等)
 
     // 260617Cl 追加: テキストが翻訳されうる語を含むか (擬似ローカライズの伸長予測の前提)。
     //   連続するアルファベット 3 文字以上、または CJK/かな文字を含めば「語」とみなす。
@@ -1828,7 +1832,8 @@ public abstract partial class GuiCaptureHarness // 261111Cl 変更: LibraryImpor
                 var cbPath = ParentPath(cb); // 260726Cl: ループ不変なので巻き上げ
                 foreach (var item in cb.Items)
                 {
-                    var s = ItemText(cb, item);
+                    //var s = ItemText(cb, item); // 261230Cl 変更前
+                    var s = cb.GetItemText(item) ?? ""; // 261230Cl 変更
                     int need = NeededRaw(s, cb.Font, inflate);
                     Report(rows, culture, form, cbPath, "ComboBoxItem", s, cb.Font, listAvail, need, "ListItemClipped", inflate);
                     Report(rows, culture, form, cbPath, "ComboBoxItem", s, cb.Font, closedAvail, need, "ComboBoxTextClipped", inflate);
@@ -1918,7 +1923,8 @@ public abstract partial class GuiCaptureHarness // 261111Cl 変更: LibraryImpor
             int avail = list.ClientSize.Width - glyph - (scroll ? SystemInformation.VerticalScrollBarWidth : 0);
             foreach (var item in list.Items)
             {
-                var s = ItemText(list, item);
+                //var s = ItemText(list, item); // 261230Cl 変更前
+                var s = list.GetItemText(item) ?? ""; // 261230Cl 変更
                 Report(rows, culture, form, list.Name, type, s, list.Font, avail, NeededRaw(s, list.Font, inflate),
                     "ListItemClipped", inflate);
             }
@@ -2064,9 +2070,10 @@ public abstract partial class GuiCaptureHarness // 261111Cl 変更: LibraryImpor
     private static string TabTexts(TabControl tc)
         => string.Join(" | ", tc.TabPages.Cast<TabPage>().Select(p => p.Text));
 
-    /// <summary>260726Cl 追加: ComboBox/ListBox の項目の表示文字列 (DisplayMember 解決込み)。null は空文字に潰す。</summary>
-    private static string ItemText(ListControl list, object item)
-        => list.GetItemText(item) ?? "";
+    // 261230Cl 変更前: 標準の GetItemText を呼ぶだけなので、呼び出し側の 2 か所へ展開した
+    ///// <summary>260726Cl 追加: ComboBox/ListBox の項目の表示文字列 (DisplayMember 解決込み)。null は空文字に潰す。</summary>
+    //private static string ItemText(ListControl list, object item)
+    //    => list.GetItemText(item) ?? "";
 
     /// <summary>260726Cl 追加: 自己管理複合コントロール (NumericBox/ColorControl/WaveLengthControl) の内部か。
     /// DiagnoseControl の除外と DiagnoseWidget の AutoEllipsis 判定で共用する。

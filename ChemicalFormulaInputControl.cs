@@ -122,17 +122,18 @@ public partial class ChemicalFormulaInputControl : UserControlBase
 
     public Molecule GetMolecule()
     {
-        int z = comboBoxElement.SelectedIndex + 1;
-
-        string accesoryFormula = "";
-        double accesoryValence = 0;
-
-        if (comboBoxCompound.SelectedIndex != comboBoxCompound.Items.Count - 1)
-        {
-            string[] s = comboBoxCompound.Text.Split([' ']);
-            accesoryFormula = s[0];
-            accesoryValence = Convert.ToDouble(string.Concat(s[1].AsSpan(s[1].Length - 1, 1), s[1].AsSpan()[0..^1]));
-        }
+        // 261230Cl 変更前: 下の (コメントにしてある) ElementProperty に渡すための値で、今はどこにも使わない
+        //int z = comboBoxElement.SelectedIndex + 1;
+        //
+        //string accesoryFormula = "";
+        //double accesoryValence = 0;
+        //
+        //if (comboBoxCompound.SelectedIndex != comboBoxCompound.Items.Count - 1)
+        //{
+        //    string[] s = comboBoxCompound.Text.Split([' ']);
+        //    accesoryFormula = s[0];
+        //    accesoryValence = Convert.ToDouble(string.Concat(s[1].AsSpan(s[1].Length - 1, 1), s[1].AsSpan()[0..^1]));
+        //}
         //ElementProperty ep = new ElementProperty(
         //    z, numericBoxValence.Value, checkBoxCompound.Checked, textBoxCompoundForm.Text,
         //    accesoryFormula, accesoryValence, numericBoxWeight.Value / 100.0, numericBoxMolarRatio.Value,

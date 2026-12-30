@@ -282,7 +282,9 @@ public partial class FormGroupRelations : FormBase
 
         BuildTree();
         UpdateBreadcrumb();
-        UpdateNavButtons();
+        //UpdateNavButtons(); // 261230Cl 変更前
+        buttonBack.Enabled = _back.Count > 0; // 261230Cl: 1 か所だけの UpdateNavButtons を展開
+        buttonForward.Enabled = _forward.Count > 0; // 261230Cl
         RenderGraph();
         _pgFocus = null; // 260712Cl 追加 (③-4): 群が変わったら点群図の注視をリセットして再描画
         RenderPointGroups();
@@ -370,11 +372,11 @@ public partial class FormGroupRelations : FormBase
     private static GroupRelation[] ToViewedSetting(IEnumerable<GroupRelation> relations, int sn)
         => [.. relations.Select(r => r.WithChildSetting(sn))];
 
-    private void UpdateNavButtons()
-    {
-        buttonBack.Enabled = _back.Count > 0;
-        buttonForward.Enabled = _forward.Count > 0;
-    }
+    //private void UpdateNavButtons() // 261230Cl: 呼び出しが 1 か所だけなので NavigateTo に展開
+    //{
+    //    buttonBack.Enabled = _back.Count > 0;
+    //    buttonForward.Enabled = _forward.Count > 0;
+    //}
 
     private void UpdateBreadcrumb()
     {
@@ -1385,13 +1387,14 @@ public partial class FormGroupRelations : FormBase
     //            return series;
     //    return -1;
     //}
-    private GraphNode HitTestGraph(Point p)
-    {
-        foreach (var node in _graphNodes)
-            if (node.Rect.Contains(p))
-                return node;
-        return null;
-    }
+    // 261230Cl: 点群図 (pictureBoxPointGroups_MouseClick) と同じ書き方で、呼び出し側の 2 か所に展開
+    //private GraphNode HitTestGraph(Point p)
+    //{
+    //    foreach (var node in _graphNodes)
+    //        if (node.Rect.Contains(p))
+    //            return node;
+    //    return null;
+    //}
 
     private void pictureBoxGraph_SizeChanged(object sender, EventArgs e)
     {
@@ -1409,7 +1412,8 @@ public partial class FormGroupRelations : FormBase
         //if (rel != null) { ShowRelationDetail(rel); RenderGraph(); }
         // 260709Cl: クリック = ノードの代表関係を選択 (集約ノードは先頭類)。選択元 (上段/下段) も明示して
         // self-isomorphic の Matrix 向きを正しくする。現在ノード・overflow ノード (Relations 空) は何もしない。
-        var node = HitTestGraph(e.Location);
+        //var node = HitTestGraph(e.Location); // 261230Cl 変更前
+        var node = _graphNodes.FirstOrDefault(n => n.Rect.Contains(e.Location)); // 261230Cl 変更
         if (node?.Relations is { Length: > 0 } rels)
         {
             ShowRelationDetail(rels[0], node.ViewFromChild);
@@ -1422,7 +1426,8 @@ public partial class FormGroupRelations : FormBase
         //int series = HitTestGraph(e.Location);
         //if (series >= 0 && series != _currentSeries)
         //    NavigateTo(series);
-        var node = HitTestGraph(e.Location); // 260709Cl: GraphNode 化 (isomorphic は TargetSeries == 現在 series なので自然に no-op)
+        //var node = HitTestGraph(e.Location); // 260709Cl: GraphNode 化 (isomorphic は TargetSeries == 現在 series なので自然に no-op) // 261230Cl 変更前
+        var node = _graphNodes.FirstOrDefault(n => n.Rect.Contains(e.Location)); // 261230Cl 変更
         if (node != null && node.TargetSeries >= 0 && node.TargetSeries != _currentSeries)
             //NavigateTo(node.TargetSeries);
             NavigateTo(node.TargetSeries, via: node.Relations is { Length: > 0 } rels ? rels[0] : null); // 260711Cl (codex R12)
@@ -1738,7 +1743,7 @@ public partial class FormGroupRelations : FormBase
         // (Rho 設定親は上で図全体をゲート済み。ここは非 Rho の sameCell=色分け / それ以外=拡大注記の 2 分岐。260714Cl)
         if (sameCell)
         {
-            // 親 G の一般位置 (1 軌道) が H で index 個の副軌道に分裂する様子を、副軌道ごとの色で描く (mod-1 で H-同値判定)。
+            // 親 G の一般位置 (1 軌道) が H で index 個の副軌道に分裂する様子を、代表点の副軌道 = 黒・ほかの副軌道 = 黄の 2 色で描く (mod-1 で H-同値判定)。(261230Cl 訂正)
             var testPoint = SymmetryDiagramPositions.GetTestPoint(parentSym);
             var colors = ComputeOrbitColors(parentSn, s.Operations, testPoint);
             using var posBmp = RenderPositionsLayer(rightRect.Width, rightRect.Height, parentSn, axis, testPoint, colors);
@@ -1921,8 +1926,8 @@ public partial class FormGroupRelations : FormBase
     /// + 対角 P」のケースに限る。この時、失われる要素 (半 a/b 位置の回転/らせん軸など) は a-b 面内の別位置に描かれ
     /// 重ならない。c 軸方向の拡大 (c'=nc) を ⟂a/⟂b で見ると ⊥c ミラー等が投影で高さ方向に潰れ retained/lost が重なる
     /// ため、これは扱わず false (→注記) とする。斜交 P・hex/monoclinic・全軸拡大も false。
-    /// できる場合 axis を ⟂c に確定し、タイル格子 (cols=a方向, rows=b方向) と面内 2 軸のインデックス (axA=a=横,
-    /// axB=b=縦) を返す。</summary>
+    /// できる場合 axis を ⟂c に確定し、タイル格子 (cols=b方向, rows=a方向) と面内 2 軸のインデックス (axA=b=横,
+    /// axB=a=縦) を返す (261230Cl 訂正)。</summary>
     private static bool TryComputeEnlargedTiling(GroupRelation s, Symmetry parentSym, ref ProjectionAxis axis,
                                                  out int cols, out int rows, out int axA, out int axB)
     {

@@ -99,7 +99,7 @@ namespace Crystallography.Controls
 
             for (int i = 72; i <= 86; i++) button[i].Location = new Point((i - 72 + 3) * width, height * 5);//Hf~Rn
 
-            for (int i = 87; i <= 88; i++) button[i].Location = new Point((i - 87) * width, height * 6);//Rr~Ra
+            for (int i = 87; i <= 88; i++) button[i].Location = new Point((i - 87) * width, height * 6);//Fr~Ra (261230Cl 訂正)
             buttonAc.Location = new Point(width * 2, height * 6);
 
             for (int i = 104; i <= 111; i++) button[i].Location = new Point((i - 104 + 3) * width, height * 6);//Rf~Rg
@@ -123,12 +123,15 @@ namespace Crystallography.Controls
 
         private void button_Click(object sender, EventArgs e)
         {
-            if (((Button)sender).BackColor == NeutralColor)
-                ((Button)sender).BackColor = IncludeColor;
-            else if (((Button)sender).BackColor == IncludeColor)
-                ((Button)sender).BackColor = ExcludeColor;
-            else
-                ((Button)sender).BackColor = NeutralColor;
+            // 261230Cl 変更前
+            //if (((Button)sender).BackColor == NeutralColor)
+            //    ((Button)sender).BackColor = IncludeColor;
+            //else if (((Button)sender).BackColor == IncludeColor)
+            //    ((Button)sender).BackColor = ExcludeColor;
+            //else
+            //    ((Button)sender).BackColor = NeutralColor;
+            var b = (Button)sender; // 261230Cl 変更: 押すたびに Neutral → Include → Exclude → Neutral と巡る
+            b.BackColor = b.BackColor == NeutralColor ? IncludeColor : b.BackColor == IncludeColor ? ExcludeColor : NeutralColor;
         }
 
         private void FormPeriodicTable_FormClosing(object sender, FormClosingEventArgs e)
@@ -155,13 +158,14 @@ namespace Crystallography.Controls
                 button[i].BackColor = color;
         }
 
-        private void FormPeriodicTable_Load(object sender, EventArgs e)
-        {
-            //  buttonOK.Location = new Point(button[103].Location.X + button[103].Width - buttonOK.Width,
-            //        button[103].Location.Y + button[103].Height + 4);
-
-            // Size = new Size(buttonOK.Location.X + buttonOK.Width + 4, buttonOK.Location.Y + buttonOK.Height + 4);
-            //  buttonOK.BringToFront();
-        }
+        // 261230Cl 変更前: Designer からも結ばれていない空のハンドラ
+        //private void FormPeriodicTable_Load(object sender, EventArgs e)
+        //{
+        //    //  buttonOK.Location = new Point(button[103].Location.X + button[103].Width - buttonOK.Width,
+        //    //        button[103].Location.Y + button[103].Height + 4);
+        //
+        //    // Size = new Size(buttonOK.Location.X + buttonOK.Width + 4, buttonOK.Location.Y + buttonOK.Height + 4);
+        //    //  buttonOK.BringToFront();
+        //}
     }
 }

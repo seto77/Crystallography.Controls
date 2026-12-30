@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq; // 261230Cl 追加: DataGridView の列の検索
 using System.Windows.Forms;
 
 namespace Crystallography.Controls;
@@ -43,13 +44,19 @@ public static class CodeLocalizer
                 if (ctrlByName.TryGetValue(e.Ctrl, out var hc) && TrySetHeaderText(hc, e.Resolve()))
                     continue;
 
-                var applied = false;
-                foreach (var g in grids)
-                {
-                    var col = FindColumn(g, e.Ctrl);
-                    if (col != null) { col.HeaderText = e.Resolve(); applied = true; break; }
-                }
-                if (!applied)
+                // 261230Cl 変更前
+                //var applied = false;
+                //foreach (var g in grids)
+                //{
+                //    var col = FindColumn(g, e.Ctrl);
+                //    if (col != null) { col.HeaderText = e.Resolve(); applied = true; break; }
+                //}
+                //if (!applied)
+                //    NoteUnresolved(t, e);
+                // 261230Cl 変更 (g.Columns[名前] は大文字・小文字を区別しないので使わない)
+                if (grids.SelectMany(g => g.Columns.Cast<DataGridViewColumn>()).FirstOrDefault(x => x.Name == e.Ctrl) is { } col)
+                    col.HeaderText = e.Resolve();
+                else
                     NoteUnresolved(t, e);
             }
             else // "Text"
@@ -87,7 +94,7 @@ public static class CodeLocalizer
         //   入れ子 DiffractionPatternControl の tabPage4 に当たり、「模擬パターン|マスク|背景」タブの
         //   見出しの上に別の文字が重なって表示されていた (label28「Scale 1」が UC 側の「°」を潰す例も同様)。
         //   全 11 言語で同じ症状。UC 配下は UC 自身に任せ、host は自分のコントロールだけを対象にする。
-        //   既知の穴: UserControlBase を継承しない入れ子 UserControl (IndexControl・GLControlAlpha) は素通りする。
+        //   既知の穴: UserControlBase を継承しない入れ子 UserControl (GLControlAlpha) は素通りする。(261230Cl 訂正)
         //   現状それらの内部コントロール名は訳テーブルに 1 件も無いので実害は無い。
         // 260726Cl 修正: ただし **UC インスタンス自身の Name は登録する**。旧実装は UC を丸ごと飛ばしていたため、
         //   NumericBox / SizeControl / TrackBarAdvanced (いずれも UserControlBase 派生) が辞書に載らず、
@@ -176,11 +183,12 @@ public static class CodeLocalizer
         }
     }
 
-    private static DataGridViewColumn FindColumn(DataGridView g, string name)
-    {
-        foreach (DataGridViewColumn col in g.Columns)
-            if (col.Name == name)
-                return col;
-        return null;
-    }
+    // 261230Cl 変更前: 呼び出しは Apply の 1 か所だけなので展開した
+    //private static DataGridViewColumn FindColumn(DataGridView g, string name)
+    //{
+    //    foreach (DataGridViewColumn col in g.Columns)
+    //        if (col.Name == name)
+    //            return col;
+    //    return null;
+    //}
 }

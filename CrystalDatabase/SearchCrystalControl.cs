@@ -385,7 +385,6 @@ public partial class SearchCrystalControl : UserControlBase
             return;
         }
 
-        //最終処理
         var flagCount = flags.Count(f => f);
 
         if (flagCount == CrystalDatabaseControl.Table.Count)

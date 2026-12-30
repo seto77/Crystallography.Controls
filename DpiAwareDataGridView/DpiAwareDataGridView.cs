@@ -235,12 +235,16 @@ public partial class DpiAwareDataGridView : DataGridView // 261111Cl 変更: Lib
         if (ReferenceEquals(form, dpiSourceForm))
             return;
 
-        if (dpiSourceForm != null)
-            dpiSourceForm.DpiChanged -= DpiSourceForm_DpiChanged;
-
+        // 261230Cl 変更前
+        //if (dpiSourceForm != null)
+        //    dpiSourceForm.DpiChanged -= DpiSourceForm_DpiChanged;
+        //
+        //dpiSourceForm = form;
+        //if (dpiSourceForm != null)
+        //    dpiSourceForm.DpiChanged += DpiSourceForm_DpiChanged;
+        dpiSourceForm?.DpiChanged -= DpiSourceForm_DpiChanged; // 261230Cl 変更: 古いフォームから外して、新しいフォームへ付け替える
         dpiSourceForm = form;
-        if (dpiSourceForm != null)
-            dpiSourceForm.DpiChanged += DpiSourceForm_DpiChanged;
+        dpiSourceForm?.DpiChanged += DpiSourceForm_DpiChanged;
     }
 
     private void DpiSourceForm_DpiChanged(object sender, DpiChangedEventArgs e)

@@ -16,7 +16,6 @@ public partial class FormBeamInteraction : FormBase
     public Crystal Crystal => CrystalControl.Crystal;
     public CrystalControl CrystalControl;
 
-    /// <summary>長さの単位の get/set</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public LengthUnitEnum LengthUnit => waveLengthControl.LengthUnit;
@@ -95,7 +94,7 @@ public partial class FormBeamInteraction : FormBase
         var xray = waveLengthControl.WaveSource == WaveSource.Xray;
         if (xray)
         {
-            //260608Cl タブ順崩れ修正: Fluorescence は canonical 順(Reflections/ScatteringFactors/Attenuations/Fluorescence)の末尾。
+            //260608Cl タブ順崩れ修正: Fluorescence は canonical 順(Reflections/Attenuations/ScatteringFactors/Fluorescence)の末尾。 (261230Cl 訂正)
             //          TabControl.TabPages.Insert はタブ順を壊す既知不具合があるため使わず、末尾 Add で復帰させる
             //          (他3タブは削除しないので Add=正位置)。
             if (!tabControl.TabPages.Contains(tabPageFluorescence))
@@ -113,7 +112,7 @@ public partial class FormBeamInteraction : FormBase
         }
     }
 
-    /// <summary>UIカルチャ(ja)に応じてグラフ見出し・ツールチップ・コンボ項目の日本語/英語を返す。260607Cl 追加。</summary>
+    /// <summary>UI の言語に応じて、グラフの見出し・軸ラベル・凡例・単位と表の行名の訳を返す。260607Cl 追加。(261230Cl 訂正)</summary>
     //private static string Loc(string en, string ja) => System.Globalization.CultureInfo.CurrentUICulture.Name == "ja" ? ja : en; // 261105Cl 変更前
     // 261105Cl 変更 (監査 J11): ja 以外の 9 言語も訳す (以前はグラフの見出し・表の行名が 9 言語で英語のままだった)。
     //  呼び出し側はそのまま (en, ja) を渡し、他の言語の訳は下の locTable を英語の文字列で引いて Localization.Loc で選ぶ。表に無い文字列 (IMFP など、ラジオの訳も英語のもの) は英語
@@ -270,7 +269,6 @@ public partial class FormBeamInteraction : FormBase
         _ => "",
     };
 
-    // CrystalControl で Crystal が変更されたとき
     private void crystalControl_CrystalChanged(object sender, EventArgs e)
     {
         //numericBoxCutoffD.Minimum = (Crystal.A + Crystal.B + Crystal.C) / 20; // 261105Cl 変更前
@@ -283,7 +281,6 @@ public partial class FormBeamInteraction : FormBase
             UpdateAllTabs(); // 260606Cl
         }
     }
-    // 表示時に再計算
     private void FormBeamInteraction_VisibleChanged(object sender, EventArgs e)
     {
         if (Visible)
@@ -292,7 +289,6 @@ public partial class FormBeamInteraction : FormBase
             UpdateAllTabs(); // 260606Cl
         }
     }
-    // 上部帯の波長 / ビーム変更 → 両タブを再計算
     private void waveLengthControl1_WavelengthChanged(object sender, EventArgs e)
     {
         SetSortedPlanes();
@@ -367,7 +363,6 @@ public partial class FormBeamInteraction : FormBase
 
         Array.Sort(c.VectorOfG, (g1, g2) => g2.d.CompareTo(g1.d));
 
-        // 一旦 bindingSource を解除
         var dataMember = DetachScatteringGrid(); // 260717Cl: 2 箇所に重複していた解除手順 5 行を集約
         dataGridViewTextBoxColumnMulti.Visible = checkBoxHideEquivalentPlane.Checked;
         dataGridViewTextBoxColumnIntCondition.Visible = !checkBoxHideProhibitedPlanes.Checked;
@@ -469,7 +464,8 @@ public partial class FormBeamInteraction : FormBase
         graphControlReflections.FixLowerXToZero = axisMode != 1;//260607Cl 2θ/Q は0始点、d は実データ範囲
 
         // 回折する反射のみ (2θ が有限。d < λ/2 は NaN→PositiveInfinity で除外)
-        var valid = peaks.Where(p => !double.IsNaN(p.twoTheta) && !double.IsInfinity(p.twoTheta) && p.inten > 0).ToList();
+        //var valid = peaks.Where(p => !double.IsNaN(p.twoTheta) && !double.IsInfinity(p.twoTheta) && p.inten > 0).ToList(); // 261230Cl 変更前
+        var valid = peaks.Where(p => double.IsFinite(p.twoTheta) && p.inten > 0).ToList(); // 261230Cl 変更
         if (valid.Count == 0)
         {
             graphControlReflections.Annotations = [];
@@ -506,7 +502,7 @@ public partial class FormBeamInteraction : FormBase
         if (lastReflPeaks != null) DrawReflectionsGraph(lastReflPeaks, lastReflShowLabels);
     }
 
-    /// <summary>Reflections タブの X軸切替コンボ・対数チェックの初期化と配線 (Load から)。260607Cl 追加。</summary>
+    /// <summary>Reflections タブの X軸切替コンボの初期化 (Load から。イベントは Designer で登録)。260607Cl 追加。(261230Cl 訂正)</summary>
     private void InitializeReflectionsTab()
     {
         comboBoxReflXAxis.Items.Clear();
@@ -516,14 +512,12 @@ public partial class FormBeamInteraction : FormBase
     }
 
     #region テストコード (手動 h,k,l 掃引)
-    /// <summary>テストコード</summary>
     private void numericBoxH_min_ValueChanged(object sender, EventArgs e)
     {
         var c = (Crystal)Crystal.Clone();
         var waveLength = waveLengthControl.WaveLength;
         var waveSource = waveLengthControl.WaveSource;
 
-        // 一旦 bindingSource を解除
         var dataMember = DetachScatteringGrid(); // 260717Cl: 2 箇所に重複していた解除手順 5 行を集約
 
         var peaks = new List<(double twoTheta, double inten, int h, int k, int l)>();//260607Cl 回折ピークグラフ用 (掃引は分数指数があり得るため hkl ラベルは付けない)
@@ -612,7 +606,7 @@ public partial class FormBeamInteraction : FormBase
     private double scatCursorS = 0.5; // カーソル縦線位置 (s, Å⁻¹)。ドラッグで更新 (0 だと Y 軸に重なり掴みにくいので 0.5 始点)
     private const int scatMaxPeakLabels = 30; // 260607Cl 回折ピークオーバーレイで hkl ラベルを付ける本数 (強度上位)
 
-    /// <summary>Scattering factors タブのイベント結線と初期化 (Load から)。Designer を触らずコード側で配線する。</summary>
+    /// <summary>Scattering factors タブの初期化 (Load から)。イベントは Designer で登録している。(261230Cl 訂正)</summary>
     private void InitializeScatteringFactorsTab()
     {
         //260607Cl ラジオ/チェック/LinePositionChanged のイベントはデザイナ登録へ移動 (Form 全体でデザイナ登録に統一)
@@ -703,7 +697,7 @@ public partial class FormBeamInteraction : FormBase
         }
 
         scatElements = BuildScatElements(electron);//260607Cl 中性子経路では未使用なので早期 return の後で構築
-        bool fqsq = !electron && radioButtonXrayFqSq.Checked; // F(q)+S(q) は xraylib 待ち (P4)
+        bool fqsq = !electron && radioButtonXrayFqSq.Checked;
 
         //260606Cl f'/f''((Z,energy)依存・s 非依存)を1回だけ事前計算しキャッシュ。UpdateScatteringTable はこれを使い、カーソルドラッグ毎の native 呼びを回避する。
         scatXrayDisp = electron
@@ -938,13 +932,16 @@ public partial class FormBeamInteraction : FormBase
         {
             if (!electron)
             {
-                var a = AtomStatic.XrayScatteringWK;
-                if (z >= a.Length || a[z] == null || sub >= a[z].Length || a[z][sub] == null) return null;
+                // 261230Cl 変更前
+                //var a = AtomStatic.XrayScatteringWK;
+                //if (z >= a.Length || a[z] == null || sub >= a[z].Length || a[z][sub] == null) return null;
+                if (AtomStatic.XrayScatteringWK.ElementAtOrDefault(z)?.ElementAtOrDefault(sub) is not { } wk) return null; // 261230Cl 変更
                 //260818Cl 追加: X線 f(s) の出典が Temari のとき。f_x は electrons なので換算不要
                 if (xrayTemari)
-                    return a[z][sub].Valence != 0 ? null : TemariFactorOrNull(z, electron: false);
+                    //return a[z][sub].Valence != 0 ? null : TemariFactorOrNull(z, electron: false); // 261230Cl 変更前
+                    return wk.Valence != 0 ? null : TemariFactorOrNull(z, electron: false); // 261230Cl 変更
                 //return z < a.Length && a[z] != null && sub < a[z].Length ? a[z][sub]?.Factor : null;//260818Cl 旧: ES 規約 (electrons×0.1) のまま返していた
-                var wk = a[z][sub];
+                //var wk = a[z][sub]; // 261230Cl 変更前
                 return s2 => wk.Factor(s2) * 10.0;// ES は electrons×0.1 を返すのでここで electrons へ戻す
             }
             switch (model)
@@ -953,16 +950,20 @@ public partial class FormBeamInteraction : FormBase
                     //260818Cl 追加: Temari の f_e は [Å] かつ γ 非含有 (Peng と同じ規約) → nm へ ×0.1 するだけ。γ はここで掛けない
                     //  ⚠ 表に無い (z, sub) は「中性と見なす」のではなく **未対応として null** にする (fail-closed)。
                     //     イオンへ中性値を出すのが最も避けたい誤りで、X 線側 (上の Valence 判定) も同じ向きに倒してある。
-                    var pTem = AtomStatic.ElectronScatteringPeng;
-                    if (z >= pTem.Length || pTem[z] == null || sub >= pTem[z].Length || pTem[z][sub] == null) return null;
-                    return pTem[z][sub].Valence != 0 ? null : TemariFactorOrNull(z, electron: true);
+                    // 261230Cl 変更前
+                    //var pTem = AtomStatic.ElectronScatteringPeng;
+                    //if (z >= pTem.Length || pTem[z] == null || sub >= pTem[z].Length || pTem[z][sub] == null) return null;
+                    //return pTem[z][sub].Valence != 0 ? null : TemariFactorOrNull(z, electron: true);
+                    return AtomStatic.ElectronScatteringPeng.ElementAtOrDefault(z)?.ElementAtOrDefault(sub) is { Valence: 0 } ? TemariFactorOrNull(z, electron: true) : null; // 261230Cl 変更
                 case ElectronModel.Kirkland:
                 case ElectronModel.EightGaussian: // 261105Cl 追加 (監査 J12): イオンの判定を Kirkland と共有するため case を並べた
                     // 261105Cl 追加 (監査 J12): Kirkland・8-Gauss は中性原子の表しかない。以前はイオンにも中性原子の値をそのまま出していた (注記なし)。
                     //  イオン (Peng の表で Valence≠0) は Temari と同じく空欄 (null = 曲線なし・表は空欄) にする。
                     //  sub (電子線の副番号) が 0 なら中性。0 でないのに Peng の表に無い組は、Temari と同じく未対応として空欄 (fail-closed)
-                    var pIon = AtomStatic.ElectronScatteringPeng; // 261105Cl
-                    if (sub != 0 && (z >= pIon.Length || pIon[z] == null || sub >= pIon[z].Length || pIon[z][sub] == null || pIon[z][sub].Valence != 0)) return null; // 261105Cl
+                    // 261230Cl 変更前
+                    //var pIon = AtomStatic.ElectronScatteringPeng; // 261105Cl
+                    //if (sub != 0 && (z >= pIon.Length || pIon[z] == null || sub >= pIon[z].Length || pIon[z][sub] == null || pIon[z][sub].Valence != 0)) return null; // 261105Cl
+                    if (sub != 0 && AtomStatic.ElectronScatteringPeng.ElementAtOrDefault(z)?.ElementAtOrDefault(sub) is not { Valence: 0 }) return null; // 261230Cl 変更
                     if (model == ElectronModel.Kirkland) // 261105Cl
                     {
                         var k = AtomStatic.ElectronScatteringKirkland;//260606Cl 綴り修正 Kirkrand→Kirkland
@@ -975,9 +976,11 @@ public partial class FormBeamInteraction : FormBase
                     //260613Cl Phase1 honest 化: 電子線 Peng のイオン (Valence≠0) は Mott-Bethe 単極子 (AtomStatic.MottBetheMonopoleCoefficient·ΔZ/s² [nm]) を弾性因子に加算して表示する。
                     //  これは「割当イオンの参照物理曲線」で、動力学計算の ElasticIonModel トグルや単位胞電荷中性には依存しない (BetheMethod.getU は別途トグル/Σq でゲートする)。
                     //  s2==0 (g=0) はラムダ側の s2>0 ガードで単極子を評価しない (発散回避)。8-Gauss/Kirkland/X線/中性子には加算しない (Peng イオンパラメータ化に固有の項のため)。詳細: .project-guidance/ReciPro/ReciPro_イオン電子散乱因子.md
-                    var p = AtomStatic.ElectronScatteringPeng;
-                    if (z >= p.Length || p[z] == null || sub >= p[z].Length || p[z][sub] == null) return null;
-                    var esPeng = p[z][sub];
+                    // 261230Cl 変更前
+                    //var p = AtomStatic.ElectronScatteringPeng;
+                    //if (z >= p.Length || p[z] == null || sub >= p[z].Length || p[z][sub] == null) return null;
+                    //var esPeng = p[z][sub];
+                    if (AtomStatic.ElectronScatteringPeng.ElementAtOrDefault(z)?.ElementAtOrDefault(sub) is not { } esPeng) return null; // 261230Cl 変更
                     int valence = esPeng.Valence;//正味電荷 ΔZ (符号付き; "Si4+"→+4, "O2-"→−2)
                     //return z < p.Length && p[z] != null && sub < p[z].Length ? p[z][sub]?.Factor : null;//260613Cl 旧: 有限部分のみ
                     return valence == 0 ? esPeng.Factor : (s2 => esPeng.Factor(s2) + (s2 > 0 ? AtomStatic.MottBetheMonopoleCoefficient * valence / s2 : 0));
@@ -1006,7 +1009,7 @@ public partial class FormBeamInteraction : FormBase
 
     #region Attenuations & Transport タブ (X線減衰・屈折率 / 電子輸送 / 中性子断面積) 260606Cl 追加
     // GUI コントロールは Designer.cs 定義。線種(ビーム)別に列ヘッダが異なる元素別表は miniTableAttenEdges/Electron/Neutron を
-    // FlowLayoutPanel(flowAttenDetail)に置き Visible で切替 (ヘッダをデザイナ固定列にして resx 翻訳可能にするため)。
+    // FlowLayoutPanel(flowLayoutPanel9)に置き Visible で切替 (ヘッダをデザイナ固定列にして resx 翻訳可能にするため)。 (261230Cl 訂正)
     // スカラ表(Quantity/Value)はヘッダ非表示 + コード SetColumns。
 
     private const double ClassicalElectronRadiusCm = 2.8179403262e-13; // r_e [cm]
@@ -1024,25 +1027,35 @@ public partial class FormBeamInteraction : FormBase
             int z = a.AtomicNumber;
             if (z < 1 || z > 99) continue;
             //d[z] = d.TryGetValue(z, out var v) ? v + a.Occ : a.Occ;
-            d[z] = d.TryGetValue(z, out var v) ? v + a.Multiplicity * a.Occ : a.Multiplicity * a.Occ;//260612Cl Crystal.GetFormulaAndDensity と同じ重み
+            //d[z] = d.TryGetValue(z, out var v) ? v + a.Multiplicity * a.Occ : a.Multiplicity * a.Occ;//260612Cl Crystal.GetFormulaAndDensity と同じ重み // 261230Cl 変更前
+            d[z] = d.GetValueOrDefault(z) + a.Multiplicity * a.Occ;//260612Cl Crystal.GetFormulaAndDensity と同じ重み // 261230Cl 変更
         }
         return d.Select(kv => (kv.Key, kv.Value)).ToArray();
     }
 
     /// <summary>値+単位を整形 (NaN/Inf は "N/A")。260606Cl 追加。</summary>
     private static string Q(double v, string unit, string fmt = "g4")
-        => double.IsNaN(v) || double.IsInfinity(v) ? "N/A" : $"{v.ToString(fmt)} {unit}".TrimEnd();
+        //=> double.IsNaN(v) || double.IsInfinity(v) ? "N/A" : $"{v.ToString(fmt)} {unit}".TrimEnd(); // 261230Cl 変更前
+        => double.IsFinite(v) ? $"{v.ToString(fmt)} {unit}".TrimEnd() : "N/A"; // 261230Cl 変更
 
     /// <summary>長さ [cm] を桁に応じ自動スケールして整形。260606Cl 追加。</summary>
     private static string QLen(double cm)
-    {
-        if (double.IsNaN(cm) || double.IsInfinity(cm)) return "N/A";
-        double a = Math.Abs(cm);
-        if (a < 1e-4) return $"{cm * 1e7:g4} nm";
-        if (a < 1e-1) return $"{cm * 1e4:g4} µm";
-        if (a < 1e2) return $"{cm * 1e1:g4} mm";
-        return $"{cm * 1e-2:g4} m";
-    }
+    // 261230Cl 変更前
+    //{
+    //    if (double.IsNaN(cm) || double.IsInfinity(cm)) return "N/A";
+    //    double a = Math.Abs(cm);
+    //    if (a < 1e-4) return $"{cm * 1e7:g4} nm";
+    //    if (a < 1e-1) return $"{cm * 1e4:g4} µm";
+    //    if (a < 1e2) return $"{cm * 1e1:g4} mm";
+    //    return $"{cm * 1e-2:g4} m";
+    //}
+        => !double.IsFinite(cm) ? "N/A" : Math.Abs(cm) switch // 261230Cl 変更
+        {
+            < 1e-4 => $"{cm * 1e7:g4} nm",
+            < 1e-1 => $"{cm * 1e4:g4} µm",
+            < 1e2 => $"{cm * 1e1:g4} mm",
+            _ => $"{cm * 1e-2:g4} m",
+        };
 
     /// <summary>デザイナ定義列の表示属性 (整列/書式/AutoSize/非ソート) をコードで設定 (ヘッダ文字は resx)。260606Cl 追加。</summary>
     private static void ConfigCol(DataGridViewColumn c, DataGridViewContentAlignment align, string fmt = null, bool fill = false)
@@ -1053,7 +1066,7 @@ public partial class FormBeamInteraction : FormBase
         c.SortMode = DataGridViewColumnSortMode.NotSortable;
     }
 
-    /// <summary>Attenuation タブのイベント配線と列設定 (Load から)。260606Cl 追加。</summary>
+    /// <summary>Attenuation タブの列設定など (Load から。イベントは Designer で登録)。260606Cl 追加。(261230Cl 訂正)</summary>
     private void InitializeAttenuationTab()
     {
         //260607Cl numericBoxAttenThickness.ValueChanged / tabControl.SelectedIndexChanged / 係数ラジオ CheckedChanged はデザイナ登録へ移動
@@ -1347,7 +1360,7 @@ public partial class FormBeamInteraction : FormBase
         DrawElectronTransportGraph(mc, kev);
     }
 
-    /// <summary>物性タプル (avgZ,avgA,ρ) でキャッシュした MonteCarlo (固定 30keV 構築・混合系 atoms 渡し)。260606Cl 追加。</summary>
+    /// <summary>物性タプル (avgZ,avgA,ρ,Nv,J) でキャッシュした MonteCarlo (固定 30keV 構築・混合系 atoms 渡し)。260606Cl 追加。(261230Cl 訂正)</summary>
     //旧: private MonteCarlo GetAttenMonteCarlo(double avgZ, double avgA, double rho, double valenceElectronCount) // 260921Cl 手前
     private MonteCarlo GetAttenMonteCarlo(double avgZ, double avgA, double rho, double valenceElectronCount, double meanIonizationPotentialEv)//260606Cl valenceElectronCount 追加 //260921Cl J を追加 (化合物では Bragg 則)
     {
@@ -1392,7 +1405,8 @@ public partial class FormBeamInteraction : FormBase
             //260608Cl 堅牢化: 低エネルギー端 (k≈1keV) で GetParameters が NaN/Inf/負値 (dE/ds は損失で符号負) を返すと、
             //          旧 Math.Max(.., NaN) が max を NaN 汚染 → `>0` ガードで全曲線が空 → 軸レンジが NaN ("NaNE-2147483648") 化していた。
             //          NaN/Inf を除外し、dE/ds は絶対値 (損失の大きさ) で正規化する。
-            static bool Ok(double v) => !double.IsNaN(v) && !double.IsInfinity(v);
+            //static bool Ok(double v) => !double.IsNaN(v) && !double.IsInfinity(v); // 261230Cl 変更前
+            static bool Ok(double v) => double.IsFinite(v); // 261230Cl 変更
             double sMax = 0, mMax = 0, dMax = 0;
             foreach (var r in raw)
             {
@@ -1431,7 +1445,8 @@ public partial class FormBeamInteraction : FormBase
                 default: sel = i => raw[i].range; axisKey = "Graph.Axis.RangeCsdaMicron"; unitKey = "Graph.Unit.Micron"; labelKey = "Graph.Label.Range"; color = Color.FromArgb(0x8c, 0x56, 0x4b); break;
             }
             var pts = new List<PointD>(n + 1);
-            for (int i = 0; i <= n; i++) { double v = sel(i); if (!double.IsNaN(v) && !double.IsInfinity(v)) pts.Add(new PointD(raw[i].k, v)); }
+            //for (int i = 0; i <= n; i++) { double v = sel(i); if (!double.IsNaN(v) && !double.IsInfinity(v)) pts.Add(new PointD(raw[i].k, v)); } // 261230Cl 変更前
+            for (int i = 0; i <= n; i++) { double v = sel(i); if (double.IsFinite(v)) pts.Add(new PointD(raw[i].k, v)); } // 261230Cl 変更
             graphControlAtten.YLog = false;
             graphControlAtten.AxisLabelY = R(axisKey); graphControlAtten.LabelY = R(labelKey); graphControlAtten.UnitY = R(unitKey);//260607Ch resx 化
             //graphControlAtten.GraphTitle = string.Format(System.Globalization.CultureInfo.CurrentCulture, R("Graph.Title.QuantityVsE"), graphControlAtten.AxisLabelY); // 261105Cl 変更前
@@ -1506,11 +1521,13 @@ public partial class FormBeamInteraction : FormBase
 
     /// <summary>元素 z の束縛コヒーレント散乱長 b の実部 [fm] (自然存在比, [z][0])。無ければ NaN。260606Cl 追加。</summary>
     private static double NeutronB(int z)
-    {
-        var t = AtomStatic.NeutronCoherentScattering;
-        if (z < 1 || z >= t.Length || t[z] == null || t[z].Length == 0) return double.NaN;
-        return t[z][0].Real;
-    }
+    // 261230Cl 変更前
+    //{
+    //    var t = AtomStatic.NeutronCoherentScattering;
+    //    if (z < 1 || z >= t.Length || t[z] == null || t[z].Length == 0) return double.NaN;
+    //    return t[z][0].Real;
+    //}
+        => z >= 1 && AtomStatic.NeutronCoherentScattering.ElementAtOrDefault(z) is [var b, ..] ? b.Real : double.NaN; // 261230Cl 変更
     #endregion
 
     #region Fluorescence タブ (特性X線・蛍光収率・EDX スティック, X線専用) 260606Cl 追加
@@ -1525,7 +1542,7 @@ public partial class FormBeamInteraction : FormBase
         (XrayLine.Lb1, Xraylib.XrlLine.Lb1, Xraylib.XrlShell.L2, "Lβ1"),
     ];
 
-    /// <summary>Fluorescence タブ初期化 (Load から)。列設定は InitializeAttenuationTab に集約。260606Cl 追加。</summary>
+    /// <summary>Fluorescence タブ初期化 (Load から)。特性線の表の列はここで、スカラ表の列は InitializeAttenuationTab で設定する。260606Cl 追加。(261230Cl 訂正)</summary>
     private void InitializeFluorescenceTab()
     {
         var R = DataGridViewContentAlignment.MiddleRight;
@@ -1535,7 +1552,7 @@ public partial class FormBeamInteraction : FormBase
         miniTableFluorLines.AllowVerticalScroll = true; // 260606Cl 特性線表 (発光線×元素数=行数多) は縦スクロール許可
     }
 
-    /// <summary>Fluorescence タブ更新。X線時のみ内容を出し、電子/中性子では無効メッセージ。260606Cl 追加。</summary>
+    /// <summary>Fluorescence タブ更新。X線時のみ内容を出し、電子/中性子では何もしない (タブを外してある)。260606Cl 追加。(261230Cl 訂正)</summary>
     private void UpdateFluorescence()
     {
         if (!IsHandleCreated || !Visible || Crystal == null || graphControlFluor == null) return;

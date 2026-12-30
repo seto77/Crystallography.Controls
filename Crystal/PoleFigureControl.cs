@@ -58,7 +58,7 @@ public partial class PoleFigureControl : UserControlBase
         //if (pictureBox.ClientSize.Width == 0 || pictureBox.ClientSize.Height == 0) return; //260731Cl 変更前
         if (pictureBox.ClientSize.Width <= 0 || pictureBox.ClientSize.Height <= 0) return; //260731Cl 変更: ハンドル未作成時のDockレイアウト過渡で ClientSize が負になり得る (PoleFigureControl2 と同型の高DPI起動クラッシュ対策)
 
-        // 前回の Image を解放してから差し替え (bmp は pictureBox.Image に握られて生存するため g のみ using)
+        // 前回の Image は差し替えた後に解放する (bmp は pictureBox.Image に握られて生存するため g のみ using) (261230Cl 訂正)
         var oldImage = pictureBox.Image;
         var bmp = new Bitmap(pictureBox.ClientSize.Width, pictureBox.ClientSize.Height);
         using (var g = Graphics.FromImage(bmp))
@@ -156,7 +156,7 @@ public partial class PoleFigureControl : UserControlBase
 
     #region DrawOutline 輪郭を描画する
 
-    private Pen MakeGridPen(int w) => StereonetDrawing.MakeGridPen(w, TenDegColor, OneDegColor);
+    //private Pen MakeGridPen(int w) => StereonetDrawing.MakeGridPen(w, TenDegColor, OneDegColor); // 261230Cl: 素通しのヘルパーなので 2 か所の呼び出し側に展開
 
     public void DrawOutline(Graphics g)
     {
@@ -169,7 +169,8 @@ public partial class PoleFigureControl : UserControlBase
                     for (int w = 1; w < 90; w++)
                     {
                         if (!showOneDeg && w % 10 != 0) continue;
-                        using var pen = MakeGridPen(w);
+                        //using var pen = MakeGridPen(w); // 261230Cl 変更前
+                        using var pen = StereonetDrawing.MakeGridPen(w, TenDegColor, OneDegColor); // 261230Cl 変更
                         double theta = w * Math.PI / 180.0, cos = Math.Cos(theta), sin = Math.Sin(theta), tan = Math.Tan(theta);
                         g.DrawArc(pen, -cos / (1 + sin), -1 / cos, 2 / cos, 2 / cos, Math.PI / 180 * (w + 90), Math.PI / 180 * (180 - 2 * w));
                         g.DrawArc(pen, -cos / (1 - sin), -1 / cos, 2 / cos, 2 / cos, Math.PI / 180 * (w - 90), Math.PI / 180 * (180 - 2 * w));
@@ -193,7 +194,8 @@ public partial class PoleFigureControl : UserControlBase
             for (int w = 1; w < 180; w++)
             {
                 if (!showOneDeg && w % 10 != 0) continue;
-                using var pen = MakeGridPen(w);
+                //using var pen = MakeGridPen(w); // 261230Cl 変更前
+                using var pen = StereonetDrawing.MakeGridPen(w, TenDegColor, OneDegColor); // 261230Cl 変更
                 double theta = w * Math.PI / 180.0;
                 g.DrawLine(pen, -Math.Cos(theta), -Math.Sin(theta), Math.Cos(theta), Math.Sin(theta));
                 if (w < 90)

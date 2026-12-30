@@ -140,7 +140,6 @@ public partial class WaveLengthControl : UserControlBase
     // 260426Cl 修正: public フィールドを private に変更 (外部参照なしを確認済み)
     //public bool showWaveSource = true;
     private bool showWaveSource = true;
-    /// <summary>WaveSourceを表示するかどうか</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [Category("Appearance")]
     [Description("線源選択 (X-ray / Electron / Neutron) のラジオボタンを表示するかどうか。")]                                                          // 260522Cl 追加
@@ -203,8 +202,7 @@ public partial class WaveLengthControl : UserControlBase
         get => numericBoxWaveLength.Value / waveLengthUnitPerNm;
     }
 
-    WaveSource waveSource = WaveSource.Xray;
-    /// <summary>線源を取得/設定</summary>
+    //WaveSource waveSource = WaveSource.Xray; // 261230Cl 変更前: setter の中だけで使うフィールド (getter はラジオボタンから返す)
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [Category("Behavior")]                                                                                                                            // 260522Cl 追加: カテゴリ欠落を補完
     [Description("線源の種類 (X-ray / Electron / Neutron)。")]                                                                                         // 260522Cl 追加
@@ -214,10 +212,12 @@ public partial class WaveLengthControl : UserControlBase
         set
         {
             // 260426Cl 修正: インデントずれを修正
-            waveSource = value;
-            if (waveSource == WaveSource.Xray)
+            //waveSource = value; // 261230Cl 変更前
+            //if (waveSource == WaveSource.Xray) // 261230Cl 変更前
+            if (value == WaveSource.Xray) // 261230Cl 変更
                 radioButtonXray.Checked = true;
-            else if (waveSource == WaveSource.Electron)
+            //else if (waveSource == WaveSource.Electron) // 261230Cl 変更前
+            else if (value == WaveSource.Electron) // 261230Cl 変更
                 radioButtonElectron.Checked = true;
             else
                 radioButtonNeutron.Checked = true;
@@ -268,13 +268,15 @@ public partial class WaveLengthControl : UserControlBase
     public XrayLine XrayWaveSourceLine
     {
         set => comboBoxXrayLine.SelectedItem = value;
-        get
-        {
-            if (comboBoxXrayLine.SelectedItem == null)
-                return XrayLine.Ka1;
-            else
-                return (XrayLine)comboBoxXrayLine.SelectedItem;
-        }
+        // 261230Cl 変更前
+        //get
+        //{
+        //    if (comboBoxXrayLine.SelectedItem == null)
+        //        return XrayLine.Ka1;
+        //    else
+        //        return (XrayLine)comboBoxXrayLine.SelectedItem;
+        //}
+        get => (XrayLine)(comboBoxXrayLine.SelectedItem ?? XrayLine.Ka1); // 261230Cl 変更
     }
 
     /// <summary>
@@ -358,7 +360,6 @@ public partial class WaveLengthControl : UserControlBase
         comboBoxXRayElement.SelectedIndex = 0;
     }
 
-    /// <summary>X線のElementが変更されたとき</summary>
     private void comboBoxXRayElement_SelectedIndexChanged(object sender, EventArgs e)
     {
         if (!radioButtonXray.Checked) return;
@@ -383,12 +384,16 @@ public partial class WaveLengthControl : UserControlBase
 
             comboBoxXrayLine.Items.Clear();
             //XrayLine[] temp = (XrayLine[])Enum.GetValues(typeof(XrayLine));
-            var temp = Enum.GetValues<XrayLine>(); // 260717Cl: ジェネリック版でキャストと typeof を除去
-            for (int i = 0; i < temp.Length; i++)
-            {
-                if (!double.IsNaN(AtomStatic.CharacteristicXrayWavelength(comboBoxXRayElement.SelectedIndex, temp[i])))
-                    comboBoxXrayLine.Items.Add(temp[i]);
-            }
+            // 261230Cl 変更前
+            //var temp = Enum.GetValues<XrayLine>(); // 260717Cl: ジェネリック版でキャストと typeof を除去
+            //for (int i = 0; i < temp.Length; i++)
+            //{
+            //    if (!double.IsNaN(AtomStatic.CharacteristicXrayWavelength(comboBoxXRayElement.SelectedIndex, temp[i])))
+            //        comboBoxXrayLine.Items.Add(temp[i]);
+            //}
+            foreach (var line in Enum.GetValues<XrayLine>()) // 261230Cl 変更: 波長の値がある線種だけを一覧に
+                if (!double.IsNaN(AtomStatic.CharacteristicXrayWavelength(comboBoxXRayElement.SelectedIndex, line)))
+                    comboBoxXrayLine.Items.Add(line);
             if (comboBoxXrayLine.Items.Count == 0)
                 comboBoxXrayLine.Enabled = false;
             else
@@ -400,7 +405,6 @@ public partial class WaveLengthControl : UserControlBase
         }
     }
 
-    /// <summary>X線のラインが変更したとき</summary>
     private void comboBoxXrayLine_SelectedIndexChanged(object sender, EventArgs e)
     {
         if (this.Enabled && comboBoxXrayLine.SelectedItem != null)
@@ -440,7 +444,6 @@ public partial class WaveLengthControl : UserControlBase
     private XrayLine lastXrayLine = XrayLine.Ka; // 261105Cl 追加
     private WaveSource shownSource = WaveSource.Xray; // 261105Cl 追加: 今の欄の値がどの線源のものか (Designer の既定は X 線)
 
-    /// <summary>線源が変更されたとき</summary>
     private void radioButtonWaveSource_CheckedChanged(object sender, EventArgs e)
     {
         // 261105Cl 追加 (監査 J18): 切り替えのたびに外れた側と入った側の 2 回呼ばれる (どちらの時点でもラジオは新しい状態)。
@@ -524,12 +527,19 @@ public partial class WaveLengthControl : UserControlBase
         if (skipEvent) return;
 
         skipEvent = true;
-        if (radioButtonXray.Checked)
-            numericBoxEnergy.Value = UniversalConstants.Convert.WavelengthToXrayEnergy(numericBoxWaveLength.Value / waveLengthUnitPerNm) / 1000;
-        else if (radioButtonElectron.Checked)
-            numericBoxEnergy.Value = UniversalConstants.Convert.WaveLengthToElectronEnergy(numericBoxWaveLength.Value / waveLengthUnitPerNm);
-        else
-            numericBoxEnergy.Value = UniversalConstants.Convert.WaveLengthToNeutronEnergy(numericBoxWaveLength.Value / waveLengthUnitPerNm) / 1.0E6;
+        // 261230Cl 変更前
+        //if (radioButtonXray.Checked)
+        //    numericBoxEnergy.Value = UniversalConstants.Convert.WavelengthToXrayEnergy(numericBoxWaveLength.Value / waveLengthUnitPerNm) / 1000;
+        //else if (radioButtonElectron.Checked)
+        //    numericBoxEnergy.Value = UniversalConstants.Convert.WaveLengthToElectronEnergy(numericBoxWaveLength.Value / waveLengthUnitPerNm);
+        //else
+        //    numericBoxEnergy.Value = UniversalConstants.Convert.WaveLengthToNeutronEnergy(numericBoxWaveLength.Value / waveLengthUnitPerNm) / 1.0E6;
+        numericBoxEnergy.Value = WaveSource switch // 261230Cl 変更: 波長は WaveLength (nm) から
+        {
+            WaveSource.Xray => UniversalConstants.Convert.WavelengthToXrayEnergy(WaveLength) / 1000,
+            WaveSource.Electron => UniversalConstants.Convert.WaveLengthToElectronEnergy(WaveLength),
+            _ => UniversalConstants.Convert.WaveLengthToNeutronEnergy(WaveLength) / 1.0E6,
+        };
         skipEvent = false;
         WavelengthChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -539,12 +549,20 @@ public partial class WaveLengthControl : UserControlBase
     {
         if (skipEvent) return;
         skipEvent = true;
-        if (radioButtonXray.Checked) //X線の時
-            numericBoxWaveLength.Value = UniversalConstants.Convert.EnergyToXrayWaveLength(numericBoxEnergy.Value * 1000) * waveLengthUnitPerNm;
-        else if (radioButtonElectron.Checked)//電子線の時
-            numericBoxWaveLength.Value = UniversalConstants.Convert.EnergyToElectronWaveLength(numericBoxEnergy.Value) * waveLengthUnitPerNm;
-        else//中性子
-            numericBoxWaveLength.Value = UniversalConstants.Convert.EnergyToNeutronWaveLength(numericBoxEnergy.Value * 1.0E6) * waveLengthUnitPerNm;
+        // 261230Cl 変更前
+        //if (radioButtonXray.Checked) //X線の時
+        //    numericBoxWaveLength.Value = UniversalConstants.Convert.EnergyToXrayWaveLength(numericBoxEnergy.Value * 1000) * waveLengthUnitPerNm;
+        //else if (radioButtonElectron.Checked)//電子線の時
+        //    numericBoxWaveLength.Value = UniversalConstants.Convert.EnergyToElectronWaveLength(numericBoxEnergy.Value) * waveLengthUnitPerNm;
+        //else//中性子
+        //    numericBoxWaveLength.Value = UniversalConstants.Convert.EnergyToNeutronWaveLength(numericBoxEnergy.Value * 1.0E6) * waveLengthUnitPerNm;
+        var waveLengthNm = WaveSource switch // 261230Cl 変更
+        {
+            WaveSource.Xray => UniversalConstants.Convert.EnergyToXrayWaveLength(numericBoxEnergy.Value * 1000),
+            WaveSource.Electron => UniversalConstants.Convert.EnergyToElectronWaveLength(numericBoxEnergy.Value),
+            _ => UniversalConstants.Convert.EnergyToNeutronWaveLength(numericBoxEnergy.Value * 1.0E6),
+        };
+        numericBoxWaveLength.Value = waveLengthNm * waveLengthUnitPerNm;
         skipEvent = false;
         WavelengthChanged?.Invoke(this, EventArgs.Empty);
     }

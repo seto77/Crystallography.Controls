@@ -59,12 +59,15 @@ namespace Crystallography.Controls
             set
             {
                 toolTip.SetToolTip(this, value);
-                toolTip.SetToolTip(numericBoxWidth, value);
-                toolTip.SetToolTip(numericBoxHeight, value);
-                toolTip.SetToolTip(labelHeader, value);
-                toolTip.SetToolTip(label1, value);
-                toolTip.SetToolTip(label2, value);
-                toolTip.SetToolTip(checkBoxKeepAspect, value);
+                // 261230Cl 変更前
+                //toolTip.SetToolTip(numericBoxWidth, value);
+                //toolTip.SetToolTip(numericBoxHeight, value);
+                //toolTip.SetToolTip(labelHeader, value);
+                //toolTip.SetToolTip(label1, value);
+                //toolTip.SetToolTip(label2, value);
+                //toolTip.SetToolTip(checkBoxKeepAspect, value);
+                foreach (var c in GetToolTipTargets()) // 261230Cl 変更: 内部子の一覧は GetToolTipTargets の 1 か所に
+                    toolTip.SetToolTip(c, value);
             }
         }
 

@@ -632,7 +632,6 @@ public partial class CrystalControl : UserControlBase
     private void loadToolStripMenuItem_Click(object sender, EventArgs e) { }
     private void saveToolStripMenuItem_Click(object sender, EventArgs e) { }
 
-    /// <summary>ctf ファイルで出力 (Channel5 互換)</summary>
     private void asCTFFilecomatibleToCHANNEL5FileToolStripMenuItem_Click(object sender, EventArgs e)
     {
         if (crystal.Crystallites == null) return;
@@ -687,7 +686,6 @@ public partial class CrystalControl : UserControlBase
         //sw.Close(); // 260717Cl: using var 化に伴い不要
     }
 
-    /// <summary>txt ファイルで出力 (オイラー角と密度)</summary>
     private void asTXTFileAllEulerAngleAndDensityToolStripMenuItem_Click(object sender, EventArgs e)
     {
         if (crystal.Crystallites == null) return;
@@ -747,10 +745,11 @@ public partial class CrystalControl : UserControlBase
         buttonChangeAxesOriginSetting.Enabled = convertToAnotherSpacegroupToolStripMenuItem.Enabled = array[sn][1] > 2 && array.Count(e => e[1] == array[sn][1]) > 1;
     }
 
-    private void bondControl_ItemsChanged(object sender, EventArgs e)
-    {
-        // bondControl の ItemChanged は StructureViewer などに直接登録されているのでここでは何もしない
-    }
+    // 261230Cl 変更前 (4 行): Designer からも配線されておらず、使われていない
+    //private void bondControl_ItemsChanged(object sender, EventArgs e)
+    //{
+    //    // bondControl の ItemChanged は StructureViewer などに直接登録されているのでここでは何もしない
+    //}
 
     private void elasticityControl1_ValueChanged(object sender, EventArgs e)
     {
@@ -775,11 +774,13 @@ public partial class CrystalControl : UserControlBase
     private bool registResizeEvent = false;
     private void CrystalControl_Resize_1(object sender, EventArgs e)
     {
-        if (DesignMode || registResizeEvent) return;
-        var parent = Parent;
-        while (parent is not Form && parent != null)
-            parent = parent.Parent;
-        if (parent is not Form form) return;
+        // 261230Cl 変更前 (5 行)
+        //if (DesignMode || registResizeEvent) return;
+        //var parent = Parent;
+        //while (parent is not Form && parent != null)
+        //    parent = parent.Parent;
+        //if (parent is not Form form) return;
+        if (DesignMode || registResizeEvent || FindForm() is not { } form) return; // 261230Cl 変更: 親の走査は Control.FindForm() (CrystalDatabaseControl・SearchCrystalControl と同じ)
         form.ResizeBegin += (s, ea) => SuspendLayout();
         form.ResizeEnd += (s, ea) => ResumeLayout();
         registResizeEvent = true;
@@ -870,10 +871,8 @@ public partial class CrystalControl : UserControlBase
         FormChemicalComposition.Activate();
     }
 
-    /// <summary>空間群 P1 に変換</summary>
     private void convertToP1ToolStripMenuItem_Click(object sender, EventArgs e) => toSuperStructure(1, 1, 1);
 
-    /// <summary>超構造に変換</summary>
     private void convertToSuperstructureToolStripMenuItem_Click(object sender, EventArgs e)
     {
         var dlg = new FormSuperStructure();
@@ -887,7 +886,6 @@ public partial class CrystalControl : UserControlBase
 
     #region 空間群を変換する関数群
 
-    /// <summary>超構造に変換</summary>
     private void toSuperStructure(int _u, int _v, int _w)
     {
         GenerateFromInterface();
@@ -955,7 +953,7 @@ public partial class CrystalControl : UserControlBase
             toAnotherSpaceGroup(dlg.SeriesNum);
     }
 
-    /// <summary>別の空間群に変換 (原子位置/格子定数のエラーや熱散漫散乱因子の変換は未対応)</summary>
+    /// <summary>別の空間群に変換 (格子定数のエラーと、単斜晶・三方晶の原子位置のエラーの変換は未対応。温度因子の異方性テンソルは変換する) (261230Cl 訂正)</summary>
     public void toAnotherSpaceGroup(int destNum)
     {
         var srcNum = symmetryControl.SymmetrySeriesNumber;
@@ -1110,7 +1108,6 @@ public partial class CrystalControl : UserControlBase
             _ => (x, y, z)
         };
 
-    /// <summary>原子位置を変換 (Monoclinic 用)</summary>
     private static (double X, double Y, double Z) exchangeAtomPositionMonoclinic(double x, double y, double z, string setting, bool forward = true)
         => setting switch
         {

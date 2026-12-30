@@ -556,13 +556,15 @@ public partial class GraphControl : UserControlBase
             resetDrawRange();
             Draw();
         }
-        get
-        {
-            if (srcProfileList == null || srcProfileList.Count == 0)
-                return null;
-            else
-                return srcProfileList[0];
-        }
+        // 261230Cl 変更前
+        //get
+        //{
+        //    if (srcProfileList == null || srcProfileList.Count == 0)
+        //        return null;
+        //    else
+        //        return srcProfileList[0];
+        //}
+        get => srcProfileList is [var first, ..] ? first : null; // 261230Cl 変更
     }
     private List<Profile> srcProfileList = [];
 
@@ -619,7 +621,7 @@ public partial class GraphControl : UserControlBase
     }
     private bool divisionLineXVisible = true;
 
-    /// <summary>Y軸の目盛りを表示するかどうか</summary>
+    /// <summary>Y軸の補助目盛線を表示するかどうか (261230Cl 訂正)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [Category(" 2. 軸")]
     [Description("Y軸の補助目盛線を表示するかどうか")]
@@ -657,7 +659,7 @@ public partial class GraphControl : UserControlBase
     [DefaultValue(typeof(Color), "Black")] //260607Cl 追加
     public Color AxisTextColor { set; get; } = Color.Black;
 
-    /// <summary>軸文字の色</summary>
+    /// <summary>軸文字のフォント (261230Cl 訂正)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [Category(" 2. 軸")]
     [Description("軸文字のフォント")]
@@ -779,7 +781,6 @@ public partial class GraphControl : UserControlBase
     public bool Smoothing { get; set; } = false;
     private int smoothingN = 0, smoothingM = 0;
 
-    /// <summary>ピクチャーボックスのクライアント領域のサイズ</summary>
     [Browsable(false)]
     private Size PictureBoxSize => pictureBox.ClientSize;
 
@@ -799,7 +800,6 @@ public partial class GraphControl : UserControlBase
         Draw();
     }
 
-    /// <summary>プロファイルを加える</summary>
     public void AddProfile(Profile p)
     {
         srcProfileList.Add(p);
@@ -887,7 +887,6 @@ public partial class GraphControl : UserControlBase
         }
     }
 
-    /// <summary>軸を変換する</summary>
     private Profile convertAxis(Profile profile)
     {
         if (profile == null || profile.Pt == null || profile.Pt.Count == 0) return null;
@@ -896,33 +895,38 @@ public partial class GraphControl : UserControlBase
             p = p.SmoothingSavitzkyGolay(smoothingM, smoothingN);
 
         var temp = new Profile();
-        double x, y;
+        //double x, y; // 261230Cl 変更前
         for (int i = 0; i < p.Pt.Count; i++)
         {
-            if (!xLog)
-                x = p.Pt[i].X;
-            else if (p.Pt[i].X == 0)
-                if (isIntegerX)
-                    x = 0;
-                else
-                    x = double.NegativeInfinity;
-            else
-                x = Math.Log10(p.Pt[i].X);
-
-            if (!yLog)
-                y = p.Pt[i].Y;
-            else
-            {
-                if (p.Pt[i].Y == 0)
-                    if (IsIntegerY)
-                        y = 0;
-                    else
-                        y = double.NegativeInfinity;
-                else if (p.Pt[i].Y > 0)
-                    y = Math.Log10(p.Pt[i].Y);
-                else
-                    y = double.NaN;
-            }
+            // 261230Cl 変更前
+            //if (!xLog)
+            //    x = p.Pt[i].X;
+            //else if (p.Pt[i].X == 0)
+            //    if (isIntegerX)
+            //        x = 0;
+            //    else
+            //        x = double.NegativeInfinity;
+            //else
+            //    x = Math.Log10(p.Pt[i].X);
+            //
+            //if (!yLog)
+            //    y = p.Pt[i].Y;
+            //else
+            //{
+            //    if (p.Pt[i].Y == 0)
+            //        if (IsIntegerY)
+            //            y = 0;
+            //        else
+            //            y = double.NegativeInfinity;
+            //    else if (p.Pt[i].Y > 0)
+            //        y = Math.Log10(p.Pt[i].Y);
+            //    else
+            //        y = double.NaN;
+            //}
+            // 261230Cl 変更: Math.Log10 は 0 で −∞、負で NaN を返すので、場合分けは「整数の軸の 0 は 0 に置く」だけでよい
+            var pt = p.Pt[i];
+            double x = !xLog ? pt.X : isIntegerX && pt.X == 0 ? 0 : Math.Log10(pt.X);
+            double y = !yLog ? pt.Y : IsIntegerY && pt.Y == 0 ? 0 : Math.Log10(pt.Y);
 
             if (!double.IsNaN(x) && !double.IsNaN(y))
                 temp.Pt.Add(new PointD(x, y));
@@ -988,7 +992,7 @@ public partial class GraphControl : UserControlBase
 
             if (!YLog)
             {
-                //260603Cl レビューメモ: 全データが負のとき MaximalY *= 1.1 は上方向でなく下方向に余白を広げてしまう(符号エッジケース)。max>=0/max<0 で場合分けが必要。
+                //260603Cl レビューメモ: 全データが負のとき MaximalY *= 1.1 は上方向でなく下方向に余白を広げてしまう(符号エッジケース)。max>=0/max<0 で場合分けが必要。→ 下の (260715Ch) で場合分け済み (261230Cl 訂正)
                 if (MinimalY > 0)
                     MinimalY = 0;
                 else
@@ -1238,14 +1242,16 @@ public partial class GraphControl : UserControlBase
 
         for (int i = 0; i < verticalLineList.Count; i++)
         {
-            double x = verticalLineList[i].X;
-            if (xLog)
-            {
-                if (x > 0)
-                    x = Math.Log10(x);
-                else
-                    x = 0;
-            }
+            // 261230Cl 変更前
+            //double x = verticalLineList[i].X;
+            //if (xLog)
+            //{
+            //    if (x > 0)
+            //        x = Math.Log10(x);
+            //    else
+            //        x = 0;
+            //}
+            double x = verticalLineAxisX(i); // 261230Cl 変更: 同じ変換の関数がある
             var ptStart = ConvToPicBoxCoord(x, verticalLineList[i].Y);
             if (double.IsNaN(verticalLineList[i].Y))
                 ptStart.Y = 0;
@@ -1355,7 +1361,6 @@ public partial class GraphControl : UserControlBase
     #region DrawProfile
     private void DrawProfilePoint()
     {
-        //総和が少ないプロファイルを前面に(最後に)書く
         float maxX = PictureBoxSize.Width, minX = originPosition.X, maxY = PictureBoxSize.Height - originPosition.Y, minY = 0;
         for (int j = 0; j < destProfileList.Count; j++)
         {
@@ -1367,7 +1372,8 @@ public partial class GraphControl : UserControlBase
                 using var brush = new SolidBrush(srcProfileList[j].Color); // (260611Ch)
                 for (int i = 0; i < pt.Length; i++)
                 {
-                    PointF p = ConvToPicBoxCoord(pt[i]);
+                    //PointF p = ConvToPicBoxCoord(pt[i]); // 261230Cl 変更前
+                    PointF p = ConvToPicBoxCoord(pt[i].X, pt[i].Y); // 261230Cl 変更
                     if (p.X > minX - 0.001 && p.X < maxX + 0.001 && p.Y > minY - 0.001 && p.Y < maxY + 0.001)//範囲内であれば
                         G.FillEllipse(brush, p.X - 1f, p.Y - 1f, 2f, 2f);
                 }
@@ -1430,7 +1436,7 @@ public partial class GraphControl : UserControlBase
         var rect = new RectangleD(LowerX, LowerY, UpperX - LowerX, UpperY - LowerY);
         if (rect.Width * rect.Height == 0)
             return;
-        // 261111Cl 追加: ConvToPicBoxCoord(PointD) と同じ式を、係数だけ先に 1 回計算して使う (型と演算順も同じなので値は一致する)。
+        // 261111Cl 追加: ConvToPicBoxCoord と同じ式を、係数だけ先に 1 回計算して使う (型と演算順も同じなので値は一致する)。(261230Cl 訂正)
         //  X = (float)(kx * (p.X - LowerX)) + originPosition.X、Y = (float)(hy - ky * (p.Y - LowerY))。kx = (W - ox) / (UpperX - LowerX)、hy = H - oy、ky = hy / (UpperY - LowerY)
         var size = PictureBoxSize; // 261111Cl 追加
         double kx = (size.Width - originPosition.X) / (UpperX - LowerX); // 261111Cl 追加
@@ -1692,11 +1698,12 @@ public partial class GraphControl : UserControlBase
         (float)(PictureBoxSize.Height - originPosition.Y - (PictureBoxSize.Height - originPosition.Y) / (UpperY - LowerY) * (y - LowerY)));//260607Cl: BottomMargin(常時0・廃止)を式から除去
     }
 
-    private PointF ConvToPicBoxCoord(PointD p)
-    {//ピクチャーボックスの座標系に変換
-        return new PointF((float)((PictureBoxSize.Width - originPosition.X) / (UpperX - LowerX) * (p.X - LowerX)) + originPosition.X,
-            (float)(PictureBoxSize.Height - originPosition.Y - (PictureBoxSize.Height - originPosition.Y) / (UpperY - LowerY) * (p.Y - LowerY)));//260607Cl: BottomMargin除去
-    }
+    // 261230Cl 変更前: 上の (double, double) 版と同じ式で、呼び出しは DrawProfilePoint の 1 か所だけなので展開した
+    //private PointF ConvToPicBoxCoord(PointD p)
+    //{//ピクチャーボックスの座標系に変換
+    //    return new PointF((float)((PictureBoxSize.Width - originPosition.X) / (UpperX - LowerX) * (p.X - LowerX)) + originPosition.X,
+    //        (float)(PictureBoxSize.Height - originPosition.Y - (PictureBoxSize.Height - originPosition.Y) / (UpperY - LowerY) * (p.Y - LowerY)));//260607Cl: BottomMargin除去
+    //}
 
     private PointD ConvToRealCoord(int x, int y)
     {//マウス座標をオリジナルの座標系に変換
@@ -1778,9 +1785,12 @@ public partial class GraphControl : UserControlBase
             }
             else if (e.Clicks == 2)
             {
-                if (MouseDoubleClick2 != null)
-                    if (MouseDoubleClick2(pt))
-                        return;
+                // 261230Cl 変更前
+                //if (MouseDoubleClick2 != null)
+                //    if (MouseDoubleClick2(pt))
+                //        return;
+                if (MouseDoubleClick2?.Invoke(pt) == true) // 261230Cl 変更
+                    return;
 
                 if (Profile != null && Profile.Pt != null && Profile.Pt.Count != 0)
                 {
@@ -1826,7 +1836,6 @@ public partial class GraphControl : UserControlBase
             return;
         }
 
-        //マウスが動いたとき
         PointD pt = ConvToRealCoord(e.X, e.Y);
 
         if (panelTitleAndMouse.Visible && !verticalLineMarkerVisible)//260603Cl: マーカー表示中は上部ラベルを交点座標が使うのでマウス座標で上書きしない //260607Cl 変更: UpperPanelVisible 廃止→panelTitleAndMouse.Visible 直接参照
@@ -1856,7 +1865,7 @@ public partial class GraphControl : UserControlBase
         if (MouseMovingMode)
         {
             pictureBox.Cursor = Cursors.SizeAll;
-            //MouseRangingStartが現在の中心位置に来るように設定を治す
+            //MouseMovingStartPtが現在のマウスの位置に来るように描画範囲をずらす (261230Cl 訂正)
             double devX = -pt.X + MouseMovingStartPt.X;
             double devY = -pt.Y + MouseMovingStartPt.Y;
 
@@ -2068,11 +2077,12 @@ public partial class GraphControl : UserControlBase
 
     private void GraphControl_Resize(object sender, EventArgs e) => Draw();
 
-    private void toolStripMenuItemLogScaleX_CheckedChanged(object sender, EventArgs e)
-    {
-        XLog = toolStripMenuItemLogScaleX.Checked;
-        YLog = toolStripMenuItemLogScaleY.Checked;
-    }
+    // 261230Cl 変更前: どこからも結ばれていない (メニューは Click のハンドラで切り替える)
+    //private void toolStripMenuItemLogScaleX_CheckedChanged(object sender, EventArgs e)
+    //{
+    //    XLog = toolStripMenuItemLogScaleX.Checked;
+    //    YLog = toolStripMenuItemLogScaleY.Checked;
+    //}
     public void SetInitialParameter(bool xLog, bool yLog)
     {
         this.xLog = xLog;

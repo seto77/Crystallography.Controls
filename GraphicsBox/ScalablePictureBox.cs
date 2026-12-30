@@ -162,7 +162,7 @@ public partial class ScalablePictureBox : UserControlBase
 
     // private bool horizontalFlip = false; // (260322Ch) 旧コード: HorizontalFlip をローカル field と PseudoBitmap で二重管理していた
 
-    /// <summary>上下方向の反転をするかどうか</summary>
+    /// <summary>左右方向の反転をするかどうか (261230Cl 訂正)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(false)] // 260607Cl
     public bool HorizontalFlip
@@ -369,7 +369,7 @@ public partial class ScalablePictureBox : UserControlBase
     /// <summary>マウスによるスケーリングが可能かどうか</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(false)] // 260607Cl
-    public bool MouseScaling { set; get; }//マウスによるスケーリングが可能かどうか
+    public bool MouseScaling { set; get; }
 
     /// <summary>マウスによる平行移動が可能かどうか </summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -486,7 +486,7 @@ public partial class ScalablePictureBox : UserControlBase
     private void checkInvalidCenter()
     {
         if (_Center.IsNaN) return;
-        if (hScrollBarVisible)//水平スクロールバーが出ているとき
+        if (hScrollBarVisible)
         {
             // if (!horizontalFlip) // (260322Ch) 旧コード: local field 参照
             if (!HorizontalFlip)
@@ -509,7 +509,7 @@ public partial class ScalablePictureBox : UserControlBase
         else
             _Center.X = (int)(PseudoBitmap.Width / 2.0 + 0.5);
 
-        if (vScrollBarVisible)//垂直するロールバーが出ているとき
+        if (vScrollBarVisible)
         {
             if (!VerticalFlip)
             {
@@ -599,7 +599,7 @@ public partial class ScalablePictureBox : UserControlBase
         // 260717Cl: 倍率係数以外が同一だった 2 分岐を統合 (上回転=ズームイン/下回転=ズームアウトの向きは 260322Ch のまま)。
         if (e.Delta != 0 && MouseScaling)
         {
-            _Center = ConvertToSrcPt(e.Location);//イベントを起こさないように小文字のcenterに代入
+            _Center = ConvertToSrcPt(e.Location);//イベントを起こさないように、Center ではなく _Center に代入 (261230Cl 訂正)
             Zoom *= e.Delta > 0 ? 2f : 0.5f;
         }
     }
@@ -621,7 +621,7 @@ public partial class ScalablePictureBox : UserControlBase
         }
         else if (e.Button == MouseButtons.Right && e.Clicks == 2 && MouseScaling)
         {
-            _Center = ConvertToSrcPt(e.Location);//イベントを起こさないように小文字のcenterに代入
+            _Center = ConvertToSrcPt(e.Location);//イベントを起こさないように、Center ではなく _Center に代入 (261230Cl 訂正)
             //Zoom *= 0.5f; // 261124Cl 変更前
             Zoom /= (float)GraphicsBox.ClickZoomOutFactor; // 261124Cl 変更 (ReciPro 作者の決定): 右クリックの縮小率を ReciPro の全表示で 1/1.2 に揃える
         }
@@ -687,7 +687,7 @@ public partial class ScalablePictureBox : UserControlBase
                 {//縮小モード
                     PointD start = ConvertToSrcPt(mouseRangeStart);
                     PointD end = ConvertToSrcPt(mouseRangeEnd);
-                    _Center = new PointD((start.X + end.X) / 2.0, (start.Y + end.Y) / 2.0);//イベントを起こさないように小文字のcenterに代入
+                    _Center = new PointD((start.X + end.X) / 2.0, (start.Y + end.Y) / 2.0);//イベントを起こさないように、Center ではなく _Center に代入 (261230Cl 訂正)
                     //Zoom *= 0.5f; // 261124Cl 変更前
                     Zoom /= (float)GraphicsBox.ClickZoomOutFactor; // 261124Cl 変更 (ReciPro 作者の決定): 右クリックの縮小率を 1/1.2 に揃える
                 }
@@ -695,7 +695,7 @@ public partial class ScalablePictureBox : UserControlBase
                 {//拡大モード
                     PointD start = ConvertToSrcPt(mouseRangeStart);
                     PointD end = ConvertToSrcPt(mouseRangeEnd);
-                    _Center = new PointD((start.X + end.X) / 2.0, (start.Y + end.Y) / 2.0 + 0.5);//イベントを起こさないように小文字のcenterに代入
+                    _Center = new PointD((start.X + end.X) / 2.0, (start.Y + end.Y) / 2.0 + 0.5);//イベントを起こさないように、Center ではなく _Center に代入 (261230Cl 訂正)
                     Zoom = ((float)pictureBox.Width / Math.Abs(start.X - end.X) + (float)pictureBox.Height / Math.Abs(start.Y - end.Y)) / 2.0f;
                 }
                 else
@@ -983,10 +983,9 @@ public partial class ScalablePictureBox : UserControlBase
 
     private void ScalablePictureBox_Paint(object sender, PaintEventArgs e) => PaintControl?.Invoke(sender, e);
 
-    /// <summary>コントロール全体がリサイズされたとき</summary>
     private void ScalablePictureBox_Resize(object sender, EventArgs e)
     {
-        if (PseudoBitmap != null)//イメージが存在するときは
+        if (PseudoBitmap != null)
         {
             ResetMinimumZoomValue();
             if (Zoom < minZoom)
@@ -1004,8 +1003,6 @@ public partial class ScalablePictureBox : UserControlBase
     #region イベント
 
     /// <summary>マウスイベント用のデリゲート</summary>
-    /// <param name="sender">sender</param>
-    /// <param name="e">e</param>
     /// <param name="pt">ソース画像座標</param>
     /// <returns>その後のイベントをキャンセルする場合: true</returns>
     public delegate bool MouseEvent(object sender, MouseEventArgs e, PointD pt);
@@ -1244,7 +1241,6 @@ public partial class ScalablePictureBox : UserControlBase
             ClipboardMetafileHelper.PutEnhMetafileOnClipboard(this.Handle, mf);
     }
 
-    //このコントロールがフォーカスを浴びた時の処理
     private void ScalablePictureBox_Enter(object sender, EventArgs e)
     {
         if (FocusEventEnabled)

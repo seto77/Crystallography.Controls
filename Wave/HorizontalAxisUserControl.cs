@@ -208,7 +208,6 @@ public partial class HorizontalAxisUserControl : UserControlBase
         get => numericBoxTwoTheta.Value / 180.0 * Math.PI;
     }
 
-    /// <summary>エネルギーの単位</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(EnergyUnitEnum.eV)] // 260607Cl
     public EnergyUnitEnum EnergyUnit
@@ -234,7 +233,6 @@ public partial class HorizontalAxisUserControl : UserControlBase
         }
     }
 
-    /// <summary>d値の単位</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(LengthUnitEnum.Angstrom)] // 260607Cl
     public LengthUnitEnum DspacingUnit
@@ -248,13 +246,15 @@ public partial class HorizontalAxisUserControl : UserControlBase
             radioButtonDspacingUnitNm.Checked = (value == LengthUnitEnum.NanoMeter);
             RaiseAxisPropertyChanged();
         }
-        get
-        {
-            if (radioButtonDspacingUnitAng.Checked)
-                return LengthUnitEnum.Angstrom;
-            else
-                return LengthUnitEnum.NanoMeter;
-        }
+        // 261230Cl 変更前
+        //get
+        //{
+        //    if (radioButtonDspacingUnitAng.Checked)
+        //        return LengthUnitEnum.Angstrom;
+        //    else
+        //        return LengthUnitEnum.NanoMeter;
+        //}
+        get => radioButtonDspacingUnitAng.Checked ? LengthUnitEnum.Angstrom : LengthUnitEnum.NanoMeter; // 261230Cl 変更
     }
 
     /// <summary>波数の単位 (1/nmか1/Aかのどちらか)</summary>
@@ -271,13 +271,15 @@ public partial class HorizontalAxisUserControl : UserControlBase
             radioButtonWavenumberAngInv.Checked = value == LengthUnitEnum.AngstromInverse;
             RaiseAxisPropertyChanged();
         }
-        get
-        {
-            if (radioButtonWavenumberUnitNmInv.Checked)
-                return LengthUnitEnum.NanoMeterInverse;
-            else
-                return LengthUnitEnum.AngstromInverse;
-        }
+        // 261230Cl 変更前
+        //get
+        //{
+        //    if (radioButtonWavenumberUnitNmInv.Checked)
+        //        return LengthUnitEnum.NanoMeterInverse;
+        //    else
+        //        return LengthUnitEnum.AngstromInverse;
+        //}
+        get => radioButtonWavenumberUnitNmInv.Checked ? LengthUnitEnum.NanoMeterInverse : LengthUnitEnum.AngstromInverse; // 261230Cl 変更
     }
 
 
@@ -310,7 +312,6 @@ public partial class HorizontalAxisUserControl : UserControlBase
                 return AngleUnitEnum.MilliRadian;
         }
     }
-    /// <summary>TOF時間の単位</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(TimeUnitEnum.MicroSecond)] // 260607Cl
     public TimeUnitEnum TofTimeUnit
@@ -328,13 +329,15 @@ public partial class HorizontalAxisUserControl : UserControlBase
             //    AxisPropertyChanged();
             RaiseAxisPropertyChanged();
         }
-        get
-        {
-            if (radioButtonTofUnitNanoSec.Checked)
-                return TimeUnitEnum.NanoSecond;
-            else
-                return TimeUnitEnum.MicroSecond;
-        }
+        // 261230Cl 変更前
+        //get
+        //{
+        //    if (radioButtonTofUnitNanoSec.Checked)
+        //        return TimeUnitEnum.NanoSecond;
+        //    else
+        //        return TimeUnitEnum.MicroSecond;
+        //}
+        get => radioButtonTofUnitNanoSec.Checked ? TimeUnitEnum.NanoSecond : TimeUnitEnum.MicroSecond; // 261230Cl 変更
     }
 
     /// <summary>TOFの取り出し角 度単位で取得/設定</summary>
@@ -389,7 +392,6 @@ public partial class HorizontalAxisUserControl : UserControlBase
         get => numericBoxTofLength.Value;
     }
 
-    /// <summary>線源を取得/設定</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(WaveSource.Xray)] // 260607Cl
     public WaveSource WaveSource
@@ -530,15 +532,16 @@ public partial class HorizontalAxisUserControl : UserControlBase
         }
     }
 
-    private void numericBoxWaveLength_ValueChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
+    //private void numericBoxWaveLength_ValueChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke(); // 261230Cl 変更前: Designer.cs から購読されていない (波長は waveLengthControl_WavelengthChanged)
 
     private void numericBoxTwoTheta_ValueChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
 
-    private void radioButtonDegree_CheckedChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
+    // 261230Cl 変更前: Designer.cs から購読されていない (単位のラジオはどれも radioButtonTwoTheta_CheckedChanged)
+    //private void radioButtonDegree_CheckedChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
 
-    private void radioButtonEv_CheckedChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
+    //private void radioButtonEv_CheckedChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
 
-    private void radioButtonAngstrom_CheckedChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
+    //private void radioButtonAngstrom_CheckedChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
 
     private void waveLengthControl_WavelengthChanged(object sender, EventArgs e) => AxisPropertyChanged?.Invoke();
 

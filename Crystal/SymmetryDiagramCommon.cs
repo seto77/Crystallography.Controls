@@ -176,8 +176,10 @@ public abstract class SymmetryDiagramCommon
     public static ProjectionAxis ResolveProjectionAxis(Symmetry sym, ProjectionAxis preferred) => sym.CrystalSystemNumber switch
     {
         3 => preferred,
-        2 => sym.MainAxis is { Length: > 0 } s ? s[0] switch { 'a' => ProjectionAxis.A, 'c' => ProjectionAxis.C, _ => ProjectionAxis.B }
-                                              : ProjectionAxis.B,
+        // 261230Cl 変更前
+        //2 => sym.MainAxis is { Length: > 0 } s ? s[0] switch { 'a' => ProjectionAxis.A, 'c' => ProjectionAxis.C, _ => ProjectionAxis.B }
+        //                                      : ProjectionAxis.B,
+        2 => sym.MainAxis switch { ['a', ..] => ProjectionAxis.A, ['c', ..] => ProjectionAxis.C, _ => ProjectionAxis.B }, // 261230Cl 変更
         _ => ProjectionAxis.C,
     };
 
@@ -215,7 +217,7 @@ public abstract class SymmetryDiagramCommon
         1 or 2 => 105.0, 5 or 6 => 120.0, _ => 90.0,
     };
 
-    /// <summary>(Horz, Vert) の格子定数比。代表値: ortho 1:1.1:1.2、tet c=1.3、trig/hex c=1.4。</summary>
+    /// <summary>(Horz, Vert) の格子定数比。代表値 a:b:c = ortho 0.9:1:1.1、tet 0.9:0.9:1、trig/hex 0.9:0.9:1.4、それ以外 1:1:1。 (261230Cl 訂正)</summary>
     protected static (double HorzLen, double VertLen) GetCellLengths(Symmetry sym, ProjectionAxis projAxis)
     {
         double a = 0.9, b = 0.9, c = 0.9;
@@ -300,7 +302,7 @@ public abstract class SymmetryDiagramCommon
         var tr = c.ToScreen(maxS, 0); var bl = c.ToScreen(0, maxS); var br = c.ToScreen(maxS, maxS);
         using (var pen = new Pen(CellOutlineColor, CellOutlinePenWidth)) g.DrawPolygon(pen, [c.TopLeft, tr, br, bl]); // (260502Cl)
 
-        // (260502Cl) フォントは Common 冒頭の AxisLabelFont / OriginLabelFont を共有使用。
+        // (260502Cl) フォントは Common 冒頭の AxisLabelFont を共有使用。 (261230Cl 訂正)
         // (260505Cl) showAxisLabels=false で軸ラベルをスキップ。対称要素図ではラベルを出さず、一般位置図側だけで表示する。
         if (!showAxisLabels) return;
         //using var brush = new SolidBrush(Color.Black); //260731Cl 変更前
@@ -395,7 +397,7 @@ public abstract class SymmetryDiagramCommon
 
     /// <summary>tri/mono/ortho/tet/trig/hex/cubic (1-7) に対応。
     /// (260502Cl) trigonal Rho 設定は同一空間群の Hex 設定にリダイレクトして同じ図を描く。
-    /// (260502Cl 追加) 立方晶系 (7) を許可。当面は P23 など低対称な空間群から実装中。</summary>
+    /// (260502Cl 追加) 立方晶系 (7) を許可。当初は P23 など低対称な空間群から実装し、今は m-3m 系まで描く。 (261230Cl 訂正)</summary>
     protected static bool TryGetSym(int seriesNumber, out Symmetry sym, out int resolvedSeriesNumber, out string msg)
     {
         sym = default; msg = null; resolvedSeriesNumber = seriesNumber;

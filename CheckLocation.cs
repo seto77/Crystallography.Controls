@@ -13,7 +13,8 @@ namespace Crystallography.Controls
 
             if (Screen.AllScreens.All(s => (fL - s.Bounds.Left) / fW < -0.8 || (s.Bounds.Right - fR) / fW < -0.8 || (fT - s.Bounds.Top) / fH < -0.8 || (s.Bounds.Bottom - fB) / fH < -0.8))
             {
-                var scr = Screen.AllScreens.First(e => e.DeviceName == Screen.FromControl(form).DeviceName);
+                //var scr = Screen.AllScreens.First(e => e.DeviceName == Screen.FromControl(form).DeviceName); // 261230Cl 変更前
+                var scr = Screen.FromControl(form); // 261230Cl 変更: 同じ画面を指すので、名前で引き直さない
                 form.Location = new Point(scr.Bounds.X + 100, scr.Bounds.Y + 100);
             }
         }

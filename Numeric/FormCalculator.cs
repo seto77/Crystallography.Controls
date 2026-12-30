@@ -35,9 +35,10 @@ namespace Crystallography.Controls
         //{
         //}
 
-        private void button_Click(object sender, EventArgs e)
-        {
-            numericTextBox1.Text += ((Button)sender).Text;
-        }
+        // 261230Cl 変更前: Designer.cs から購読されていない
+        //private void button_Click(object sender, EventArgs e)
+        //{
+        //    numericTextBox1.Text += ((Button)sender).Text;
+        //}
     }
 }

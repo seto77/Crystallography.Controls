@@ -11,8 +11,8 @@ public partial class PyRichTextBox : RichTextBox
 {
     #region "変数・定数"
 
-    private Point _CaretPosition;// //カレットの位置(ポイント型)
-    private int _CaretIndex;//カレット位置
+    private Point _CaretPosition;
+    //private int _CaretIndex;//カレット位置 // 261230Cl 変更前: 代入だけで、どこからも読まれていない
 
     //private int _WordStart; //単語の開始位置
     private string _CurrentText;//単語の文字列用
@@ -26,7 +26,7 @@ public partial class PyRichTextBox : RichTextBox
     //private Label toolTipLabel = new Label();
     private string[] _AutoCompleteItems;//入力候補事前登録用
 
-    private string[] _ToolTipItems;//入力候補事前登録用
+    private string[] _ToolTipItems;//入力候補の説明 (ツールチップ) の事前登録用 (261230Cl 訂正)
                                    // private System.ComponentModel.IContainer components;//コンテナーコンポーネント
 
     #endregion "変数・定数"
@@ -76,7 +76,6 @@ public partial class PyRichTextBox : RichTextBox
     ////// <summary>
     ////// マッチング方式の種類
     ////// </summary>
-    ////// <remarks></remarks>
     public enum FindType
     {
         Including = 1,
@@ -125,14 +124,11 @@ public partial class PyRichTextBox : RichTextBox
     private void Ls_DrawItem(object sender, DrawItemEventArgs e)
     {
         if (e.Index < 0) return;
-        //背景を描画する
         //項目が選択されている時は強調表示される
         e.DrawBackground();
         //Brush b = new SolidBrush(e.ForeColor); // (260611Ch) 旧: DrawString 例外時に Dispose されない
         using var b = new SolidBrush(e.ForeColor); // (260611Ch)
-        //描画する文字列の取得
         string txt = ((ListBox)sender).Items[e.Index].ToString();
-        //文字列の描画
         e.Graphics.DrawString(txt, e.Font, b, e.Bounds);
         //b.Dispose(); // (260611Ch) using var で後始末
 
@@ -199,24 +195,27 @@ public partial class PyRichTextBox : RichTextBox
         string s = Text; // 261111Cl
         int c = s.AsSpan(0, i).LastIndexOfAny(WordSeparators); // 261111Cl: 区切り開始位置 (無ければ -1)
 
-        if (c < i)
-        { //カレットの位置が前回の区切り位置より後なら
-            _CurrentText = s.Substring(c + 1, i - c - 1);// Mid(s, c + 1, i - c); //現在編集中の単語取得
-            if (GetAutoCompleteList(FindType.Including)) //入力候補と入力中単語が一致するか判定
-                listBox.Visible = true; //一致したら、ポップアップ表示
-            else
-                listBox.Visible = false; //不一致なら、ポップアップ非表示
-        }
-        else
-        { //区切り位置とカレット位置が同じ、もしくは前なら
-            _CurrentText = ""; //編集中単語を空文字に
-            listBox.Visible = false; //ポップアップ非表示
-        }
+        // 261230Cl 変更前: c は長さ i の範囲で探した位置か -1 で、必ず i より小さい (else には入らない)
+        //if (c < i)
+        //{ //カレットの位置が前回の区切り位置より後なら
+        //    _CurrentText = s.Substring(c + 1, i - c - 1);// Mid(s, c + 1, i - c); //現在編集中の単語取得
+        //    if (GetAutoCompleteList(FindType.Including)) //入力候補と入力中単語が一致するか判定
+        //        listBox.Visible = true; //一致したら、ポップアップ表示
+        //    else
+        //        listBox.Visible = false; //不一致なら、ポップアップ非表示
+        //}
+        //else
+        //{ //区切り位置とカレット位置が同じ、もしくは前なら
+        //    _CurrentText = ""; //編集中単語を空文字に
+        //    listBox.Visible = false; //ポップアップ非表示
+        //}
+        _CurrentText = s[(c + 1)..i]; // 261230Cl 変更: 現在編集中の単語
+        listBox.Visible = GetAutoCompleteList(FindType.Including); // 261230Cl 変更: 候補があるときだけポップアップを表示
 
         if (listBox.Visible)
         {
             if (_ProcessFlag == false)
-                _CaretPosition = this.GetPositionFromCharIndex(this.SelectionStart); //カレットの現在位置ポイント取得
+                _CaretPosition = this.GetPositionFromCharIndex(this.SelectionStart);
 
             listBox.BringToFront();
             listBox.Top = _CaretPosition.Y + 15;
@@ -233,21 +232,23 @@ public partial class PyRichTextBox : RichTextBox
 
     private void PyRichTextBox_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
     {
-        if (e.KeyCode == Keys.ProcessKey) //日本語入力かどうか判定
-            _ProcessFlag = true; //日本語入力
-        else
-            _ProcessFlag = false; //英語入力
+        // 261230Cl 変更前
+        //if (e.KeyCode == Keys.ProcessKey) //日本語入力かどうか判定
+        //    _ProcessFlag = true; //日本語入力
+        //else
+        //    _ProcessFlag = false; //英語入力
+        _ProcessFlag = e.KeyCode == Keys.ProcessKey; // 261230Cl 変更: 日本語入力 (IME) のキーかどうか
 
         // SetFixFont(); //フォント固定化
-        if (e.KeyCode == Keys.Tab) //押したキーがタブキーかどうか判定
-            e.IsInputKey = true; //通常入力キーが押された事をtrueとする
+        if (e.KeyCode == Keys.Tab)
+            e.IsInputKey = true;
     }
 
     private void PyRichTextBox_KeyDown(object sender, KeyEventArgs e)
     {
-        _CaretIndex = this.SelectionStart; //カレットの現在位置取得
+        //_CaretIndex = this.SelectionStart; //カレットの現在位置取得 // 261230Cl 変更前: 読まれない値
         if (_ProcessFlag == false)
-            _CaretPosition = this.GetPositionFromCharIndex(this.SelectionStart); //カレットの現在位置ポイント取得
+            _CaretPosition = this.GetPositionFromCharIndex(this.SelectionStart);
 
         switch (e.KeyCode)
         {
@@ -343,14 +344,14 @@ public partial class PyRichTextBox : RichTextBox
     {
         switch (e.KeyCode)
         {
-            case Keys.Enter: //エンター
-                SetAutoCompleteText(); //選択された入力候補を適用する
-                this.Focus(); //リッチテキスト本体にフォーカスを移す
+            case Keys.Enter:
+                SetAutoCompleteText();
+                this.Focus();
                 break;
 
-            case Keys.Escape: //エスケープキー
-                this.Focus(); //リッチテキスト本体にフォーカスを移す
-                listBox.Visible = false; //ポップアップを非表示にする
+            case Keys.Escape:
+                this.Focus();
+                listBox.Visible = false;
                 break;
         }
     }
@@ -419,11 +420,13 @@ public partial class PyRichTextBox : RichTextBox
             }
             if (prio >= 0) candidates.Add((s, prio, i));
         }
-        candidates.Sort((a, b) =>
-        {
-            int c = a.prio.CompareTo(b.prio);
-            return c != 0 ? c : a.idx.CompareTo(b.idx);
-        });
+        // 261230Cl 変更前
+        //candidates.Sort((a, b) =>
+        //{
+        //    int c = a.prio.CompareTo(b.prio);
+        //    return c != 0 ? c : a.idx.CompareTo(b.idx);
+        //});
+        candidates.Sort((a, b) => (a.prio, a.idx).CompareTo((b.prio, b.idx))); // 261230Cl 変更: 優先度、元の並び順の順に比べる
         foreach (var (item, _, _) in candidates)
             listBox.Items.Add(item);
 

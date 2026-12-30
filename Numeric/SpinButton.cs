@@ -7,7 +7,7 @@ using System.Windows.Forms;
 namespace Crystallography.Controls;
 
 // 260413Cl 新規追加
-// NumericUpDownのスピンボタン部分だけをVisualStyleRendererで自前描画する軽量コントロール。
+// NumericUpDownのスピンボタン部分だけを自前描画する軽量コントロール。(261230Cl 訂正)
 // TextBox部を持たないため横幅を自由に調整できる。
 [DefaultEvent("UpClick")]
 [ToolboxItem(true)]

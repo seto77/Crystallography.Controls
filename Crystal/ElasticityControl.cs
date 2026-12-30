@@ -99,7 +99,8 @@ public partial class ElasticityControl : UserControlBase
     /// 「検証→radio→代入→ボックス反映→SetElasticity→逆行列→通知」の共通本体 (処理順は旧 setter と同一)。</summary>
     private void SetMatrix(Matrix<double> value, bool isStiffness)
     {
-        if (!IsValid6x6(value)) return;
+        //if (!IsValid6x6(value)) return; // 261230Cl 変更前
+        if (value is not { RowCount: 6, ColumnCount: 6 }) return; // 261230Cl 変更 (IsValid6x6 を展開)
         //(isStiffness ? radioButtonStiffness : radioButtonCompliance).Checked = true; // 261105Cl 変更前
         // 261105Cl 変更: ここでのラジオの切り替えは表示の種類を合わせるだけ。CheckedChanged の逆行列への変換 (直後に value で上書きされる) を走らせない
         skipRadio = true;
@@ -113,19 +114,23 @@ public partial class ElasticityControl : UserControlBase
         ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static bool IsValid6x6(Matrix<double> m) => m != null && m.RowCount == 6 && m.ColumnCount == 6;
+    //private static bool IsValid6x6(Matrix<double> m) => m != null && m.RowCount == 6 && m.ColumnCount == 6; // 261230Cl 変更前 (SetMatrix へ展開)
 
     private void ApplyMatrixToBoxes(Matrix<double> v)
     {
         skip = true;
-        numericBox11.Value = v[0, 0]; numericBox12.Value = v[0, 1]; numericBox13.Value = v[0, 2];
-        numericBox14.Value = v[0, 3]; numericBox15.Value = v[0, 4]; numericBox16.Value = v[0, 5];
-        numericBox22.Value = v[1, 1]; numericBox23.Value = v[1, 2]; numericBox24.Value = v[1, 3];
-        numericBox25.Value = v[1, 4]; numericBox26.Value = v[1, 5];
-        numericBox33.Value = v[2, 2]; numericBox34.Value = v[2, 3]; numericBox35.Value = v[2, 4]; numericBox36.Value = v[2, 5];
-        numericBox44.Value = v[3, 3]; numericBox45.Value = v[3, 4]; numericBox46.Value = v[3, 5];
-        numericBox55.Value = v[4, 4]; numericBox56.Value = v[4, 5];
-        numericBox66.Value = v[5, 5];
+        // 261230Cl 変更前 (8 行)
+        //numericBox11.Value = v[0, 0]; numericBox12.Value = v[0, 1]; numericBox13.Value = v[0, 2];
+        //numericBox14.Value = v[0, 3]; numericBox15.Value = v[0, 4]; numericBox16.Value = v[0, 5];
+        //numericBox22.Value = v[1, 1]; numericBox23.Value = v[1, 2]; numericBox24.Value = v[1, 3];
+        //numericBox25.Value = v[1, 4]; numericBox26.Value = v[1, 5];
+        //numericBox33.Value = v[2, 2]; numericBox34.Value = v[2, 3]; numericBox35.Value = v[2, 4]; numericBox36.Value = v[2, 5];
+        //numericBox44.Value = v[3, 3]; numericBox45.Value = v[3, 4]; numericBox46.Value = v[3, 5];
+        //numericBox55.Value = v[4, 4]; numericBox56.Value = v[4, 5];
+        //numericBox66.Value = v[5, 5];
+        for (int i = 0; i < 6; i++) // 261230Cl 変更
+            for (int j = i; j < 6; j++)
+                Boxes[i, j].Value = v[i, j];
         skip = false;
     }
 
@@ -340,32 +345,36 @@ public partial class ElasticityControl : UserControlBase
         SetElasticity(changeValues: true);
 
         var mtx = new DenseMatrix(6, 6);
-        mtx[0, 0] = numericBox11.Value;
-        mtx[0, 1] = mtx[1, 0] = numericBox12.Value;
-        mtx[0, 2] = mtx[2, 0] = numericBox13.Value;
-        mtx[0, 3] = mtx[3, 0] = numericBox14.Value;
-        mtx[0, 4] = mtx[4, 0] = numericBox15.Value;
-        mtx[0, 5] = mtx[5, 0] = numericBox16.Value;
-
-        mtx[1, 1] = numericBox22.Value;
-        mtx[1, 2] = mtx[2, 1] = numericBox23.Value;
-        mtx[1, 3] = mtx[3, 1] = numericBox24.Value;
-        mtx[1, 4] = mtx[4, 1] = numericBox25.Value;
-        mtx[1, 5] = mtx[5, 1] = numericBox26.Value;
-
-        mtx[2, 2] = numericBox33.Value;
-        mtx[2, 3] = mtx[3, 2] = numericBox34.Value;
-        mtx[2, 4] = mtx[4, 2] = numericBox35.Value;
-        mtx[2, 5] = mtx[5, 2] = numericBox36.Value;
-
-        mtx[3, 3] = numericBox44.Value;
-        mtx[3, 4] = mtx[4, 3] = numericBox45.Value;
-        mtx[3, 5] = mtx[5, 3] = numericBox46.Value;
-
-        mtx[4, 4] = numericBox55.Value;
-        mtx[4, 5] = mtx[5, 4] = numericBox56.Value;
-
-        mtx[5, 5] = numericBox66.Value;
+        // 261230Cl 変更前 (26 行)
+        //mtx[0, 0] = numericBox11.Value;
+        //mtx[0, 1] = mtx[1, 0] = numericBox12.Value;
+        //mtx[0, 2] = mtx[2, 0] = numericBox13.Value;
+        //mtx[0, 3] = mtx[3, 0] = numericBox14.Value;
+        //mtx[0, 4] = mtx[4, 0] = numericBox15.Value;
+        //mtx[0, 5] = mtx[5, 0] = numericBox16.Value;
+        //
+        //mtx[1, 1] = numericBox22.Value;
+        //mtx[1, 2] = mtx[2, 1] = numericBox23.Value;
+        //mtx[1, 3] = mtx[3, 1] = numericBox24.Value;
+        //mtx[1, 4] = mtx[4, 1] = numericBox25.Value;
+        //mtx[1, 5] = mtx[5, 1] = numericBox26.Value;
+        //
+        //mtx[2, 2] = numericBox33.Value;
+        //mtx[2, 3] = mtx[3, 2] = numericBox34.Value;
+        //mtx[2, 4] = mtx[4, 2] = numericBox35.Value;
+        //mtx[2, 5] = mtx[5, 2] = numericBox36.Value;
+        //
+        //mtx[3, 3] = numericBox44.Value;
+        //mtx[3, 4] = mtx[4, 3] = numericBox45.Value;
+        //mtx[3, 5] = mtx[5, 3] = numericBox46.Value;
+        //
+        //mtx[4, 4] = numericBox55.Value;
+        //mtx[4, 5] = mtx[5, 4] = numericBox56.Value;
+        //
+        //mtx[5, 5] = numericBox66.Value;
+        for (int i = 0; i < 6; i++) // 261230Cl 変更
+            for (int j = i; j < 6; j++)
+                mtx[i, j] = mtx[j, i] = Boxes[i, j].Value;
 
         if (radioButtonStiffness.Checked)
         {

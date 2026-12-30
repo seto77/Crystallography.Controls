@@ -69,7 +69,7 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     [DefaultValue(false)] // 260607Cl
     public bool LogScaleBar { get => trackBarAdvancedMaximum.LogScrollBar; set => trackBarAdvancedMaximum.LogScrollBar = trackBarAdvancedMinimum.LogScrollBar = value; }
 
-    /// <summary>描画しているソース画像の範囲を取得/設定する</summary>
+    /// <summary>描画しているソース画像の範囲を取得する (261230Cl 訂正)</summary>
     public RectangleD DrawingArea { get => scalablePictureBox.DrawingArea; }
 
     /// <summary>マウス位置の情報を表示するかどうか</summary>
@@ -90,7 +90,7 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     [DefaultValue(true)] // 260607Cl
     public bool MagInfoVisible { set { magInfoVisible = value; panelMagInfo.Visible = value; } get => magInfoVisible; } //260726Cl: getter は意図した状態を返す
 
-    /// <summary>コピーボタンを表示するかどうか</summary>
+    ///// <summary>コピーボタンを表示するかどうか (261230Cl 訂正)</summary>
     //public bool CopyButtonVisible
     //{
     //    get => buttonCopyToClipBoard.Visible;
@@ -144,7 +144,7 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     public bool FrequencyGraphVisible { set { frequencyGraphVisible = value; graphControl.Visible = value; } get => frequencyGraphVisible; } //260726Cl
 
     [Category("Image Filter")]
-    /// <summary>ImageFilterを有効にするかどうか</summary>
+    /// <summary>ImageFilterのパネルを表示するかどうか (261230Cl 訂正)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(true)] // 260607Cl
     public bool ImageFilterVisible { set { imageFilterVisible = value; flowLayoutPanelImageFilter.Visible = value; } get => imageFilterVisible; } //260726Cl
@@ -156,13 +156,13 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     public bool ImageFilter_GaussianBlur { set => checkBoxGaussianBlur.Checked = value; get => checkBoxGaussianBlur.Checked; }
 
     [Category("Image Filter")]
-    /// <summary>GaussianFilterを有効にするかどうか</summary>
+    /// <summary>GaussianFilterのチェックボックスを表示するかどうか (261230Cl 訂正)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(true)] // 260607Cl
     public bool ImageFilter_GaussianBlurVisible { set { imageFilterGaussianBlurVisible = value; checkBoxGaussianBlur.Visible = value; } get => imageFilterGaussianBlurVisible; } //260726Cl
 
     [Category("Image Filter")]
-    /// <summary>GaussianFilterの</summary>
+    /// <summary>GaussianFilterの半値全幅 (FWHM、ピクセル単位)。名前は Radius だが半径ではない (261230Cl 訂正)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(1.0)] // 260607Cl
     public double ImageFilter_GaussianBlurRadius { set => numericBoxGaussianFWHM.Value = value; get => numericBoxGaussianFWHM.Value; }
@@ -174,7 +174,7 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     public bool ImageFilter_DustAndScratches { set => checkBoxDustScratches.Checked = value; get => checkBoxDustScratches.Checked; }
 
     [Category("Image Filter")]
-    /// <summary>Dust＆Scratchesを有効にするかどうか</summary>
+    /// <summary>Dust＆Scratchesのチェックボックスを表示するかどうか (261230Cl 訂正)</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [DefaultValue(true)] // 260607Cl
     public bool ImageFilter_DustAndScratchesVisible { set { imageFilterDustAndScratchesVisible = value; checkBoxDustScratches.Visible = value; } get => imageFilterDustAndScratchesVisible; } //260726Cl
@@ -425,14 +425,22 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     {
         var linear = comboBoxScale1.SelectedIndex == 1;
 
-        if (comboBoxScale2.SelectedIndex == 0)//Gray
-            PseudoBitmap.SetScaleGray(linear);
-        else if (comboBoxScale2.SelectedIndex == 1)//Cold-Warm
-            PseudoBitmap.SetScaleColdWarm(linear);
-        else if (comboBoxScale2.SelectedIndex == 2)//Spectrum
-            PseudoBitmap.SetScaleSpectrum(linear);
-        else if (comboBoxScale2.SelectedIndex == 3)//Fire
-            PseudoBitmap.SetScaleFire(linear);
+        // 261230Cl 変更前
+        //if (comboBoxScale2.SelectedIndex == 0)//Gray
+        //    PseudoBitmap.SetScaleGray(linear);
+        //else if (comboBoxScale2.SelectedIndex == 1)//Cold-Warm
+        //    PseudoBitmap.SetScaleColdWarm(linear);
+        //else if (comboBoxScale2.SelectedIndex == 2)//Spectrum
+        //    PseudoBitmap.SetScaleSpectrum(linear);
+        //else if (comboBoxScale2.SelectedIndex == 3)//Fire
+        //    PseudoBitmap.SetScaleFire(linear);
+        switch (comboBoxScale2.SelectedIndex) // 261230Cl 変更
+        {
+            case 0: PseudoBitmap.SetScaleGray(linear); break;
+            case 1: PseudoBitmap.SetScaleColdWarm(linear); break;
+            case 2: PseudoBitmap.SetScaleSpectrum(linear); break;
+            case 3: PseudoBitmap.SetScaleFire(linear); break;
+        }
     }
 
     private void SyncScaleSelectionFromPseudoBitmap()
@@ -527,8 +535,6 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     #region イベント
 
     /// <summary>マウスイベント用のデリゲート</summary>
-    /// <param name="sender">sender</param>
-    /// <param name="e">e</param>
     /// <param name="pt">ソース画像座標</param>
     /// <returns>その後のイベントをキャンセルする場合: true</returns>
     public delegate bool MouseEvent(object sender, MouseEventArgs e, PointD pt);
@@ -748,13 +754,14 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
         Paint2?.Invoke(sender, e);
     }
 
-    private void buttonCopyToClipBoard_Click(object sender, EventArgs e)
-    {
-        //Clipboard.SetDataObject(PseudoBitmap.GetImage(new RectangleD(0, 0, PseudoBitmap.Width, PseudoBitmap.Height), new Size(PseudoBitmap.Width, PseudoBitmap.Height))); // 261125Cl 変更前
-        // 261125Cl 変更 (IPAnalyzer の依頼): 内部のキャッシュを貸し出さず (copy: false だと後の描画で中身が変わる・破棄される)、自分の画像を作って書き写す
-        using var bmp = PseudoBitmap.CreateImage(new RectangleD(0, 0, PseudoBitmap.Width, PseudoBitmap.Height), new Size(PseudoBitmap.Width, PseudoBitmap.Height));
-        if (bmp != null) Clipboard.SetImage(bmp); // copy: true で書き写すので直後に破棄してよい (CopyAsBitmap と同じ)
-    }
+    // 261230Cl 変更前: どこからも結ばれていない (ボタン buttonCopyToClipBoard は Designer に無く、上の CopyButtonVisible もコメントアウト済み)
+    //private void buttonCopyToClipBoard_Click(object sender, EventArgs e)
+    //{
+    //    //Clipboard.SetDataObject(PseudoBitmap.GetImage(new RectangleD(0, 0, PseudoBitmap.Width, PseudoBitmap.Height), new Size(PseudoBitmap.Width, PseudoBitmap.Height))); // 261125Cl 変更前
+    //    // 261125Cl 変更 (IPAnalyzer の依頼): 内部のキャッシュを貸し出さず (copy: false だと後の描画で中身が変わる・破棄される)、自分の画像を作って書き写す
+    //    using var bmp = PseudoBitmap.CreateImage(new RectangleD(0, 0, PseudoBitmap.Width, PseudoBitmap.Height), new Size(PseudoBitmap.Width, PseudoBitmap.Height));
+    //    if (bmp != null) Clipboard.SetImage(bmp); // copy: true で書き写すので直後に破棄してよい (CopyAsBitmap と同じ)
+    //}
 
     public void ReadImage(string fileName)
     {
@@ -822,21 +829,33 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
 
     private void buttonMag_Click(object sender, EventArgs e)
     {
-        var name = (sender as Button).Name;
-        if (name.Contains("Mag1"))
-            scalablePictureBox.Zoom = 1;
-        else if (name.Contains("Mag2"))
-            scalablePictureBox.Zoom = 2;
-        else if (name.Contains("Mag4"))
-            scalablePictureBox.Zoom = 4;
-        else if (name.Contains("Mag_2"))
-            scalablePictureBox.Zoom = 0.5;
-        else if (name.Contains("Mag_4"))
-            scalablePictureBox.Zoom = 0.25;
-        else if (name.Contains("Mag_8"))
-            scalablePictureBox.Zoom = 0.125;
-        else if (name.Contains("Mag_16"))
-            scalablePictureBox.Zoom = 0.0625;
+        // 261230Cl 変更前
+        //var name = (sender as Button).Name;
+        //if (name.Contains("Mag1"))
+        //    scalablePictureBox.Zoom = 1;
+        //else if (name.Contains("Mag2"))
+        //    scalablePictureBox.Zoom = 2;
+        //else if (name.Contains("Mag4"))
+        //    scalablePictureBox.Zoom = 4;
+        //else if (name.Contains("Mag_2"))
+        //    scalablePictureBox.Zoom = 0.5;
+        //else if (name.Contains("Mag_4"))
+        //    scalablePictureBox.Zoom = 0.25;
+        //else if (name.Contains("Mag_8"))
+        //    scalablePictureBox.Zoom = 0.125;
+        //else if (name.Contains("Mag_16"))
+        //    scalablePictureBox.Zoom = 0.0625;
+        scalablePictureBox.Zoom = (sender as Button).Name switch // 261230Cl 変更: 名前は Designer の 7 個のボタン
+        {
+            "buttonMag1" => 1,
+            "buttonMag2" => 2,
+            "buttonMag4" => 4,
+            "buttonMag_2" => 0.5,
+            "buttonMag_4" => 0.25,
+            "buttonMag_8" => 0.125,
+            "buttonMag_16" => 0.0625,
+            _ => scalablePictureBox.Zoom, // 同じ値なら setter は何もしない
+        };
         UpdateResolutionLabel(); // (260322Ch) 倍率ボタン後の表示更新を helper へ寄せる
     }
 }

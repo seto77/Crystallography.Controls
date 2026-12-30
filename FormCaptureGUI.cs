@@ -58,13 +58,19 @@ public partial class FormCaptureGUI : FormBase
             try
             {
                 // 既に開いている場合はアクティブにする
-                foreach (Form form in Application.OpenForms)
+                // 261230Cl 変更前
+                //foreach (Form form in Application.OpenForms)
+                //{
+                //    if (form is FormCaptureGUI existing)
+                //    {
+                //        existing.Activate();
+                //        return true; // キーイベントを消費
+                //    }
+                //}
+                if (Application.OpenForms.OfType<FormCaptureGUI>().FirstOrDefault() is { } existing) // 261230Cl 変更
                 {
-                    if (form is FormCaptureGUI existing)
-                    {
-                        existing.Activate();
-                        return true; // キーイベントを消費
-                    }
+                    existing.Activate();
+                    return true; // キーイベントを消費
                 }
                 // 260323Cl: ショートカット押下時のアクティブフォームを対象とする
                 var activeForm = Form.ActiveForm;
@@ -307,7 +313,8 @@ public partial class FormCaptureGUI : FormBase
         return childNodes;
     }
 
-    private static List<TreeNode> CreateToolStripItemChildNodes(ToolStripItem item, string itemPath, HashSet<ToolStripItem> visitedItems)
+    //private static List<TreeNode> CreateToolStripItemChildNodes(ToolStripItem item, string itemPath, HashSet<ToolStripItem> visitedItems) // 261230Cl 変更前
+    private List<TreeNode> CreateToolStripItemChildNodes(ToolStripItem item, string itemPath, HashSet<ToolStripItem> visitedItems) // 261230Cl 変更: CreateToolStripItemNode を呼ぶので static を外した
     {
         var childNodes = new List<TreeNode>();
         if (item is not ToolStripDropDownItem dropDownItem) return childNodes;
@@ -318,21 +325,26 @@ public partial class FormCaptureGUI : FormBase
             if (!visitedItems.Add(childItem)) continue;
 
             var childPath = $"{itemPath}.{GetToolStripItemPathSegment(childItem, i)}";
-            var captureEnabled = CaptureExtender.IsCaptureEnabled(childItem);
-            var grandChildren = CreateToolStripItemChildNodes(childItem, childPath, visitedItems);
-            if (!captureEnabled && grandChildren.Count == 0) continue;
-
-            var name = string.IsNullOrEmpty(childItem.Name) ? $"({childItem.GetType().Name})" : childItem.Name;
-            var childNode = new TreeNode($"{name}  [{childItem.GetType().Name}]  {childItem.Bounds.Width}x{childItem.Bounds.Height}")
-            {
-                Tag = new CaptureTargetInfo(childItem, childPath),
-                Checked = captureEnabled
-            };
-
-            foreach (var grandChild in grandChildren)
-                childNode.Nodes.Add(grandChild); // 260717Cl: 素通しヘルパー AddChildNode をインライン化
-
-            childNodes.Add(childNode);
+            // 261230Cl 変更前
+            //var captureEnabled = CaptureExtender.IsCaptureEnabled(childItem);
+            //var grandChildren = CreateToolStripItemChildNodes(childItem, childPath, visitedItems);
+            //if (!captureEnabled && grandChildren.Count == 0) continue;
+            //
+            //var name = string.IsNullOrEmpty(childItem.Name) ? $"({childItem.GetType().Name})" : childItem.Name;
+            //var childNode = new TreeNode($"{name}  [{childItem.GetType().Name}]  {childItem.Bounds.Width}x{childItem.Bounds.Height}")
+            //{
+            //    Tag = new CaptureTargetInfo(childItem, childPath),
+            //    Checked = captureEnabled
+            //};
+            //
+            //foreach (var grandChild in grandChildren)
+            //    childNode.Nodes.Add(grandChild); // 260717Cl: 素通しヘルパー AddChildNode をインライン化
+            //
+            //childNodes.Add(childNode);
+            // 261230Cl 変更: CreateToolStripItemNode と同じ組み立てだったので、それを呼ぶ (ToolStripItem をたどるのは useCaptureExtenderMode のときだけなので、チェックの判定も同じ)
+            var childNode = CreateToolStripItemNode(childItem, childPath, visitedItems);
+            if (childNode != null)
+                childNodes.Add(childNode);
         }
 
         return childNodes;
@@ -381,18 +393,22 @@ public partial class FormCaptureGUI : FormBase
     private static bool ShouldStopChildTraversal(Control control)
     {
         // return control is NumericBox || control is ColorControl; // 旧実装: NumericBox / ColorControl のみ子 UI 列挙を止めていた
-        return control is NumericBox
-            || control is ColorControl
-            || control is WaveLengthControl
-            || control is TrackBarAdvanced
-            || control is ScalablePictureBox
-            || control is ScalablePictureBoxAdvanced
-            || control is GraphControl
-            || control is DistributionGraphControl
-            || control is ChemicalFormulaInputControl
-            || control is CheckedListboxAlpha
-            || control is SaclaControl
-            || control is HorizontalAxisUserControl; // (260323Ch) CaptureExtender 未設定フォームでは、従来どおり優先候補の複合 UserControl を本体のみキャプチャする
+        // 261230Cl 変更前
+        //return control is NumericBox
+        //    || control is ColorControl
+        //    || control is WaveLengthControl
+        //    || control is TrackBarAdvanced
+        //    || control is ScalablePictureBox
+        //    || control is ScalablePictureBoxAdvanced
+        //    || control is GraphControl
+        //    || control is DistributionGraphControl
+        //    || control is ChemicalFormulaInputControl
+        //    || control is CheckedListboxAlpha
+        //    || control is SaclaControl
+        //    || control is HorizontalAxisUserControl; // (260323Ch) CaptureExtender 未設定フォームでは、従来どおり優先候補の複合 UserControl を本体のみキャプチャする
+        // (260323Ch) CaptureExtender 未設定フォームでは、従来どおり優先候補の複合 UserControl を本体のみキャプチャする
+        return control is NumericBox or ColorControl or WaveLengthControl or TrackBarAdvanced or ScalablePictureBox or ScalablePictureBoxAdvanced
+            or GraphControl or DistributionGraphControl or ChemicalFormulaInputControl or CheckedListboxAlpha or SaclaControl or HorizontalAxisUserControl; // 261230Cl 変更
     }
 
     private static bool ShouldSkipStandaloneCapture(Control control)
@@ -417,10 +433,8 @@ public partial class FormCaptureGUI : FormBase
     }
 
     // 260717Cl (/simplify): Select All / Deselect All で真偽値のみ異なる同一ループを CheckAllNodes へ統合。
-    /// <summary>Select All ボタン</summary>
     private void buttonSelectAll_Click(object sender, EventArgs e) => CheckAllNodes(true);
 
-    /// <summary>Deselect All ボタン</summary>
     private void buttonDeselectAll_Click(object sender, EventArgs e) => CheckAllNodes(false);
 
     private void CheckAllNodes(bool isChecked)
@@ -432,7 +446,6 @@ public partial class FormCaptureGUI : FormBase
         }
     }
 
-    /// <summary>Refresh ボタン</summary>
     private void buttonRefresh_Click(object sender, EventArgs e)
     {
         // BuildTree(); // 260521Cl 旧: ツリーのみ再構築
@@ -464,7 +477,6 @@ public partial class FormCaptureGUI : FormBase
         return Path.Combine(exeDir, langDir);
     }
 
-    /// <summary>Capture ボタン</summary>
     private void buttonCapture_Click(object sender, EventArgs e)
     {
         var outputDir = textBoxOutputDir.Text; // 260323Cl
@@ -554,7 +566,6 @@ public partial class FormCaptureGUI : FormBase
         };
     }
 
-    /// <summary>単一コントロールをキャプチャ</summary>
     private static void CaptureControl(Control control, string path, string outputDir, List<Dictionary<string, object>> infoList, bool ignoreLegacyCaptureRules = false)
     {
         if (control.Width <= 0 || control.Height <= 0) return;
@@ -566,7 +577,8 @@ public partial class FormCaptureGUI : FormBase
 
         var fileName = GuiCaptureHarness.SanitizeFileName(path) + ".png";
         // var captureTarget = control; // 旧実装: 常に対象コントロール自身の矩形だけをキャプチャしていた
-        var captureTarget = GetCaptureRegionControl(control, ignoreLegacyCaptureRules); // (260323Ch) extender 優先モードの TabPage は親 TabControl のタブ見出しも含めて撮る
+        //var captureTarget = GetCaptureRegionControl(control, ignoreLegacyCaptureRules); // (260323Ch) extender 優先モードの TabPage は親 TabControl のタブ見出しも含めて撮る // 261230Cl 変更前
+        var captureTarget = ignoreLegacyCaptureRules && control is TabPage { Parent: TabControl tabControl } ? tabControl : control; // 261230Cl 変更 // (260323Ch) extender 優先モードの TabPage は親 TabControl のタブ見出しも含めて撮る
 
         // 260323Cl: CopyFromScreen で画面上の実際の表示をキャプチャする
         // DrawToBitmap (WM_PRINT) ではタブヘッダー等が正しく描画されず、GPU描画も取得できないため
@@ -588,7 +600,7 @@ public partial class FormCaptureGUI : FormBase
             return;
         }
 
-        // 260323Cl: ImageSharp で最大圧縮 (8ビットパレット + 最高圧縮レベル)
+        // 260323Cl: PNG で保存 (初めは ImageSharp の最大圧縮だったが、260513Cl に System.Drawing 標準の保存へ変えた) (261230Cl 訂正)
         bmp.Save(Path.Combine(outputDir, fileName), ImageFormat.Png); // 260717Cl: 素通し化した SaveCompressedPng をインライン化 (ImageSharp 撤去後は名前も実態と乖離)
         bmp.Dispose();
 
@@ -601,7 +613,6 @@ public partial class FormCaptureGUI : FormBase
             ["bounds"] = new { x = captureTarget.Left, y = captureTarget.Top, w = captureTarget.Width, h = captureTarget.Height }
         };
 
-        // ToolTip テキスト取得を試みる
         var toolTipText = GetToolTipText(control);
         if (!string.IsNullOrEmpty(toolTipText))
             info["toolTip"] = toolTipText;
@@ -609,12 +620,13 @@ public partial class FormCaptureGUI : FormBase
         infoList.Add(info);
     }
 
-    private static Control GetCaptureRegionControl(Control control, bool ignoreLegacyCaptureRules)
-    {
-        return ignoreLegacyCaptureRules && control is TabPage tabPage && tabPage.Parent is TabControl tabControl
-            ? tabControl // (260323Ch) TabPage 単体指定でも選択中タブ見出しを含めた見た目で残す
-            : control;
-    }
+    // 261230Cl 変更前: 呼び出しは CaptureControl の 1 か所だけなので展開した
+    //private static Control GetCaptureRegionControl(Control control, bool ignoreLegacyCaptureRules)
+    //{
+    //    return ignoreLegacyCaptureRules && control is TabPage tabPage && tabPage.Parent is TabControl tabControl
+    //        ? tabControl // (260323Ch) TabPage 単体指定でも選択中タブ見出しを含めた見た目で残す
+    //        : control;
+    //}
 
     private static void CaptureToolStripItem(ToolStripItem item, string path, string outputDir, List<Dictionary<string, object>> infoList)
     {
@@ -680,9 +692,11 @@ public partial class FormCaptureGUI : FormBase
             return contextMenuStrip;
         }
 
-        return item.Owner is ToolStripDropDown toolStripDropDown
-            ? toolStripDropDown // (260323Ch) Open のような配下項目は属している開いたメニュー全体を撮る
-            : item.Owner;
+        // 261230Cl 変更前
+        //return item.Owner is ToolStripDropDown toolStripDropDown
+        //    ? toolStripDropDown // (260323Ch) Open のような配下項目は属している開いたメニュー全体を撮る
+        //    : item.Owner;
+        return item.Owner; // 261230Cl 変更: どちらの枝も同じ item.Owner だった // (260323Ch) Open のような配下項目は属している開いたメニュー全体を撮る
     }
 
     /// <summary>260323Cl 追加: コントロールの祖先に TabPage があれば、そのタブを選択して TabControl を前面に出す</summary>
@@ -747,7 +761,6 @@ public partial class FormCaptureGUI : FormBase
         Application.DoEvents();
     }
 
-    /// <summary>チェックされたノードを収集</summary>
     private static void CollectCheckedNodes(TreeNodeCollection nodes, List<TreeNode> result)
     {
         foreach (TreeNode node in nodes)
@@ -758,10 +771,8 @@ public partial class FormCaptureGUI : FormBase
         }
     }
 
-    /// <summary>コントロールに設定されている ToolTip テキストを取得</summary>
     private static string GetToolTipText(Control control)
     {
-        // 親フォームの ToolTip コンポーネントを探す
         var form = control.FindForm();
         if (form == null) return null;
 

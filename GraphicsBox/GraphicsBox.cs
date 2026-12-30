@@ -35,10 +35,13 @@ public class GraphicsBox : PictureBox
     /// (回折シミュレーター・ステレオネット・EBSD・ScalablePictureBox)。共有部品なので IPAnalyzer・PDIndexer の画像表示も同じになる</summary>
     public const double ClickZoomOutFactor = 1.2;
 
-    /// <summary>GraphicBox の既定コンストラクタ。</summary>
     public GraphicsBox()
     {
-        InitializeGraphicBox();
+        //InitializeGraphicBox(); // 261230Cl 変更前: 呼び出しはここだけなので、中身を展開した
+        // 260717Cl: SetStyle はフラグ enum の OR 指定を受け付けるため 5 連呼びを 1 呼び出しへ統合。
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                 ControlStyles.SupportsTransparentBackColor | ControlStyles.Selectable, true); // Selectable: (260322Ch) マウス操作後に Focus を受けてホイールを取りやすくする
+        DoubleBuffered = true;
     }
 
     /// <summary>コンテナへ自動登録する互換コンストラクタ。</summary>
@@ -148,14 +151,15 @@ public class GraphicsBox : PictureBox
         previousBitmap?.Dispose();
     }
 
-    /// <summary>コントロール初期状態を設定する。</summary>
-    private void InitializeGraphicBox()
-    {
-        // 260717Cl: SetStyle はフラグ enum の OR 指定を受け付けるため 5 連呼びを 1 呼び出しへ統合。
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
-                 ControlStyles.SupportsTransparentBackColor | ControlStyles.Selectable, true); // Selectable: (260322Ch) マウス操作後に Focus を受けてホイールを取りやすくする
-        DoubleBuffered = true;
-    }
+    // 261230Cl 変更前: 呼び出しがコンストラクターの 1 か所だけなので、そこへ展開した
+    ///// <summary>コントロール初期状態を設定する。</summary>
+    //private void InitializeGraphicBox()
+    //{
+    //    // 260717Cl: SetStyle はフラグ enum の OR 指定を受け付けるため 5 連呼びを 1 呼び出しへ統合。
+    //    SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+    //             ControlStyles.SupportsTransparentBackColor | ControlStyles.Selectable, true); // Selectable: (260322Ch) マウス操作後に Focus を受けてホイールを取りやすくする
+    //    DoubleBuffered = true;
+    //}
 
     /// <summary>描画バッファ合成後、最前面へ一時図形 (ラバーバンド等) を描くためのイベント。260723Cl 追加</summary>
     public event PaintEventHandler PaintOverlay;

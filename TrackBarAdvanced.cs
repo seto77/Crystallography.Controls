@@ -170,7 +170,7 @@ namespace Crystallography.Controls
                                 trackBar.Value = (int)((value - Minimum) / (Maximum - Minimum) * trackBar.Maximum + 0.5);
                             else
                             {
-                                if (Minimum < 0 && Maximum > 0)//最大が0以上、最小値が0以下の場合
+                                if (Minimum < 0 && Maximum > 0)
                                 {
                                     double center = trackBar.Maximum * Math.Log(-numericBox.Minimum) / (Math.Log(numericBox.Maximum) + Math.Log(-numericBox.Minimum));
 
@@ -260,7 +260,7 @@ namespace Crystallography.Controls
                 Value = (numericBox.Maximum - numericBox.Minimum) * ((double)trackBar.Value / trackBar.Maximum) + numericBox.Minimum;
             else
             {//logモードの時
-                if (numericBox.Minimum < 0 && numericBox.Maximum > 0)//最大が0以上、最小値が0以下の場合
+                if (numericBox.Minimum < 0 && numericBox.Maximum > 0)
                 {
                     int center = (int)(trackBar.Maximum * Math.Log(-numericBox.Minimum) / (Math.Log(numericBox.Maximum) + Math.Log(-numericBox.Minimum)) + 0.5);
 

@@ -97,9 +97,9 @@ public class MacroBase
     // なったあとも、IPAnalyzer 側 Macro が override で固有処理を維持できるように。
     public virtual void SetMacroToMenu(string[] name) => mainObject.SetMacroToMenu(name);
 
-    // 260414Cl 追加 サンプルマクロ。保存済みマクロが空のとき FormMacro が初回表示時に
-    // この一覧を挿入する。各アプリの Macro 派生クラスで override して初心者向けテンプレを
-    // 提供できる。既定では空。各要素は (名前, コード本体) の tuple。
+    // 260414Cl 追加 サンプルマクロ。FormMacro の「Show samples」(checkBoxSamples) を入れている間、
+    // この一覧を読み取り専用で表示する。各アプリの Macro 派生クラスで override して初心者向けテンプレを
+    // 提供できる。既定では空。各要素は (名前, コード本体) の tuple。(261230Cl 訂正)
     public virtual (string name, string body)[] SampleMacros => [];
 }
 

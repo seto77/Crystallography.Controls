@@ -14,7 +14,7 @@ public class SymmetryDiagramPositions : SymmetryDiagramCommon
     #region 定数
     // (260502Cl) 一般点 (右図) の描画寸法をクラス冒頭に集約。単位は全て pixel。
 
-    /// <summary>(260502Cl) 一般点 ○ の半径をセル寸法 (a, b の短い方) に対する比率で指定。RenderGeneralPositions で実 pixel 値 (CircleRadius) に換算される。</summary>
+    /// <summary>(260502Cl) 一般点 ○ の半径をセル寸法 (a, b の短い方) に対する比率で指定。TryCreatePositionsScene で実 pixel 値 (CircleRadius) に換算される。 (261230Cl 訂正)</summary>
     private const double CircleRadiusFraction = 0.0225;
     // private static float CircleRadius = 4.25f; // 旧: 描画ごとの半径を static 一時状態で共有していた。
 
@@ -141,7 +141,6 @@ public class SymmetryDiagramPositions : SymmetryDiagramCommon
         var placements = new List<Placement>();
         foreach (var p in allPoints)
             CollectPlacements(placements, layout, p, proj, tx, ty, tz, displayMaxS);
-        // 旧: quadrantClip による後段の表示範囲制限は廃止。
         if (isCubic) DrawCubicTriangles(g, layout, proj, allPoints, tx, ty, tz, displayMaxS);
         DrawClusters(g, placements, labelFont, scale, projAxisIdx, circleRadius);
     }
@@ -428,9 +427,11 @@ public class SymmetryDiagramPositions : SymmetryDiagramCommon
 
     private static int ClusterAxisIndex(ClusterInfo info, int fallback)
     {
-        foreach (var label in info.Proper) { int idx = LabelAxisIndex(label); if (idx >= 0) return idx; }
-        foreach (var label in info.Improper) { int idx = LabelAxisIndex(label); if (idx >= 0) return idx; }
-        return fallback;
+        // 261230Cl 変更前
+        //foreach (var label in info.Proper) { int idx = LabelAxisIndex(label); if (idx >= 0) return idx; }
+        //foreach (var label in info.Improper) { int idx = LabelAxisIndex(label); if (idx >= 0) return idx; }
+        //return fallback;
+        return info.Proper.Concat(info.Improper).Select(LabelAxisIndex).FirstOrDefault(idx => idx >= 0, fallback); // 261230Cl 変更
     }
 
     /// <summary>近接する Placement (画面座標 ≤ tol) を 1 つの cluster にまとめる。

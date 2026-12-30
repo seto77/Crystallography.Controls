@@ -171,7 +171,8 @@ public partial class DpiAwareDataGridView
     private static bool SameNumber(double raw, string shown)
     {
         if (!double.TryParse(shown, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var v)) return false;
-        if (double.IsNaN(raw) || double.IsInfinity(raw)) return v.Equals(raw);
+        //if (double.IsNaN(raw) || double.IsInfinity(raw)) return v.Equals(raw); // 261230Cl 変更前
+        if (!double.IsFinite(raw)) return v.Equals(raw); // 261230Cl 変更
         double tolerance;
         if (shown.Contains('e', StringComparison.OrdinalIgnoreCase)) // 指数表記は仮数の桁で
         {
