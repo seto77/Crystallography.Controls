@@ -1514,9 +1514,10 @@ public partial class GraphControl : UserControlBase
                 if (min >= 0 && (max > 1000 || max < 0.001))//対数表示する場合
                     // 260718Cl 修正: i*step==0 のとき Math.Log10(0)=-∞ → (int) で int.MinValue、仮数部が 0/10^-∞=NaN となり
                     // 目盛りラベルが "NaNE-2147483648" になっていた。実数表示分岐 (下) と同様に 0 は "0" と表示する。
-                    str = i * step == 0 ? "0" : ((i * step) / Math.Pow(10, (int)Math.Log10(i * step))).ToString("#,#.###############") + "E" + ((int)Math.Log10(i * step)).ToString();
+                    str = i * step == 0 ? "0" : ((i * step) / Math.Pow(10, (int)Math.Log10(i * step))).ToString("#,0.###############") + "E" + ((int)Math.Log10(i * step)).ToString(); // 261228Cl 変更: #,# → #,0 (下と同じ)
                 else//実数表示する場合
-                    str = i * step == 0 ? "0" : Math.Round(i * step, 5).ToString("#,#.###############");
+                    //str = i * step == 0 ? "0" : Math.Round(i * step, 5).ToString("#,#.###############"); // 261228Cl 変更前: 1 より小さい目盛りが「.5」になる
+                    str = i * step == 0 ? "0" : Math.Round(i * step, 5).ToString("#,0.###############"); // 261228Cl 変更: 「0.5」と書く
                 results.Add(i * step, str);
             }
         }
