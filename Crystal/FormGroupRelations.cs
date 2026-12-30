@@ -747,7 +747,7 @@ public partial class FormGroupRelations : FormBase
             labelLatex3.Text = "";
         }
         // 260706Ch: 「この類の共役部分群数: N」(s.ConjugateCount) の表示行は labelLatex2/3 への移行時に
-        // 表示先を失ったまま残っている。UI 上この情報は現在どこにも表示されていない (機能欠落、要確認)。
+        // 詳細欄の表示先を失ったまま残っている。数が 2 以上のときだけ、一覧の項目に「×N」と出る (MakeSubNode・MakeSuperNode)。(261230Cl 訂正)
         //sb.AppendLine();
         //sb.Append(Loc(en: "Conjugate subgroups in this class: ", ja: "この類の共役部分群数: ", de: "Konjugierte Untergruppen dieser Klasse: ", fr: "Sous-groupes conjugués de cette classe : ", es: "Subgrupos conjugados de esta clase: ", pt: "Subgrupos conjugados desta classe: ", it: "Sottogruppi coniugati di questa classe: ", ru: "Сопряжённых подгрупп в классе: ", zhHans: "本类共轭子群数: ", zhHant: "本類共軛子群數: ", ko: "이 클래스의 켤레 부분군 수: ") + s.ConjugateCount);
         //labelMatrix.Text = sb.ToString();

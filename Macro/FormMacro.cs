@@ -230,12 +230,17 @@ public partial class FormMacro : FormBase
         // 50ms ごとにキャンセル要求をチェックする。260414Cl Cancel 要求時は
         // OperationCanceledException を握り潰さず投げ上げ、IronPython の Execute から
         // そのまま RunMacro へ伝播させることで、次の行に進む前にスクリプトを中断する。
-        while (stepByStepMode && nextStepFlag == false)
+        _waitingForStep = true; // 261230Cl 追加: 待ちの間に画面の操作で別のマクロを始めさせない (RunMacro が見る)
+        try // 261230Cl 追加
         {
-            _cancelSource?.Token.ThrowIfCancellationRequested();
-            Application.DoEvents();
-            Thread.Sleep(50);
+            while (stepByStepMode && nextStepFlag == false)
+            {
+                _cancelSource?.Token.ThrowIfCancellationRequested();
+                Application.DoEvents();
+                Thread.Sleep(50);
+            }
         }
+        finally { _waitingForStep = false; } // 261230Cl 追加
         nextStepFlag = false;
         return _tracebackDelegate;
     }
@@ -288,6 +293,30 @@ public partial class FormMacro : FormBase
 
     private bool nextStepFlag = false;
 
+    // 261230Cl 追加: マクロの実行中か / ステップ実行で次の行を待っているか。実行中に別のマクロを始めると、変数・中止ボタン・ステップ実行の設定が混ざる
+    private bool _running = false, _waitingForStep = false;
+
+    /// <summary>261230Cl 追加: マクロの実行中 (ステップの待ちと、計算の途中の画面更新を含む) なら、そのことを知らせて true を返す。
+    /// 利用者がボタンやメニューからマクロを始めるときに呼ぶ (IPAnalyzer の自動処理のように、マクロの中から別のマクロを呼ぶ使い方は止めない)</summary>
+    public bool WarnIfRunning()
+    {
+        if (_running)
+            MessageBox.Show(Crystallography.Localization.Loc(
+                en: "Another macro is running. Wait until it finishes, or stop it.",
+                ja: "別のマクロを実行中です。終わるのを待つか、中止してから実行してください。",
+                de: "Ein anderes Makro wird gerade ausgeführt. Warten Sie, bis es beendet ist, oder brechen Sie es ab.",
+                fr: "Une autre macro est en cours d'exécution. Attendez qu'elle se termine ou arrêtez-la.",
+                es: "Se está ejecutando otra macro. Espere a que termine o deténgala.",
+                pt: "Outra macro está em execução. Aguarde o término ou interrompa-a.",
+                it: "È in esecuzione un'altra macro. Attendere il termine o interromperla.",
+                ru: "Выполняется другой макрос. Дождитесь его завершения или остановите его.",
+                zhHans: "另一个宏正在运行。请等待其结束，或先将其停止。",
+                zhHant: "另一個巨集正在執行。請等候其結束，或先將其停止。",
+                ko: "다른 매크로가 실행 중입니다. 끝날 때까지 기다리거나 중지한 후 실행하십시오."),
+                _titleBase, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        return _running;
+    }
+
     private void buttonNextStep_Click(object sender, EventArgs e) => nextStepFlag = true;
 
     private void buttonStopMacro_Click(object sender, EventArgs e)
@@ -302,6 +331,7 @@ public partial class FormMacro : FormBase
 
     private void buttonRunMacro_Click(object sender, EventArgs e)
     {
+        if (WarnIfRunning()) return; // 261230Cl 追加: メニューから始めたマクロの実行中は、このボタンが出たまま
         stepByStepMode = false;
 
         buttonStepByStep.Visible = buttonRunMacro.Visible = false;
@@ -312,6 +342,7 @@ public partial class FormMacro : FormBase
 
     private void buttonStepByStep_Click(object sender, EventArgs e)
     {
+        if (WarnIfRunning()) return; // 261230Cl 追加
         stepByStepMode = true;
 
         // 260414Cl 追加 buttonStopMacro を Step 実行中のみ可視化
@@ -333,6 +364,7 @@ public partial class FormMacro : FormBase
 
     public void RunMacroName(string macroName, bool _stepByStepMode = false)
     {
+        if (_waitingForStep) { WarnIfRunning(); return; } // 261230Cl 追加: 待っているマクロのステップ実行を解除する前に断る
         stepByStepMode = _stepByStepMode;
         var match = listBoxMacro.Items.Cast<MacroEntry>().FirstOrDefault(m => m.Name == macroName);
         if (match.Name == null)
@@ -346,6 +378,7 @@ public partial class FormMacro : FormBase
     public void RunMacro() => RunMacro(pyRichTextBox.Text);
     public void RunMacro(bool _stepByStepMode)
     {
+        if (_waitingForStep) { WarnIfRunning(); return; } // 261230Cl 追加
         stepByStepMode = _stepByStepMode;
         RunMacro(pyRichTextBox.Text);
     }
@@ -359,6 +392,14 @@ public partial class FormMacro : FormBase
     /// outputLimit = quiet のときに受ける出力の文字数の上限 (0 なら無制限。超えた分は捨て、記憶域も使わない)。errorOutput = 渡すと、stderr を Output に混ぜずにここへ入れる</summary>
     public (string Output, string Error) RunMacro(string srcCode, bool quiet = false, IReadOnlyDictionary<string, object> arguments = null, int outputLimit = 0, StringBuilder errorOutput = null)
     {
+        // 261230Cl 追加: ステップの待ちの間は、別のマクロを始めない。外からの実行 (quiet。Named Pipe など) は、待ちでなくても実行中なら断り、答えで知らせる
+        if (_waitingForStep || quiet && _running)
+        {
+            if (!quiet) WarnIfRunning();
+            return ("", "Another macro is running.");
+        }
+        if (quiet) stepByStepMode = false; // 261230Cl 追加: 前に「Step by step」で走らせた設定が残っていると、外からの実行が次の行の待ちで止まる
+
         // 261220Cl 追加: 先頭の「# mcp」の行。窓から走らせたときも、書き方の誤りを知らせ、既定値を入れた mcp_args を渡す (AI に許可する前に、ここで試せる)
         var header = MacroHeader.Parse(srcCode);
         if (header.Error != null)
@@ -425,6 +466,9 @@ public partial class FormMacro : FormBase
             if (stepByStepMode)
             {
                 splitContainer2.SplitterDistance = splitContainer2.Width - 220;
+                // 261230Cl 追加: ボタンからでなくステップ実行で始まったとき (PDIndexer が IPAnalyzer から受けるデバッグ実行) も出す。
+                //  待ちの間は「Run macro」「Step by step」を断るようにしたので、出ていないと待ちから抜けられない
+                buttonStopMacro.Visible = buttonNextStep.Visible = true;
                 IronPython.Hosting.Python.SetTrace(Engine, _tracebackDelegate);
             }
 
@@ -432,7 +476,12 @@ public partial class FormMacro : FormBase
             // 260414Cl 旧: new Task(...).RunSynchronously() で同期実行していたが、
             // RunSynchronously は呼び出しスレッド (UI スレッド) で動くだけで Task の
             // 意味が無く、CancellationToken も IronPython 側で尊重されないので撤去。
-            compiled.Execute(Scope);
+            // compiled.Execute(Scope); // 261230Cl 変更前
+            // 261230Cl 変更: 実行中の印を立てる。マクロの中から呼ばれたマクロが終わったときは、外側の実行中に戻す
+            var outer = _running;
+            _running = true;
+            try { compiled.Execute(Scope); }
+            finally { _running = outer; }
         }
         // 260414Cl Step 実行の Cancel による中断は通知不要 (ユーザー操作)
         // catch (OperationCanceledException) { } // 261220Cl 変更前
@@ -472,6 +521,7 @@ public partial class FormMacro : FormBase
             }
         }
         splitContainer2.SplitterDistance = splitContainer2.Width;
+        if (!_running) buttonStopMacro.Visible = buttonNextStep.Visible = false; // 261230Cl 追加: マクロの中から呼ばれたマクロの終わりでは、外側のために残す
         if (errorStream != null) errorOutput.Append(Encoding.Unicode.GetString(errorStream.ToArray())); // 261220Cl 追加
         return (quiet ? Encoding.Unicode.GetString(captureStream.ToArray()) : "", runtimeError ?? ""); // 260723Cl 追加 (UTF-16LE でデコード)
     }
@@ -592,16 +642,42 @@ public partial class FormMacro : FormBase
     /// <summary>260717Cl 追加 (/simplify): 未保存変更の確認ダイアログ (Yes=旧選択へ保存 / No=破棄 / Cancel=中断)。
     /// 続行してよければ true。巻き戻し処理は呼び出し側に残す (checkBoxSamples 復元 / SelectedIndex 復元で異なるため)。
     /// 旧: 同一の 12 行ブロックが checkBoxSamples_CheckedChanged / listBox_SelectedIndexChanged に重複していた。</summary>
-    private bool ConfirmSaveDirty()
+    /// <param name="closing">261230Cl 追加: アプリの終了・再起動の前にアプリ側から呼ぶとき true (この窓は閉じても隠れるだけなので、編集中の変更が確認なしで消えていた)。
+    /// 一覧に加えていない新しいマクロ・名前を変えたマクロも確かめ (「はい」なら「Add」と同じ)、中断・保存の失敗のときはこの窓を出す</param>
+    // private bool ConfirmSaveDirty() // 261230Cl 変更前
+    public bool ConfirmSaveDirty(bool closing = false) // 261230Cl 変更
     {
-        if (!_isDirty || _previousSelectedIndex < 0 || _previousSelectedIndex >= listBoxMacro.Items.Count)
+        // if (!_isDirty || _previousSelectedIndex < 0 || _previousSelectedIndex >= listBoxMacro.Items.Count) // 261230Cl 変更前
+        // 261230Cl 追加: 一覧のマクロを編集しているか。「Add」の後も一覧の選択は前のマクロのままなので、終了のときは名前が同じときだけ (Ctrl+S と同じ条件) その行へ上書きする。
+        //  違えば下の「Add」の扱いにし、選択されているだけの別のマクロを消さない
+        bool listed = _previousSelectedIndex >= 0 && _previousSelectedIndex < listBoxMacro.Items.Count
+            && (!closing || ((MacroEntry)listBoxMacro.Items[_previousSelectedIndex]).Name == textBoxMacroName.Text);
+        if (!_isDirty || (closing ? checkBoxSamples.Checked || !listed && string.IsNullOrWhiteSpace(pyRichTextBox.Text) : !listed)) // 261230Cl 変更: サンプルの表示中と空の本文は聞かない
             return true;
         var dr = MessageBox.Show(
-            "Save changes to the current macro?",
-            "Unsaved changes",
+            // "Save changes to the current macro?", // 261230Cl 変更前 (2 行)
+            // "Unsaved changes",
+            // 261230Cl 変更: アプリの終了のときにも出るので 11 言語に
+            Crystallography.Localization.Loc(en: "Save changes to the current macro?", ja: "編集中のマクロの変更を保存しますか？", de: "Änderungen am aktuellen Makro speichern?",
+                fr: "Enregistrer les modifications de la macro en cours ?", es: "¿Guardar los cambios de la macro actual?", pt: "Salvar as alterações da macro atual?",
+                it: "Salvare le modifiche alla macro corrente?", ru: "Сохранить изменения в текущем макросе?", zhHans: "是否保存对当前宏的更改？",
+                zhHant: "是否儲存對目前巨集的變更？", ko: "현재 매크로의 변경 내용을 저장하시겠습니까?"),
+            Crystallography.Localization.Loc(en: "Unsaved changes", ja: "未保存の変更", de: "Nicht gespeicherte Änderungen", fr: "Modifications non enregistrées", es: "Cambios sin guardar",
+                pt: "Alterações não salvas", it: "Modifiche non salvate", ru: "Несохранённые изменения", zhHans: "未保存的更改", zhHant: "未儲存的變更", ko: "저장되지 않은 변경 내용"),
             MessageBoxButtons.YesNoCancel,
             MessageBoxIcon.Warning);
-        return dr != DialogResult.Cancel && !(dr == DialogResult.Yes && !saveCurrentToIndex(_previousSelectedIndex));
+        // return dr != DialogResult.Cancel && !(dr == DialogResult.Yes && !saveCurrentToIndex(_previousSelectedIndex)); // 261230Cl 変更前
+        bool ok = dr == DialogResult.No;
+        if (dr == DialogResult.Yes && listed)
+            ok = saveCurrentToIndex(_previousSelectedIndex);
+        else if (dr == DialogResult.Yes) // 261230Cl 追加: 一覧に無い新しいマクロ・名前を変えたマクロは「Add」と同じ (名前が空・同じ名前の置き換えを断ったときは残る)
+        {
+            buttonAddMacro_Click(this, EventArgs.Empty);
+            ok = !_isDirty;
+        }
+        if (closing && ok) setDirty(false); // 261230Cl 追加: 「いいえ」の後、続く終了の処理でもう一度聞かない
+        else if (closing) { Visible = true; Activate(); } // 261230Cl 追加: 名前の入力などを続けられるように
+        return ok;
     }
 
     private bool saveCurrentToIndex(int index)

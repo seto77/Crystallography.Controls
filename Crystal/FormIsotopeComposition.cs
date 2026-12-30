@@ -44,7 +44,8 @@ public partial class FormIsotopeComposition : FormBase
     {
         if (e.RowIndex < 0 || e.ColumnIndex < 1) return;
         //if (!double.TryParse(e.FormattedValue?.ToString(), out var d) || d > 100) // 261105Cl 変更前
-        if (!double.TryParse(e.FormattedValue?.ToString(), out var d) || d > 100 || d < 0) // 261105Cl 変更: 負の存在比もはじく (下の案内文の 0〜100 と合わせる)
+        //if (!double.TryParse(e.FormattedValue?.ToString(), out var d) || d > 100 || d < 0) // 261105Cl 変更: 負の存在比もはじく (下の案内文の 0〜100 と合わせる) // 261230Cl 変更前
+        if (!double.TryParse(e.FormattedValue?.ToString(), out var d) || !(d >= 0 && d <= 100)) // 261230Cl 変更: 「NaN」は大小の比較がどれも偽で通っていたので、0〜100 に入る値だけを受け付ける
         {
             //MessageBox.Show("Incorrect Value!"); // 261105Cl 変更前
             // 261105Cl 変更 (監査 A25): 英語だけの固定文だったので 11 言語に。入れられる範囲も書く

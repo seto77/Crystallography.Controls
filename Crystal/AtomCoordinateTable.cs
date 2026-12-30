@@ -39,9 +39,17 @@ public partial class AtomCoordinateTable : UserControlBase
         {
             crystal = value;
             lastAtoms = null; // 260704Cl 追加: 結晶切替時にキャッシュ失効 (原子ゼロ結晶で early return しても stale な再描画をしない)
-            if (crystal?.Atoms == null || crystal.Atoms.Length == 0) return;
+            //if (crystal?.Atoms == null || crystal.Atoms.Length == 0) return; // 261230Cl 変更前: 前の結晶の選択欄・表・グラフが残っていた
             skipEvent = true;
             comboBox.Items.Clear();
+            if (crystal?.Atoms == null || crystal.Atoms.Length == 0) // 261230Cl 変更: 原子の無い結晶では、選択欄・表・グラフを空にして戻る
+            {
+                skipEvent = false;
+                atom = null;
+                dataSet.Tables[0].Clear();
+                pictureBox.Image = null;
+                return;
+            }
             foreach (var a in crystal.Atoms)
                 comboBox.Items.Add(a.Label);
             skipEvent = false;
@@ -70,7 +78,8 @@ public partial class AtomCoordinateTable : UserControlBase
     }
 
     private bool HasAtomsAndValidIndex =>
-        crystal?.Atoms != null && crystal.Atoms.Length > 0 && comboBox.SelectedIndex < crystal.Atoms.Length;
+        //crystal?.Atoms != null && crystal.Atoms.Length > 0 && comboBox.SelectedIndex < crystal.Atoms.Length; // 261230Cl 変更前
+        crystal?.Atoms != null && comboBox.SelectedIndex >= 0 && comboBox.SelectedIndex < crystal.Atoms.Length; // 261230Cl 変更: 何も選んでいないとき (-1) も無効にする (原子 0 個もここで外れる)
 
     private void comboBox_SelectedIndexChanged(object sender, EventArgs e)
     {
@@ -150,9 +159,11 @@ public partial class AtomCoordinateTable : UserControlBase
 
     private void DrawGraph(List<(string Label, double Distance)> atoms)
     {
-        if (pictureBox.Width <= 0 || pictureBox.Height <= 0 || atoms.Count == 0) return;
+        //if (pictureBox.Width <= 0 || pictureBox.Height <= 0 || atoms.Count == 0) return; // 261230Cl 変更前
+        if (pictureBox.Width <= 0 || pictureBox.Height <= 0) return; // 261230Cl 変更
         // 前回の bmp/g を破棄してリーク防止 (pictureBox.Image にも握られているため Image を先に外す)
         pictureBox.Image = null;
+        if (atoms.Count == 0) return; // 261230Cl 追加: 1 件も無いとき (最大距離 0 など) は、前のグラフを消して終わる
         if (bmp == null || bmp.Width != pictureBox.Width || bmp.Height != pictureBox.Height) // 260704Cl 追加: 同サイズなら Bitmap/Graphics を再利用 (バー幅連打・リサイズ時の LOH churn 回避)
         {
             //bmp?.Dispose(); g?.Dispose(); // (260611Ch) 旧: Graphics より先に Bitmap を破棄していた

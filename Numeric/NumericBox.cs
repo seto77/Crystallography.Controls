@@ -1123,7 +1123,10 @@ public partial class NumericBox : UserControlBase
             if (thousandsSeparator)                                                                                                                    // 260729Cl 追加: これまでフラグ未参照で常時区切っていた (既定 true なので表示は不変)
                 text = separateThousands(text);
         }
-        if (!text.StartsWith('-') && ShowPositiveSign && text != "0")
+        //if (!text.StartsWith('-') && ShowPositiveSign && text != "0") // 261230Cl 変更前
+        // 261230Cl 変更: 書式の指定で既に「+」が付いた文字列には重ねない。0 は桁数・指数表記によらず (0.00、0.00E+000) 「0」と同じく「+」を付けない
+        var isZero = text.Contains('0') && !text.Any(c => c is >= '1' and <= '9'); // 261230Cl 追加
+        if (ShowPositiveSign && !isZero && !text.StartsWith('-') && !text.StartsWith('+'))
             text = "+" + text;
 
         return text;

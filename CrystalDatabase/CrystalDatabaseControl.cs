@@ -235,7 +235,9 @@ public partial class CrystalDatabaseControl : UserControlBase
     /// <summary>261111Cl 追加: 進捗を ProgressChanged で知らせ、progress があればそこへも送る (sender はこのコントロール。従来は BackgroundWorker だった)。</summary>
     private void notifyProgress(IProgress<(double Progress, string Message)> progress, double value, string message)
     {
-        ProgressChanged?.Invoke(this, value, message);
+        //ProgressChanged?.Invoke(this, value, message); // 261230Cl 変更前
+        if (!IsDisposed) // 261230Cl 変更: 読み込みや保存の途中で窓が閉じると、残りの知らせが破棄済みの窓のラベルなどに届いて例外になるので、破棄の後は出さない
+            ProgressChanged?.Invoke(this, value, message);
         progress?.Report((value, message));
     }
 
@@ -751,8 +753,8 @@ public partial class CrystalDatabaseControl : UserControlBase
     }
 
     /// <summary>261111Cl 追加: CODデータベースのダウンロードや読み込み (旧 ReadCOD の async 版)。読み込みの完了まで待つ。
-    /// ローカルの COD が無いか壊れていれば、ダウンロードするか尋ねる。ローカルの COD が web 上と違えば、更新するか尋ねる。</summary>
-    /// <returns>読み込んだら true。キャンセルされた、ダウンロードに失敗した、または別の読み込み・保存・COD の取得が進行中 (このときは何もしない) なら false。</returns>
+    /// ローカルの COD が無い、壊れている、または web 上の見出しと違うときは、尋ねずにダウンロードする。見出しを確かめられないときは、ローカルが正しければそれを読む (261230Cl 訂正: 261201Cl の変更に合わせた)。</summary>
+    /// <returns>読み込んだら true。ダウンロードか読み込みに失敗した、または別の読み込み・保存・COD の取得が進行中 (このときは何もしない) なら false。</returns>
     public async Task<bool> ReadCODAsync(IProgress<(double Progress, string Message)> progress = null)
     {
         if (busy) return false; // 再入防止
