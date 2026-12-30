@@ -265,8 +265,12 @@ public partial class FormMacro : FormBase
             pyRichTextBox.HideSelection = false;
             // 260414Cl 旧: TextLines[j].Length+1 を手で総和して O(n) 計算 + Split 配列再生成。
             // GetFirstCharIndexFromLine / Lines に置き換え (highlightErrorLine と同じ作法)。
-            pyRichTextBox.SelectionStart = pyRichTextBox.GetFirstCharIndexFromLine(i - 1);
-            pyRichTextBox.SelectionLength = pyRichTextBox.Lines[i - 1].Length;
+            // 261231Cl 変更: 走っているマクロを表示しているときだけ選ぶ (待ちの間に一覧で別のマクロを選ぶと、違う文の行を選び、行が足りなければ例外でマクロが止まった)
+            if (pyRichTextBox.Text.ReplaceLineEndings("\n") == _runningSource)
+            {
+                pyRichTextBox.SelectionStart = pyRichTextBox.GetFirstCharIndexFromLine(i - 1);
+                pyRichTextBox.SelectionLength = pyRichTextBox.Lines[i - 1].Length;
+            }
 
             foreach (object o in (IronPython.Runtime.PythonDictionary)frame.f_locals)
             {
@@ -298,6 +302,7 @@ public partial class FormMacro : FormBase
 
     // 261230Cl 追加: マクロの実行中か / ステップ実行で次の行を待っているか。実行中に別のマクロを始めると、変数・中止ボタン・ステップ実行の設定が混ざる
     private bool _running = false, _waitingForStep = false;
+    private string _runningSource; // 261231Cl 追加: 実行中のマクロの文 (改行は \n)
 
     /// <summary>261230Cl 追加: マクロの実行中 (ステップの待ちと、計算の途中の画面更新を含む) なら、そのことを知らせて true を返す。
     /// 利用者がボタンやメニューからマクロを始めるときに呼ぶ (IPAnalyzer の自動処理のように、マクロの中から別のマクロを呼ぶ使い方は止めない)</summary>
@@ -483,10 +488,13 @@ public partial class FormMacro : FormBase
             // 意味が無く、CancellationToken も IronPython 側で尊重されないので撤去。
             // compiled.Execute(Scope); // 261230Cl 変更前
             // 261230Cl 変更: 実行中の印を立てる。マクロの中から呼ばれたマクロが終わったときは、外側の実行中に戻す
-            var outer = _running;
-            _running = true;
+            // var outer = _running; // 261231Cl 変更前 (3 行)
+            // _running = true;
+            // finally { _running = outer; }
+            var outer = (_running, _runningSource);
+            (_running, _runningSource) = (true, srcCode.ReplaceLineEndings("\n")); // 261231Cl 変更: 実行中の文も控える
             try { compiled.Execute(Scope); }
-            finally { _running = outer; }
+            finally { (_running, _runningSource) = outer; }
         }
         // 260414Cl Step 実行の Cancel による中断は通知不要 (ユーザー操作)
         // catch (OperationCanceledException) { } // 261220Cl 変更前

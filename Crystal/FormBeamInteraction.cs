@@ -383,13 +383,17 @@ public partial class FormBeamInteraction : FormBase
         if (checkBoxBragBrentano.Checked)
         {
             max = double.NegativeInfinity;
+            // 261231Cl 追加: 粉末では h と −h が重なる。対称心の無い結晶でも 1 本にまとめる (旧: 半分の高さの 2 本に分かれた)。異常分散で |F| が違うときは 2 つの平均
+            var f2 = c.VectorOfG.ToDictionary(g => g.Index, g => g.F.MagnitudeSquared());
             for (int i = 0; i < c.VectorOfG.Length; i++)
             {
                 var g = c.VectorOfG[i];
                 var twoTheta = 2 * Math.Asin(g.Length * waveLength / 2);
-                if (SymmetryStatic.IsRootPlane(g.Index, c.Symmetry, out var indices) && !double.IsNaN(twoTheta))
+                // if (SymmetryStatic.IsRootPlane(g.Index, c.Symmetry, out var indices) && !double.IsNaN(twoTheta)) // 261231Cl 変更前
+                if (SymmetryStatic.IsRootPlane(g.Index, c.Symmetry, out var indices, addInversion: true) && !double.IsNaN(twoTheta)) // 261231Cl 変更
                 {
-                    var magnitude2 = g.F.MagnitudeSquared(); // (260426Ch)
+                    // var magnitude2 = g.F.MagnitudeSquared(); // (260426Ch) // 261231Cl 変更前
+                    var magnitude2 = (f2[g.Index] + f2.GetValueOrDefault((-g.Index.h, -g.Index.k, -g.Index.l), f2[g.Index])) / 2; // 261231Cl 変更
                     if (waveSource == WaveSource.Xray)
                         c.VectorOfG[i].RawIntensity = magnitude2 * indices.Length / c.CellVolumeSquare * (1 + Math.Cos(twoTheta) * Math.Cos(twoTheta)) / Math.Sin(twoTheta) / Math.Sin(twoTheta / 2);
                     else
@@ -408,7 +412,8 @@ public partial class FormBeamInteraction : FormBase
         var peaks = new List<(double twoTheta, double inten, int h, int k, int l)>();//260607Cl 回折ピークグラフ用 (反射表と同じフィルタ後データ)
         foreach (var g in c.VectorOfG)
         {
-            var root = SymmetryStatic.IsRootPlane(g.Index, c.Symmetry, out var indices);
+            // var root = SymmetryStatic.IsRootPlane(g.Index, c.Symmetry, out var indices); // 261231Cl 変更前
+            var root = SymmetryStatic.IsRootPlane(g.Index, c.Symmetry, out var indices, addInversion: checkBoxBragBrentano.Checked); // 261231Cl 変更: 粉末の表示では h と −h をまとめる
             if (checkBoxHideEquivalentPlane.Checked && !root)
                 continue;
 
