@@ -485,7 +485,6 @@ public partial class GraphControl : UserControlBase
     }
     private readonly List<PointD> verticalLineList = [];
 
-    /// <summary></summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [Category(" 6. 垂直線")]
     [Description("垂直線の色")]
@@ -801,7 +800,6 @@ public partial class GraphControl : UserControlBase
     }
 
     /// <summary>プロファイルを加える</summary>
-    /// <param name="p"></param>
     public void AddProfile(Profile p)
     {
         srcProfileList.Add(p);
@@ -1046,7 +1044,6 @@ public partial class GraphControl : UserControlBase
     }
 
     /// <summary>描画範囲を設定する (ただし、上限下限の範囲内で)</summary>
-    /// <param name="rect"></param>
     public void SetDrawingRange(RectangleD rect)
     {
         if (destProfileList == null || destProfileList.Count == 0 || destProfileList[0].Pt == null) return;
@@ -1059,7 +1056,6 @@ public partial class GraphControl : UserControlBase
     }
 
     /// <summary>X軸の描画範囲を設定する(Y軸はそのまま)</summary>
-    /// <param name="rect"></param>
     public void SetDrawingRangeX(RectangleD rect)
     {
         if (destProfileList == null || destProfileList.Count == 0 || destProfileList[0].Pt == null) return;
@@ -1070,7 +1066,6 @@ public partial class GraphControl : UserControlBase
     }
 
     /// <summary>X軸の描画範囲を設定する(Y軸は描画範囲内で拡大する)</summary>
-    /// <param name="rect"></param>
     public void SetDrawingRangeXandExpandY(RectangleD rect)
     {
         if (destProfileList == null || destProfileList.Count == 0 || destProfileList[0].Pt == null) return;
@@ -1482,11 +1477,6 @@ public partial class GraphControl : UserControlBase
 
     #region 目盛線
     /// <summary>上下限値(max, min)と最大目盛り数(maxDiv)から、目盛りの位置とラベルを生成する</summary>
-    /// <param name="min"></param>
-    /// <param name="max"></param>
-    /// <param name="maxDiv"></param>
-    /// <param name="log"></param>
-    /// <returns></returns>
     public static SortedList<double, string> GetDivisions(double min, double max, int maxDiv, bool log)
     {
         if (double.IsInfinity(min) || double.IsInfinity(max)) return [];
@@ -1803,9 +1793,6 @@ public partial class GraphControl : UserControlBase
         }
     }
     /// <summary>近いラインを探す</summary>
-    /// <param name="upperX"></param>
-    /// <param name="lowerX"></param>
-    /// <returns></returns>
     //260603Cl レビューメモ: メソッド名タイポ serchLineIndex→searchLineIndex。他にも Gradiation→Graduation, Visivle→Visible 等のタイポが点在。log軸時の lowerX<0 分岐(-Math.Pow(10,lowerX))も挙動が怪しく要確認。
     private int serchLineIndex(double upperX, double lowerX)
     {

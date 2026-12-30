@@ -542,40 +542,24 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
     public event MouseEvent MouseWheel2;
 
     /// <summary>マウスが押されたとき。コントロール本体でのその後のイベントをキャンセルする場合、返り値はtrue</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private bool scalablePictureBox_MouseDown2(object sender, MouseEventArgs e, PointD pt)
     {
         return InvokeMouseEventHandler(MouseDown2, sender, e, pt); // (260322Ch) event 中継の null 判定を helper 化する
     }
 
     /// <summary>マウスが上がったとき。コントロール本体でのその後のイベントをキャンセルする場合、返り値はtrue</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private bool scalablePictureBox_MouseUp2(object sender, MouseEventArgs e, PointD pt)
     {
         return InvokeMouseEventHandler(MouseUp2, sender, e, pt); // (260322Ch) event 中継の null 判定を helper 化する
     }
 
     /// <summary>マウスホイールが回ったとき。コントロール本体でのその後のイベントをキャンセルする場合、返り値はtrue</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private bool scalablePictureBox_MouseWheel2(object sender, MouseEventArgs e, PointD pt)
     {
         return InvokeMouseEventHandler(MouseWheel2, sender, e, pt); // (260322Ch) event 中継の null 判定を helper 化する
     }
 
     /// <summary>マウスが動いた時に画面上部にマウス位置、強度を示す。コントロール本体でのその後のイベントをキャンセルする場合、返り値はtrue</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
-    /// <param name="pt"></param>
-    /// <returns></returns>
     private bool scalablePictureBox1_MouseMove2(object sender, MouseEventArgs e, PointD pt)
     {
         UpdateMousePositionInfo(pt); // (260322Ch) マウス位置ラベル更新を helper へまとめる
@@ -807,33 +791,21 @@ public partial class ScalablePictureBoxAdvanced : UserControlBase
 
     #region 座標変換関連 scalablePictureBoxで定義されているものを呼び出すだけ
     /// <summary>クライアントのPointをソースのPointに変換</summary>
-    /// <param name="clientPt"></param>
-    /// <returns></returns>
     public PointD ConvertToSrcPt(Point clientPt) => scalablePictureBox.ConvertToSrcPt(clientPt);
 
     /// <summary>クライアントのPointDをソースのPointDに変換</summary>
-    /// <param name="clientPt"></param>
-    /// <returns></returns>
     public PointD ConvertToSrcPt(PointD clientPt) => scalablePictureBox.ConvertToSrcPt(clientPt);
 
     /// <summary>クライアントのRectangleをSrcのRectangleに変換</summary>
-    /// <param name="clientRect"></param>
-    /// <returns></returns>
     public RectangleD ConvertToSrcRect(Rectangle clientRect) => scalablePictureBox.ConvertToSrcRect(clientRect);
 
     /// <summary>クライアントのRectangleDをSrcのRectangleDに変換</summary>
-    /// <param name="clientRect"></param>
-    /// <returns></returns>
     public RectangleD ConvertToSrcRect(RectangleD clientRect) => scalablePictureBox.ConvertToSrcRect(clientRect);
 
     /// <summary>ソースのPointDをクライアントのPointDに変換</summary>
-    /// <param name="srcPt"></param>
-    /// <returns></returns>
     public PointD ConvertToClientPt(PointD srcPt) => scalablePictureBox.ConvertToClientPt(srcPt);
 
     /// <summary>ソースのRectangleDをクライアントのRectangleDに変換</summary>
-    /// <param name="srcRect"></param>
-    /// <returns></returns>
     public RectangleD ConvertToClientRect(RectangleD srcRect) => scalablePictureBox.ConvertToClientRect(srcRect);
     #endregion 座標変換関連
 

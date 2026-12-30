@@ -222,8 +222,6 @@ public partial class DataSet
         public bool GetFlag(int i) => (bool)Rows[i][columnFlag];
 
         /// <summary>引数はbindingSourceMain.Currentオブジェクト.</summary>
-        /// <param name="o"></param>
-        /// <returns></returns>
         public Crystal2 Get(object o) => o is DataRowView drv && drv.Row is DataTableCrystalDatabaseRow r ? Crystal2.Deserialize((byte[]) r[Crystal2Column]) : null;
 
         public Crystal2 Get(int i) => Crystal2.Deserialize((byte[])Rows[i][0]);
@@ -238,8 +236,6 @@ public partial class DataSet
         public void Remove(int i) => Rows.RemoveAt(i);
 
         /// <summary>srcCrystalは bindingSourceMain.Currentオブジェクト.</summary>
-        /// <param name="srcCrystal"></param>
-        /// <param name="targetCrystal"></param>
         public void Replace(object srcCrystal, Crystal2 targetCrystal)
         {
             if (srcCrystal is DataRowView drv && drv.Row is DataTableCrystalDatabaseRow src)

@@ -63,10 +63,6 @@ public partial class ScalablePictureBox : UserControlBase
         }
 
         /// <summary>Circleのコンストラクタ</summary>
-        /// <param name="label"></param>
-        /// <param name="position"></param>
-        /// <param name="radius"></param>
-        /// <param name="color"></param>
         public Symbol(string label, PointD position, double radius, Color color)
         {
             Shape = SymbolShape.Circle;
@@ -91,10 +87,6 @@ public partial class ScalablePictureBox : UserControlBase
 
 
         /// <summary>Crossのコンストラクタ</summary>
-        /// <param name="position"></param>
-        /// <param name="label"></param>
-        /// <param name="color1"></param>
-        /// <param name="color2"></param>
         public Symbol(string label, PointD position, Color color1, Color color2, double size)
         {
             Shape = SymbolShape.Cross;
@@ -106,10 +98,6 @@ public partial class ScalablePictureBox : UserControlBase
         }
 
         /// <summary>Lineのコンストラクタ</summary>
-        /// <param name="label"></param>
-        /// <param name="position1"></param>
-        /// <param name="position2"></param>
-        /// <param name="color"></param>
         public Symbol(string label, PointD position1, PointD position2, Color color)
         {
             Shape = SymbolShape.Line;
@@ -495,7 +483,6 @@ public partial class ScalablePictureBox : UserControlBase
 
 
     /// <summary>centerの位置が適切かどうか(=はみ出していないか)チェックする</summary>
-    /// <returns></returns>
     private void checkInvalidCenter()
     {
         if (_Center.IsNaN) return;
@@ -997,8 +984,6 @@ public partial class ScalablePictureBox : UserControlBase
     private void ScalablePictureBox_Paint(object sender, PaintEventArgs e) => PaintControl?.Invoke(sender, e);
 
     /// <summary>コントロール全体がリサイズされたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void ScalablePictureBox_Resize(object sender, EventArgs e)
     {
         if (PseudoBitmap != null)//イメージが存在するときは
@@ -1148,14 +1133,10 @@ public partial class ScalablePictureBox : UserControlBase
     #region 座標変換関連
 
     /// <summary>クライアントのPointをソースのPointに変換</summary>
-    /// <param name="clientPt"></param>
-    /// <returns></returns>
     public PointD ConvertToSrcPt(Point clientPt)
     { return ConvertToSrcPt(new PointD(clientPt.X, clientPt.Y)); }
 
     /// <summary>クライアントのPointDをソースのPointDに変換</summary>
-    /// <param name="clientPt"></param>
-    /// <returns></returns>
     public PointD ConvertToSrcPt(PointD clientPt)
     {
         double x, y;
@@ -1173,14 +1154,10 @@ public partial class ScalablePictureBox : UserControlBase
     }
 
     /// <summary>クライアントのRectangleをSrcのRectangleに変換</summary>
-    /// <param name="clientRect"></param>
-    /// <returns></returns>
     public RectangleD ConvertToSrcRect(Rectangle clientRect)
     { return ConvertToSrcRect(new RectangleD(clientRect.X, clientRect.Y, clientRect.Width, clientRect.Height)); }
 
     /// <summary>クライアントのRectangleDをSrcのRectangleDに変換</summary>
-    /// <param name="clientRect"></param>
-    /// <returns></returns>
     public RectangleD ConvertToSrcRect(RectangleD clientRect)
     {
         PointD ul = ConvertToSrcPt(new PointD(clientRect.X, clientRect.Y));
@@ -1189,16 +1166,12 @@ public partial class ScalablePictureBox : UserControlBase
     }
 
     /// <summary>ソースのPointDをクライアントのPointDに変換</summary>
-    /// <param name="srcPt"></param>
-    /// <returns></returns>
     public PointD ConvertToClientPt(PointD srcPt)
     {
         return new PointD(((srcPt.X - _Center.X) * Zoom + pictureBox.ClientSize.Width / 2.0f), ((srcPt.Y - _Center.Y) * Zoom + pictureBox.ClientSize.Height / 2.0f));
     }
 
     /// <summary>ソースのRectangleDをクライアントのRectangleDに変換</summary>
-    /// <param name="srcRect"></param>
-    /// <returns></returns>
     public RectangleD ConvertToClientRect(RectangleD srcRect)
     {
         PointD ul = ConvertToClientPt(new PointD(srcRect.X, srcRect.Y));
@@ -1213,7 +1186,6 @@ public partial class ScalablePictureBox : UserControlBase
     }
 
     /// <summary>現在表示している画像をBitmapクラスで返す</summary>
-    /// <returns></returns>
     public Bitmap GetBitmapImage()
     {
         return CreateSnapshotBitmap(); // (260322Ch) 画面 export 用の bitmap 生成を共通 helper へ集約する

@@ -315,7 +315,6 @@ public partial class WaveLengthControl : UserControlBase
         get => numericBoxEnergy.Value.ToString();
     }
 
-    /// <summary></summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     [Browsable(false)]
     public WaveProperty Property
@@ -360,8 +359,6 @@ public partial class WaveLengthControl : UserControlBase
     }
 
     /// <summary>X線のElementが変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void comboBoxXRayElement_SelectedIndexChanged(object sender, EventArgs e)
     {
         if (!radioButtonXray.Checked) return;
@@ -404,8 +401,6 @@ public partial class WaveLengthControl : UserControlBase
     }
 
     /// <summary>X線のラインが変更したとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void comboBoxXrayLine_SelectedIndexChanged(object sender, EventArgs e)
     {
         if (this.Enabled && comboBoxXrayLine.SelectedItem != null)
@@ -446,8 +441,6 @@ public partial class WaveLengthControl : UserControlBase
     private WaveSource shownSource = WaveSource.Xray; // 261105Cl 追加: 今の欄の値がどの線源のものか (Designer の既定は X 線)
 
     /// <summary>線源が変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void radioButtonWaveSource_CheckedChanged(object sender, EventArgs e)
     {
         // 261105Cl 追加 (監査 J18): 切り替えのたびに外れた側と入った側の 2 回呼ばれる (どちらの時点でもラジオは新しい状態)。
@@ -526,8 +519,6 @@ public partial class WaveLengthControl : UserControlBase
     private bool skipEvent = false;
 
     /// <summary>波長が直接変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void numericBoxWaveLength_ValueChanged(object sender, EventArgs e)
     {
         if (skipEvent) return;
@@ -544,8 +535,6 @@ public partial class WaveLengthControl : UserControlBase
     }
 
     /// <summary>エネルギーが直接変更されたとき</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void numericBoxEnergy_ValueChanged(object sender, EventArgs e)
     {
         if (skipEvent) return;

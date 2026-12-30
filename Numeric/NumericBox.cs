@@ -1067,7 +1067,6 @@ public partial class NumericBox : UserControlBase
     }
 
     /// <summary>現在のnumericalValueからテキストボックスの文字列を設定する</summary>
-    /// <returns></returns>
     internal string GetString()
     {
         var threshold = DecimalPlaces >= 0 ? Math.Pow(10, -decimalPlaces) : 0.0000000001;

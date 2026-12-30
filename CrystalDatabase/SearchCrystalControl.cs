@@ -415,8 +415,6 @@ public partial class SearchCrystalControl : UserControlBase
     }
 
     /// <summary>テキストボックスで改行文字が押されたときに検索を実行する</summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
     private void textBoxSearchName_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Enter)

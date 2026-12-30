@@ -597,8 +597,6 @@ public partial class CrystalDatabaseControl : UserControlBase
 
     #region データベースの正当性チェック
     /// <summary>分割ファイルがきちんと作成されているかをチェック</summary>
-    /// <param name="filename"></param>
-    /// <returns></returns>
     public (bool Valid, int DataNum, int FileNum, long[] FileSizes, byte[][] CheckSums) CheckDatabaseFiles(string filename, bool checkMD5)
     {
         sw.Restart();
@@ -649,8 +647,6 @@ public partial class CrystalDatabaseControl : UserControlBase
 
 
     /// <summary>MD5を取得する。ファイルが存在しない場合は null を返す。</summary>
-    /// <param name="path"></param>
-    /// <returns></returns>
     private static byte[] getMD5(string path)
     {
         if (!File.Exists(path))
@@ -666,9 +662,6 @@ public partial class CrystalDatabaseControl : UserControlBase
     /// MD5とファイルが一致するかどうか調べる。
     /// 
     /// </summary>
-    /// <param name="path"></param>
-    /// <param name="md5"></param>
-    /// <returns></returns>
     private static bool checkMD5(string path, byte[] md5)
     {
         var _md5 = getMD5(path);
@@ -919,15 +912,8 @@ public partial class CrystalDatabaseControl : UserControlBase
 
     #region 進捗状況のレポート
     /// <summary>進捗状況</summary>
-    /// <param name="current"></param>
-    /// <param name="total"></param>
     /// <param name="elapsedMilliseconds">経過時間</param>
     /// <param name="message">メッセージ</param>
-    /// <param name="sleep"></param>
-    /// <param name="showPercentage"></param>
-    /// <param name="showElapsedTime"></param>
-    /// <param name="showRemainTime"></param>
-    /// <param name="digit"></param>
     private static (double Progress, string Message) report(long current, long total, long elapsedMilliseconds, string message,
         bool showPercentage = true, bool showElapsedTime = true, bool showRemainTime = true, int digit = 1)
     {
