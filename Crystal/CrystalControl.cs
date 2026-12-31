@@ -489,7 +489,12 @@ public partial class CrystalControl : UserControlBase
     /// 261219Cl 追加: showError なら、読めたときも、元素を決められずに読まなかったサイトと、CIF に構造が複数あって最初の 1 つだけを読んだことを知らせる。
     /// 読めなかったときは、空間群を決められなかったことが原因ならそれも書く</summary>
     /// <returns>261105Cl 追加: 読めたら true</returns>
-    public bool ReadCrystal(string filename, bool showError = false)
+    public bool ReadCrystal(string filename, bool showError = false) => ReadCrystalFile(filename, showError, c => Crystal = c) != null; // 261231Cl 変更: 本体を ReadCrystalFile へ
+
+    /// <summary>261231Cl 追加 (ReadCrystal の本体から): CIF・AMC のファイルから結晶を読んで返す。読めなければ null。showError なら、読めなかった理由と、読めたときの注意を画面に出す。
+    /// 結晶を一覧やデータベースに足すだけのアプリ (PDIndexer・CSManager) からも使う</summary>
+    /// <param name="onRead">読めた結晶を、注意を出す前に受け取る (画面を先に更新するため)</param>
+    public static Crystal ReadCrystalFile(string filename, bool showError = false, Action<Crystal> onRead = null)
     {
         Crystal c = null;
         var report = new CifReadReport(); // 261219Cl 追加
@@ -529,9 +534,11 @@ public partial class CrystalControl : UserControlBase
                     zhHant: "無法確定空間群。請檢查空間群符號 (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M) 是否正確，以及對稱操作清單是否與該符號一致。如果沒有符號，對稱操作清單必須完整並與空間群編號一致。",
                     ko: "공간군을 결정할 수 없습니다. 공간군 기호 (_space_group_name_H-M_alt / _symmetry_space_group_name_H-M)가 올바른지, 대칭 조작 목록이 그 기호와 일치하는지 확인하십시오. 기호가 없으면 목록이 완전하고 공간군 번호와 일치해야 합니다.")),
                     Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Warning); // 共有の部品なので題はアプリ名
-            return false;
+            // return false; // 261231Cl 変更前
+            return null; // 261231Cl
         }
-        Crystal = c;
+        // Crystal = c; // 261231Cl 変更前
+        onRead?.Invoke(c); // 261231Cl
 
         // 261219Cl 追加: 読めたが知らせることがあれば出す (対話的な読み込みのときだけ)。サイトが欠けたときは警告、構造が複数なだけなら情報
         // if (showError && (report.SkippedSites.Count > 0 || report.StructureBlocks > 1)) // 261231Cl 変更前
@@ -632,7 +639,8 @@ public partial class CrystalControl : UserControlBase
                 // report.SkippedSites.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information); // 261231Cl 変更前
                 warn ? MessageBoxIcon.Warning : MessageBoxIcon.Information); // 261231Cl 変更
         }
-        return true;
+        // return true; // 261231Cl 変更前
+        return c; // 261231Cl
     }
 
     #region ドラッグドロップ
