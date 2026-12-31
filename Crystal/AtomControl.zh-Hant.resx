@@ -546,4 +546,25 @@ U（及等向性 B）為 Å²，異向性 B 為無因次。</value>
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>元素與位置</value>
   </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value> 元素: </value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>標記法: </value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>量綱: </value>
+  </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>不透明度</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>自發光</value>
+  </data>
+  <data name="numericBoxAtomRadius.HeaderText" xml:space="preserve">
+    <value>半徑</value>
+  </data>
+  <data name="elementDataGridViewTextBoxColumn.HeaderText" xml:space="preserve">
+    <value>元素</value>
+  </data>
 </root>

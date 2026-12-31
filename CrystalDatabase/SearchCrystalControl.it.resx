@@ -228,4 +228,7 @@ non sensibile alle maiuscole); premi Invio per eseguire la ricerca.</value>
     <value>Inserisci un termine di riferimento (rivista, autore o sezione)
 da cercare; premi Invio per eseguire la ricerca.</value>
   </data>
+  <data name="checkBoxSearchName.Text" xml:space="preserve">
+    <value>Nome</value>
+  </data>
 </root>

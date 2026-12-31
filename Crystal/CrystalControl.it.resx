@@ -499,4 +499,10 @@ della struttura 3D sia nelle curve del profilo di diffrazione.</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>Densità elettronica = Σ(n_i·Z_i) / volume di cella</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>Piano reticolare</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>Nome</value>
+  </data>
 </root>

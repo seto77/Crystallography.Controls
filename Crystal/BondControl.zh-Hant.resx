@@ -216,4 +216,7 @@ Show 欄。</value>
   <data name="checkBoxShowCenterAtom.ToolTip" xml:space="preserve">
     <value>顯示配位多面體的中心原子。</value>
   </data>
+  <data name="numericBoxBondRadius.HeaderText" xml:space="preserve">
+    <value>半徑</value>
+  </data>
 </root>

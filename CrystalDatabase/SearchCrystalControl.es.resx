@@ -228,4 +228,7 @@ sin distinción de mayúsculas); pulse Enter para ejecutar la búsqueda.</value>
     <value>Introduzca un término de referencia (revista, autor o sección)
 a buscar; pulse Enter para ejecutar la búsqueda.</value>
   </data>
+  <data name="checkBoxSearchName.Text" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
 </root>

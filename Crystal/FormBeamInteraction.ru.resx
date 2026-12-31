@@ -399,4 +399,25 @@ F(q)+S(q) слева. Доступна только в режиме f(s).
   <data name="checkBoxDebyeWaller.Text" xml:space="preserve">
     <value>Смещение (B)</value>
   </data>
+  <data name="dataGridViewTextBoxColumnIntPercent.HeaderText" xml:space="preserve">
+    <value>Отн. инт. (%)</value>
+  </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>Мин</value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>Макс</value>
+  </data>
+  <data name="colSfxElem.HeaderText" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
+  <data name="colSfeElem.HeaderText" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
+  <data name="colSfnElem.HeaderText" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
+  <data name="colFlRelI.HeaderText" xml:space="preserve">
+    <value>Отн. I</value>
+  </data>
 </root>

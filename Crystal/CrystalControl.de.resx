@@ -505,4 +505,7 @@ Strukturansicht als auch in den Beugungsprofil-Kurven.</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>Elektronenanzahldichte = Σ(n_i·Z_i) / Zellvolumen</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>Gitterebene</value>
+  </data>
 </root>

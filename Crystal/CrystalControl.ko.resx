@@ -499,4 +499,10 @@ z는 빔 방향입니다.</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>전자 수밀도 = Σ(n_i·Z_i) / 단위 격자 부피</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>격자면</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>이름</value>
+  </data>
 </root>

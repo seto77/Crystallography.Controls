@@ -221,4 +221,7 @@
   <data name="checkBoxShowCenterAtom.ToolTip" xml:space="preserve">
     <value>배위 다면체의 중심 원자를 표시합니다.</value>
   </data>
+  <data name="numericBoxBondRadius.HeaderText" xml:space="preserve">
+    <value>반지름</value>
+  </data>
 </root>

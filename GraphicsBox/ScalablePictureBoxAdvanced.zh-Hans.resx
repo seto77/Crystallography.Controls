@@ -198,4 +198,7 @@ Maximum）为单位、以像素计设置高斯模糊宽度（0-100）。
     <value>图像当前的显示放大倍率
 （Magnification，缩放倍数）。</value>
   </data>
+  <data name="numericBoxDustScratchesRadius.HeaderText" xml:space="preserve">
+    <value>半径</value>
+  </data>
 </root>

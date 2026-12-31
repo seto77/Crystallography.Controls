@@ -502,4 +502,10 @@ de la structure et dans les courbes de profil de diffraction.</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>Densité électronique en nombre = Σ(n_i·Z_i) / volume de maille</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>Plan réticulaire</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>Nom</value>
+  </data>
 </root>

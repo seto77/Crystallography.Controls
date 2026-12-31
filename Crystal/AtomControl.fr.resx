@@ -562,4 +562,25 @@ ou une composition isotopique personnalisée.</value>
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>Élément et position</value>
   </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value> Élément : </value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>Notation : </value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>Dimension : </value>
+  </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>Opacité</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>Émission</value>
+  </data>
+  <data name="numericBoxAtomRadius.HeaderText" xml:space="preserve">
+    <value>Rayon</value>
+  </data>
+  <data name="elementDataGridViewTextBoxColumn.HeaderText" xml:space="preserve">
+    <value>Élément</value>
+  </data>
 </root>

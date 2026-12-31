@@ -198,4 +198,7 @@ isso define a janela de brilho/contraste exibida.</value>
     <value>Ampliação de exibição atual
 (Magnification, fator de zoom) da imagem.</value>
   </data>
+  <data name="numericBoxDustScratchesRadius.HeaderText" xml:space="preserve">
+    <value>Raio</value>
+  </data>
 </root>

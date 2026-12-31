@@ -393,4 +393,19 @@ par défaut ; elle couvre les ions comme les atomes neutres sur Z = 1-98.</value
   <data name="checkBoxDebyeWaller.Text" xml:space="preserve">
     <value>Déplacement (B)</value>
   </data>
+  <data name="dataGridViewTextBoxColumnIntPercent.HeaderText" xml:space="preserve">
+    <value>Int. rel. (%)</value>
+  </data>
+  <data name="colSfxElem.HeaderText" xml:space="preserve">
+    <value>Élément</value>
+  </data>
+  <data name="colSfeElem.HeaderText" xml:space="preserve">
+    <value>Élément</value>
+  </data>
+  <data name="colSfnElem.HeaderText" xml:space="preserve">
+    <value>Élément</value>
+  </data>
+  <data name="colFlRelI.HeaderText" xml:space="preserve">
+    <value>I rel.</value>
+  </data>
 </root>

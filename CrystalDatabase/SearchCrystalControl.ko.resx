@@ -228,4 +228,7 @@
     <value>검색할 참고문헌 용어 (저널, 저자 또는 섹션)를
 입력합니다. Enter 키를 눌러 검색을 실행합니다.</value>
   </data>
+  <data name="checkBoxSearchName.Text" xml:space="preserve">
+    <value>이름</value>
+  </data>
 </root>

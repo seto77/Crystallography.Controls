@@ -568,4 +568,7 @@ benutzerdefinierte Isotopenzusammensetzung verwendet.</value>
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>Element und Position</value>
   </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>Deckkraft</value>
+  </data>
 </root>

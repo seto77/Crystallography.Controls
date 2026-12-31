@@ -502,4 +502,10 @@
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>Электронная плотность (по числу электронов) = Σ(n_i·Z_i) / объём ячейки</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>Плоскость решётки</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>Название</value>
+  </data>
 </root>

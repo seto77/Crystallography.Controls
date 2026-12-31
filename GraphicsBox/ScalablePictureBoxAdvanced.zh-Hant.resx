@@ -198,4 +198,7 @@ Min. 滑桿搭配可設定顯示的
     <value>影像目前的顯示放大率
 （Magnification，縮放倍率）。</value>
   </data>
+  <data name="numericBoxDustScratchesRadius.HeaderText" xml:space="preserve">
+    <value>半徑</value>
+  </data>
 </root>

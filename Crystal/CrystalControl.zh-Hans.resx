@@ -500,4 +500,10 @@ z 沿束流方向。</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>电子数密度 = Σ(n_i·Z_i) / 晶胞体积</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>晶面</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>名称</value>
+  </data>
 </root>

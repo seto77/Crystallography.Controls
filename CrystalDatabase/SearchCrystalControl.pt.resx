@@ -228,4 +228,7 @@ sem distinção de maiúsculas); pressione Enter para executar a pesquisa.</valu
     <value>Digite um termo de referência (revista, autor ou seção)
 a pesquisar; pressione Enter para executar a pesquisa.</value>
   </data>
+  <data name="checkBoxSearchName.Text" xml:space="preserve">
+    <value>Nome</value>
+  </data>
 </root>

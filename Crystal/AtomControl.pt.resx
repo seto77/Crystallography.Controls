@@ -568,4 +568,25 @@ ou uma composição isotópica personalizada.</value>
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>Elemento e posição</value>
   </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value> Elemento: </value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>Notação: </value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>Dimensão: </value>
+  </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>Opacidade</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>Emissão</value>
+  </data>
+  <data name="numericBoxAtomRadius.HeaderText" xml:space="preserve">
+    <value>Raio</value>
+  </data>
+  <data name="elementDataGridViewTextBoxColumn.HeaderText" xml:space="preserve">
+    <value>Elemento</value>
+  </data>
 </root>

@@ -221,4 +221,7 @@ vertice) che formano il legame/poliedro.</value>
   <data name="checkBoxShowCenterAtom.ToolTip" xml:space="preserve">
     <value>Mostra l'atomo centrale del poliedro di coordinazione.</value>
   </data>
+  <data name="numericBoxBondRadius.HeaderText" xml:space="preserve">
+    <value>Raggio</value>
+  </data>
 </root>

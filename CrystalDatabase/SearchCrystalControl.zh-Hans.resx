@@ -228,4 +228,7 @@ b 轴之间），单位 °（0 = 忽略）。</value>
     <value>输入要搜索的参考文献词（期刊、作者或章节）；
 按 Enter 执行搜索。</value>
   </data>
+  <data name="checkBoxSearchName.Text" xml:space="preserve">
+    <value>名称</value>
+  </data>
 </root>

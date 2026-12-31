@@ -390,4 +390,25 @@ Waasmaier-Kirfel(1995)의 매개변수화(5개의 가우스 함수와 상수항�
   <data name="checkBoxDebyeWaller.Text" xml:space="preserve">
     <value>원자 변위 (B)</value>
   </data>
+  <data name="dataGridViewTextBoxColumnIntPercent.HeaderText" xml:space="preserve">
+    <value>상대 강도 (%)</value>
+  </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>최소</value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>최대</value>
+  </data>
+  <data name="colSfxElem.HeaderText" xml:space="preserve">
+    <value>원소</value>
+  </data>
+  <data name="colSfeElem.HeaderText" xml:space="preserve">
+    <value>원소</value>
+  </data>
+  <data name="colSfnElem.HeaderText" xml:space="preserve">
+    <value>원소</value>
+  </data>
+  <data name="colFlRelI.HeaderText" xml:space="preserve">
+    <value>상대 강도</value>
+  </data>
 </root>

@@ -566,4 +566,25 @@ Biso/Uiso及各向异性Bij/Uij）的
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>元素和位置</value>
   </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value> 元素: </value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>记法: </value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>量纲: </value>
+  </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>不透明度</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>自发光</value>
+  </data>
+  <data name="numericBoxAtomRadius.HeaderText" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="elementDataGridViewTextBoxColumn.HeaderText" xml:space="preserve">
+    <value>元素</value>
+  </data>
 </root>

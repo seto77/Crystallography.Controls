@@ -221,4 +221,7 @@ vértice) que formam a ligação/poliedro.</value>
   <data name="checkBoxShowCenterAtom.ToolTip" xml:space="preserve">
     <value>Mostrar o átomo central do poliedro de coordenação.</value>
   </data>
+  <data name="numericBoxBondRadius.HeaderText" xml:space="preserve">
+    <value>Raio</value>
+  </data>
 </root>

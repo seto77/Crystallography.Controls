@@ -459,4 +459,10 @@ z 沿射束方向。</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>電子數密度 = Σ(n_i·Z_i) / 晶胞體積</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>晶面</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>名稱</value>
+  </data>
 </root>

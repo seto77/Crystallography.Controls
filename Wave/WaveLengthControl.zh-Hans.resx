@@ -125,4 +125,7 @@ meV）；波长会自动重新计算。</value>
   <data name="radioButtonUnitAngstrom.ToolTip" xml:space="preserve">
     <value>以埃（Å）显示波长。仅用于显示——物理波长和能量不变（1 nm = 10 Å）。</value>
   </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>元素</value>
+  </data>
 </root>

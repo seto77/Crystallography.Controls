@@ -567,4 +567,25 @@ B 또는 U(B = 8π²·U 관계).</value>
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>원소 및 위치</value>
   </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value> 원소: </value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>표기: </value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>차원: </value>
+  </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>불투명도</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>발광</value>
+  </data>
+  <data name="numericBoxAtomRadius.HeaderText" xml:space="preserve">
+    <value>반지름</value>
+  </data>
+  <data name="elementDataGridViewTextBoxColumn.HeaderText" xml:space="preserve">
+    <value>원소</value>
+  </data>
 </root>

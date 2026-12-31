@@ -221,4 +221,7 @@
   <data name="checkBoxShowCenterAtom.ToolTip" xml:space="preserve">
     <value>Показывать центральный атом координационного многогранника.</value>
   </data>
+  <data name="numericBoxBondRadius.HeaderText" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
 </root>

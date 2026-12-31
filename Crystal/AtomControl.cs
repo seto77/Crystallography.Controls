@@ -263,7 +263,9 @@ public partial class AtomControl : UserControlBase
 
     /// <summary>261105Cl 追加: 単位の表示。B 表記の異方性 (β) は無次元。以前の "None" は単位が無いのか値が無いのか紛らわしかった</summary>
     private string DimensionText() => radioButtonDebyeWallerTypeB.Checked && radioButtonAnisotropy.Checked
-        ? (System.Globalization.CultureInfo.CurrentUICulture.Name == "ja" ? "無次元" : "dimensionless") : "Å²";
+        //? (System.Globalization.CultureInfo.CurrentUICulture.Name == "ja" ? "無次元" : "dimensionless") : "Å²"; // 261231Cl 変更前: 9 言語で英語のままだった
+        ? Crystallography.Localization.Loc(en: "dimensionless", ja: "無次元", de: "dimensionslos", fr: "sans dimension", es: "adimensional", pt: "adimensional",
+            it: "adimensionale", ru: "безразмерная", zhHans: "无量纲", zhHant: "無因次", ko: "무차원") : "Å²"; // 261231Cl 変更
 
     /// <summary>261105Cl 追加: SetToInterface の実行中は true (B/U の切替で値を換算しない)</summary>
     private bool settingInterface = false;

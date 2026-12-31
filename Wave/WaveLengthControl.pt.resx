@@ -125,4 +125,7 @@ de um único comprimento de onda.</value>
   <data name="radioButtonUnitAngstrom.ToolTip" xml:space="preserve">
     <value>Mostra o comprimento de onda em Ångström (Å). Apenas exibição — o comprimento de onda físico e a energia permanecem inalterados (1 nm = 10 Å).</value>
   </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>Elemento</value>
+  </data>
 </root>

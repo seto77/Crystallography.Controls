@@ -228,4 +228,7 @@ b) в ° (0 = игнорировать).</value>
     <value>Введите термин для поиска по источнику (журнал, автор или раздел);
 нажмите Enter для запуска поиска.</value>
   </data>
+  <data name="checkBoxSearchName.Text" xml:space="preserve">
+    <value>Название</value>
+  </data>
 </root>

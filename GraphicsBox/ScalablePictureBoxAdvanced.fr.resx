@@ -198,4 +198,7 @@ elle définit la fenêtre de luminosité/contraste affichée.</value>
     <value>Grossissement d'affichage actuel
 (Magnification, facteur de zoom) de l'image.</value>
   </data>
+  <data name="numericBoxDustScratchesRadius.HeaderText" xml:space="preserve">
+    <value>Rayon</value>
+  </data>
 </root>

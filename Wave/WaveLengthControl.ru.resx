@@ -125,4 +125,7 @@ Kα1, Kα2, Kβ1); это фиксирует длину волны и энерг
   <data name="radioButtonUnitAngstrom.ToolTip" xml:space="preserve">
     <value>Показывать длину волны в ангстремах (Å). Только отображение — физическая длина волны и энергия не меняются (1 nm = 10 Å).</value>
   </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
 </root>

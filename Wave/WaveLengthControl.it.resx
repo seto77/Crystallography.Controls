@@ -125,4 +125,7 @@ invece di una singola lunghezza d'onda.</value>
   <data name="radioButtonUnitAngstrom.ToolTip" xml:space="preserve">
     <value>Mostra la lunghezza d'onda in ångström (Å). Solo visualizzazione: la lunghezza d'onda fisica e l'energia non cambiano (1 nm = 10 Å).</value>
   </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>Elemento</value>
+  </data>
 </root>

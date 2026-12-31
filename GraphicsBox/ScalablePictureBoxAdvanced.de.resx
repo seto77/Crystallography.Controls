@@ -72,7 +72,7 @@
     <value>Staub &amp;&amp; Kratzer</value>
   </data>
   <data name="numericBoxDustScratchesThreshold.HeaderText" xml:space="preserve">
-    <value>Schwellenwert</value>
+    <value>Schwelle</value>
   </data>
   <data name="checkBoxGaussianBlur.Text" xml:space="preserve">
     <value>Gauß-Unschärfe</value>

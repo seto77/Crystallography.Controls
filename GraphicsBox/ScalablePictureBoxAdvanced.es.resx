@@ -195,4 +195,7 @@ esto define la ventana de brillo/contraste mostrada.</value>
     <value>Aumento de visualización actual
 (Magnification, factor de zoom) de la imagen.</value>
   </data>
+  <data name="numericBoxDustScratchesRadius.HeaderText" xml:space="preserve">
+    <value>Radio</value>
+  </data>
 </root>

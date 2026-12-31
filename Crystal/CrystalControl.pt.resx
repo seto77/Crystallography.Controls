@@ -499,4 +499,10 @@ estrutura quanto nas curvas do perfil de difração.</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>Densidade numérica eletrônica = Σ(n_i·Z_i) / volume da célula</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>Plano reticular</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>Nome</value>
+  </data>
 </root>

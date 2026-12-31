@@ -568,4 +568,25 @@ isotope abundance» включает кнопку Edit, позволяя
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>Элемент и положение</value>
   </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value> Элемент: </value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>Нотация: </value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>Размерность: </value>
+  </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>Непрозр.</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>Свечение</value>
+  </data>
+  <data name="numericBoxAtomRadius.HeaderText" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="elementDataGridViewTextBoxColumn.HeaderText" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
 </root>

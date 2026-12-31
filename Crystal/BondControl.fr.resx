@@ -221,4 +221,7 @@ polyèdre (les atomes ligands coordonnés).</value>
   <data name="checkBoxShowCenterAtom.ToolTip" xml:space="preserve">
     <value>Afficher l'atome central du polyèdre de coordination.</value>
   </data>
+  <data name="numericBoxBondRadius.HeaderText" xml:space="preserve">
+    <value>Rayon</value>
+  </data>
 </root>

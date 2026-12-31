@@ -565,4 +565,25 @@ neutronica usa l'abbondanza isotopica naturale
   <data name="tabPageElementAndPosition.Text" xml:space="preserve">
     <value>Elemento e posizione</value>
   </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value> Elemento: </value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>Notazione: </value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>Dimensione: </value>
+  </data>
+  <data name="label37.Text" xml:space="preserve">
+    <value>Opacità</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>Emissione</value>
+  </data>
+  <data name="numericBoxAtomRadius.HeaderText" xml:space="preserve">
+    <value>Raggio</value>
+  </data>
+  <data name="elementDataGridViewTextBoxColumn.HeaderText" xml:space="preserve">
+    <value>Elemento</value>
+  </data>
 </root>

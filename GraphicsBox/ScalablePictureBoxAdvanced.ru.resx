@@ -198,4 +198,7 @@ Scratches и Gaussian Blur.</value>
     <value>Текущее увеличение отображения
 (Magnification, коэффициент масштаба) изображения.</value>
   </data>
+  <data name="numericBoxDustScratchesRadius.HeaderText" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
 </root>

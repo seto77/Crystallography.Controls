@@ -228,4 +228,7 @@ insensible à la casse) ; appuyez sur Entrée pour lancer la recherche.</value>
     <value>Saisissez un terme de référence (revue, auteur ou section)
 à rechercher ; appuyez sur Entrée pour lancer la recherche.</value>
   </data>
+  <data name="checkBoxSearchName.Text" xml:space="preserve">
+    <value>Nom</value>
+  </data>
 </root>

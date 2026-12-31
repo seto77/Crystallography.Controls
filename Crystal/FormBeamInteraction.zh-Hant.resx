@@ -391,4 +391,25 @@ s) 模式下可用。
   <data name="checkBoxDebyeWaller.Text" xml:space="preserve">
     <value>原子位移 (B)</value>
   </data>
+  <data name="dataGridViewTextBoxColumnIntPercent.HeaderText" xml:space="preserve">
+    <value>相對強度 (%)</value>
+  </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>最小</value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="colSfxElem.HeaderText" xml:space="preserve">
+    <value>元素</value>
+  </data>
+  <data name="colSfeElem.HeaderText" xml:space="preserve">
+    <value>元素</value>
+  </data>
+  <data name="colSfnElem.HeaderText" xml:space="preserve">
+    <value>元素</value>
+  </data>
+  <data name="colFlRelI.HeaderText" xml:space="preserve">
+    <value>相對強度</value>
+  </data>
 </root>

@@ -124,4 +124,7 @@
   <data name="radioButtonUnitAngstrom.ToolTip" xml:space="preserve">
     <value>파장의 표시 단위를 옹스트롬 (Å) 으로 합니다. 표시 전용으로, 물리 파장과 에너지는 변하지 않습니다 (1 nm = 10 Å).</value>
   </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>원소</value>
+  </data>
 </root>

@@ -496,4 +496,10 @@ de estructura 3D como en las curvas del perfil de difracción.</value>
   <data name="numericBoxElectronDensity.ToolTip1" xml:space="preserve">
     <value>Densidad numérica electrónica = Σ(n_i·Z_i) / volumen de celda</value>
   </data>
+  <data name="tabPageLatticePlane.Text" xml:space="preserve">
+    <value>Plano reticular</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
 </root>
