@@ -44,10 +44,11 @@ public static class ShortcutRouter
     /// <summary>そのウィンドウでそのキーが受け持つ操作 (無ければ null)</summary>
     public static ShortcutCommand Find(Type form, Keys keyData) => Commands.FirstOrDefault(c => c.Keys.Contains(keyData) && c.AppliesTo(form));
 
-    /// <summary>FormBase.ProcessCmdKey から呼ぶ。キーを使ったら true。モーダルのダイアログでは働かない (後ろのウィンドウを動かさないため)</summary>
+    /// <summary>FormBase.ProcessCmdKey から呼ぶ。キーを使ったら true。モーダルのダイアログ (後ろのウィンドウを動かさないため) と、表のセルの編集中 (表が先にキーを使うため) は働かない</summary>
     internal static bool Process(FormBase form, in Message msg, Keys keyData)
     {
-        if (Commands.Count == 0 || form.Modal || Find(form.GetType(), keyData) is not { Execute: not null } command) return false;
+        if (Commands.Count == 0 || form.Modal || Control.FromChildHandle(msg.HWnd) is IDataGridViewEditingControl
+            || Find(form.GetType(), keyData) is not { Execute: not null } command) return false;
         // lParam の bit 30 = 押し続けによる繰り返し
         return !command.Repeat && ((long)msg.LParam & 1 << 30) != 0 || command.Execute(form, keyData);
     }
