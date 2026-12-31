@@ -1301,3 +1301,21 @@ public partial class NumericBox : UserControlBase
 
     private void textBox_Enter(object sender, EventArgs e) => textBox.SelectAll();
 }
+
+// 261231Cl 追加: NumericBox のラベルと上下ボタンの台。親のハンドルより先に Visible を true にすると、WinForms は子のハンドルをその場で (見えない仮の親の上に) 作る。
+//              ReciPro の起動では数値欄だけで 400 個を超え、仮の親への一斉の通知も重なって、起動の時間の大きな部分を占めていた。
+//              親のハンドルができるときに子も作られるので、それまで待つ。(デザイナが開けるよう、NumericBox の内側の型にはしない)
+[ToolboxItem(false)]
+internal sealed class NumericLabel : Label
+{
+    /// <summary>まだハンドルの無い親の中で見えるようになったところか (NumericPanel と共用)</summary>
+    internal static bool WaitsForParent(System.Windows.Forms.Control c) => !c.IsHandleCreated && c.Visible && c.Parent is { IsHandleCreated: false };
+    protected override void OnVisibleChanged(EventArgs e) { if (!WaitsForParent(this)) base.OnVisibleChanged(e); }
+}
+
+/// <summary>261231Cl 追加: <see cref="NumericLabel"/> と同じ</summary>
+[ToolboxItem(false)]
+internal sealed class NumericPanel : Panel
+{
+    protected override void OnVisibleChanged(EventArgs e) { if (!NumericLabel.WaitsForParent(this)) base.OnVisibleChanged(e); }
+}
