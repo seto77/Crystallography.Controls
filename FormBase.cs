@@ -404,6 +404,10 @@ public partial class FormBase : Form
     private static partial IntPtr SendMessage(IntPtr hWnd, int Msg, IntPtr wParam, ref TITLEBARINFOEX lParam);
     #endregion
 
+    /// <summary>261231Cl 追加: アプリが ShortcutRouter に入れたキー操作を実行する。一覧が空なら以前と同じ動き。
+    /// フォーカスのある部品の ProcessCmdKey が先に呼ばれ、使わなかったキーだけがここへ来る</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData) => ShortcutRouter.Process(this, msg, keyData) || base.ProcessCmdKey(ref msg, keyData);
+
     //260529Cl 追加: F1 押下時に HelpUrlResolver が返す URL を既定ブラウザで開く
     private void FormBase_HelpRequested(object sender, HelpEventArgs hlpevent)
     {
