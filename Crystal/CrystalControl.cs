@@ -534,7 +534,12 @@ public partial class CrystalControl : UserControlBase
         Crystal = c;
 
         // 261219Cl 追加: 読めたが知らせることがあれば出す (対話的な読み込みのときだけ)。サイトが欠けたときは警告、構造が複数なだけなら情報
-        if (showError && (report.SkippedSites.Count > 0 || report.StructureBlocks > 1))
+        // if (showError && (report.SkippedSites.Count > 0 || report.StructureBlocks > 1)) // 261231Cl 変更前
+        // 261231Cl 変更 (作者の決定): 対称操作を確かめられない・原子の表を読めない・占有率が不明、も知らせる (以前はメモの欄に英語で書くだけだった)
+        var (symmetryFound, symmetryTotal) = report.PartlyConfirmedSymmetry;
+        var (occupancyUnknown, siteTotal) = report.UnknownOccupancy;
+        var warn = report.SkippedSites.Count > 0 || report.AtomTableUnreadable || report.SymmetryMissing || symmetryTotal > 0 || occupancyUnknown > 0;
+        if (showError && (warn || report.StructureBlocks > 1))
         {
             var notes = new List<string>();
             if (report.SkippedSites.Count > 0)
@@ -570,8 +575,62 @@ public partial class CrystalControl : UserControlBase
                     zhHant: $"{fileName} 包含 {n} 個晶體結構 (資料區塊)。只讀取了第一個 '{block}'。要讀取其他結構，請將其資料區塊另存為單獨的 CIF 檔案。",
                     ko: $"{fileName}에는 결정 구조 (데이터 블록)가 {n}개 있습니다. 첫 번째 '{block}'만 읽었습니다. 다른 구조를 읽으려면 해당 데이터 블록을 별도의 CIF 파일로 저장하십시오."));
             }
+            // 261231Cl 追加 (4 つ)
+            if (report.AtomTableUnreadable)
+                notes.Add(Crystallography.Localization.Loc(
+                    en: "No atoms were read: the table of atoms is empty, or the number of its values does not fit the number of columns.",
+                    ja: "原子を読み込めませんでした。原子の表が空か、値の数が列の数と合っていません。",
+                    de: "Es wurden keine Atome gelesen: Die Atomtabelle ist leer, oder die Anzahl der Werte passt nicht zur Anzahl der Spalten.",
+                    fr: "Aucun atome n'a été lu : le tableau des atomes est vide, ou le nombre de valeurs ne correspond pas au nombre de colonnes.",
+                    es: "No se leyó ningún átomo: la tabla de átomos está vacía o el número de valores no concuerda con el número de columnas.",
+                    pt: "Nenhum átomo foi lido: a tabela de átomos está vazia ou o número de valores não corresponde ao número de colunas.",
+                    it: "Nessun atomo è stato letto: la tabella degli atomi è vuota oppure il numero dei valori non corrisponde al numero delle colonne.",
+                    ru: "Атомы не прочитаны: таблица атомов пуста, или число значений не соответствует числу столбцов.",
+                    zhHans: "未读取任何原子：原子表为空，或数值的个数与列数不符。",
+                    zhHant: "未讀取任何原子：原子表為空，或數值的個數與欄數不符。",
+                    ko: "원자를 읽지 못했습니다. 원자 표가 비어 있거나 값의 개수가 열의 개수와 맞지 않습니다."));
+            if (report.SymmetryMissing)
+                notes.Add(Crystallography.Localization.Loc(
+                    en: "The file has no readable space-group symbol or symmetry operations. Only the listed atoms were placed.",
+                    ja: "空間群の記号も対称操作も読み取れませんでした。CIF に書かれている原子だけを配置しています。",
+                    de: "Die Datei enthält weder ein lesbares Raumgruppensymbol noch lesbare Symmetrieoperationen. Nur die aufgeführten Atome wurden platziert.",
+                    fr: "Le fichier ne contient ni symbole de groupe d'espace ni opérations de symétrie lisibles. Seuls les atomes répertoriés ont été placés.",
+                    es: "El archivo no contiene un símbolo de grupo espacial ni operaciones de simetría legibles. Solo se colocaron los átomos indicados.",
+                    pt: "O arquivo não contém símbolo de grupo espacial nem operações de simetria legíveis. Apenas os átomos listados foram posicionados.",
+                    it: "Il file non contiene né un simbolo del gruppo spaziale né operazioni di simmetria leggibili. Sono stati collocati solo gli atomi elencati.",
+                    ru: "В файле нет читаемого символа пространственной группы или операций симметрии. Размещены только перечисленные атомы.",
+                    zhHans: "文件中没有可读取的空间群符号或对称操作。只放置了文件中列出的原子。",
+                    zhHant: "檔案中沒有可讀取的空間群符號或對稱操作。只放置了檔案中列出的原子。",
+                    ko: "파일에서 공간군 기호와 대칭 조작을 읽을 수 없습니다. 기재된 원자만 배치했습니다."));
+            if (symmetryTotal > 0)
+                notes.Add(Crystallography.Localization.Loc(
+                    en: $"Only {symmetryFound} of the {symmetryTotal} symmetry operations of the space group were found in the file; the others were taken from the space-group symbol. Please check the number of atoms.",
+                    ja: $"空間群の対称操作 {symmetryTotal} 個のうち、CIF で確認できたのは {symmetryFound} 個です。残りは空間群の記号から補いました。原子の数を確かめてください。",
+                    de: $"Nur {symmetryFound} der {symmetryTotal} Symmetrieoperationen der Raumgruppe wurden in der Datei gefunden; die übrigen wurden aus dem Raumgruppensymbol ergänzt. Bitte prüfen Sie die Anzahl der Atome.",
+                    fr: $"Opérations de symétrie du groupe d'espace trouvées dans le fichier : {symmetryFound} sur {symmetryTotal}. Les autres ont été déduites du symbole du groupe d'espace. Vérifiez le nombre d'atomes.",
+                    es: $"Operaciones de simetría del grupo espacial halladas en el archivo: {symmetryFound} de {symmetryTotal}. Las demás se tomaron del símbolo del grupo espacial. Compruebe el número de átomos.",
+                    pt: $"Operações de simetria do grupo espacial encontradas no arquivo: {symmetryFound} de {symmetryTotal}. As demais foram obtidas do símbolo do grupo espacial. Verifique o número de átomos.",
+                    it: $"Operazioni di simmetria del gruppo spaziale trovate nel file: {symmetryFound} su {symmetryTotal}. Le altre sono state ricavate dal simbolo del gruppo spaziale. Controlla il numero di atomi.",
+                    ru: $"Операций симметрии пространственной группы найдено в файле: {symmetryFound} из {symmetryTotal}. Остальные взяты из символа пространственной группы. Проверьте число атомов.",
+                    zhHans: $"该空间群的 {symmetryTotal} 个对称操作中，文件里只找到 {symmetryFound} 个；其余根据空间群符号补全。请检查原子数。",
+                    zhHant: $"該空間群的 {symmetryTotal} 個對稱操作中，檔案裡只找到 {symmetryFound} 個；其餘依空間群符號補全。請檢查原子數。",
+                    ko: $"공간군의 대칭 조작 {symmetryTotal}개 중 파일에서 확인된 것은 {symmetryFound}개입니다. 나머지는 공간군 기호에서 보충했습니다. 원자 수를 확인하십시오."));
+            if (occupancyUnknown > 0)
+                notes.Add(Crystallography.Localization.Loc(
+                    en: $"The occupancy is unknown ('?') for {occupancyUnknown} of the {siteTotal} atom sites; 1 was used.",
+                    ja: $"原子サイト {siteTotal} 個のうち {occupancyUnknown} 個は、占有率が不明 ('?') なので 1 としました。",
+                    de: $"Für {occupancyUnknown} der {siteTotal} Atomlagen ist die Besetzung unbekannt ('?'); es wurde 1 verwendet.",
+                    fr: $"Sites atomiques dont l'occupation est inconnue ('?') : {occupancyUnknown} sur {siteTotal}. La valeur 1 a été utilisée.",
+                    es: $"Sitios atómicos con ocupación desconocida ('?'): {occupancyUnknown} de {siteTotal}. Se usó el valor 1.",
+                    pt: $"Sítios atômicos com ocupação desconhecida ('?'): {occupancyUnknown} de {siteTotal}. Foi usado o valor 1.",
+                    it: $"Siti atomici con occupazione sconosciuta ('?'): {occupancyUnknown} su {siteTotal}. È stato usato il valore 1.",
+                    ru: $"Атомных позиций с неизвестной заселённостью («?»): {occupancyUnknown} из {siteTotal}. Принято значение 1.",
+                    zhHans: $"{siteTotal} 个原子位置中有 {occupancyUnknown} 个的占有率未知 ('?')，按 1 处理。",
+                    zhHant: $"{siteTotal} 個原子位置中有 {occupancyUnknown} 個的佔有率未知 ('?')，以 1 處理。",
+                    ko: $"원자 자리 {siteTotal}개 중 {occupancyUnknown}개는 점유율을 알 수 없어 ('?') 1로 처리했습니다."));
             MessageBox.Show(string.Join("\n\n", notes), Application.ProductName, MessageBoxButtons.OK,
-                report.SkippedSites.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                // report.SkippedSites.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information); // 261231Cl 変更前
+                warn ? MessageBoxIcon.Warning : MessageBoxIcon.Information); // 261231Cl 変更
         }
         return true;
     }
