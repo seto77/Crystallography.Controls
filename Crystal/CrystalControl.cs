@@ -604,14 +604,14 @@ public partial class CrystalControl : UserControlBase
                     ko: "파일에서 공간군 기호와 대칭 조작을 읽을 수 없습니다. 기재된 원자만 배치했습니다."));
             if (symmetryTotal > 0)
                 notes.Add(Crystallography.Localization.Loc(
-                    en: $"Only {symmetryFound} of the {symmetryTotal} symmetry operations of the space group were found in the file; the others were taken from the space-group symbol. Please check the number of atoms.",
+                    en: $"Only {symmetryFound} of the {symmetryTotal} symmetry operations of the space group were found in the file; the rest were taken from the space-group symbol. Please check the number of atoms.",
                     ja: $"空間群の対称操作 {symmetryTotal} 個のうち、CIF で確認できたのは {symmetryFound} 個です。残りは空間群の記号から補いました。原子の数を確かめてください。",
-                    de: $"Nur {symmetryFound} der {symmetryTotal} Symmetrieoperationen der Raumgruppe wurden in der Datei gefunden; die übrigen wurden aus dem Raumgruppensymbol ergänzt. Bitte prüfen Sie die Anzahl der Atome.",
-                    fr: $"Opérations de symétrie du groupe d'espace trouvées dans le fichier : {symmetryFound} sur {symmetryTotal}. Les autres ont été déduites du symbole du groupe d'espace. Vérifiez le nombre d'atomes.",
-                    es: $"Operaciones de simetría del grupo espacial halladas en el archivo: {symmetryFound} de {symmetryTotal}. Las demás se tomaron del símbolo del grupo espacial. Compruebe el número de átomos.",
-                    pt: $"Operações de simetria do grupo espacial encontradas no arquivo: {symmetryFound} de {symmetryTotal}. As demais foram obtidas do símbolo do grupo espacial. Verifique o número de átomos.",
-                    it: $"Operazioni di simmetria del gruppo spaziale trovate nel file: {symmetryFound} su {symmetryTotal}. Le altre sono state ricavate dal simbolo del gruppo spaziale. Controlla il numero di atomi.",
-                    ru: $"Операций симметрии пространственной группы найдено в файле: {symmetryFound} из {symmetryTotal}. Остальные взяты из символа пространственной группы. Проверьте число атомов.",
+                    de: $"In der Datei gefundene Symmetrieoperationen der Raumgruppe: {symmetryFound} von {symmetryTotal}. Der Rest wurde aus dem Raumgruppensymbol ergänzt. Bitte prüfen Sie die Anzahl der Atome.",
+                    fr: $"Opérations de symétrie du groupe d'espace trouvées dans le fichier : {symmetryFound} sur {symmetryTotal}. Le reste a été déduit du symbole du groupe d'espace. Vérifiez le nombre d'atomes.",
+                    es: $"Operaciones de simetría del grupo espacial halladas en el archivo: {symmetryFound} de {symmetryTotal}. El resto se tomó del símbolo del grupo espacial. Compruebe el número de átomos.",
+                    pt: $"Operações de simetria do grupo espacial encontradas no arquivo: {symmetryFound} de {symmetryTotal}. O restante foi obtido do símbolo do grupo espacial. Verifique o número de átomos.",
+                    it: $"Operazioni di simmetria del gruppo spaziale trovate nel file: {symmetryFound} su {symmetryTotal}. Il resto è stato ricavato dal simbolo del gruppo spaziale. Controlla il numero di atomi.",
+                    ru: $"Операций симметрии пространственной группы найдено в файле: {symmetryFound} из {symmetryTotal}. Остальное взято из символа пространственной группы. Проверьте число атомов.",
                     zhHans: $"该空间群的 {symmetryTotal} 个对称操作中，文件里只找到 {symmetryFound} 个；其余根据空间群符号补全。请检查原子数。",
                     zhHant: $"該空間群的 {symmetryTotal} 個對稱操作中，檔案裡只找到 {symmetryFound} 個；其餘依空間群符號補全。請檢查原子數。",
                     ko: $"공간군의 대칭 조작 {symmetryTotal}개 중 파일에서 확인된 것은 {symmetryFound}개입니다. 나머지는 공간군 기호에서 보충했습니다. 원자 수를 확인하십시오."));
