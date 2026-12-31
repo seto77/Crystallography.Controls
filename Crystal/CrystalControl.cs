@@ -694,54 +694,57 @@ public partial class CrystalControl : UserControlBase
     private void asCTFFilecomatibleToCHANNEL5FileToolStripMenuItem_Click(object sender, EventArgs e)
     {
         if (crystal.Crystallites == null) return;
-        const int maxCrystallites = 499900;
 
         var dlg = new SaveFileDialog { Filter = "*.ctf|*.ctf" };
         if (dlg.ShowDialog() != DialogResult.OK) return;
 
         using var sw = new StreamWriter(dlg.FileName); // 260717Cl: 例外時にライタがリークする旧様式を using var へ (隣の txt 出力と同スタイル)
-        sw.WriteLine("Channel Text File");
-        sw.WriteLine("Prj\t OutPut from Recipro");
-        sw.WriteLine("Author\t[Unknown]");
-        sw.WriteLine("JobMode\tInteractive");
-        sw.WriteLine($"NoMeas\t{maxCrystallites}");
-        sw.WriteLine("AcqE1\t0");
-        sw.WriteLine("AcqE2\t0");
-        sw.WriteLine("AcqE3\t0");
-        sw.WriteLine("Euler angles refer to Sample Coordinate system (CS0)!\tMag\t0\tCoverage\t0\tDevice\t0\tKV\t0\tTiltAngle\t0\tTiltAxis\t0");
-        sw.WriteLine("Phases\t1");
-        sw.WriteLine($"0.000;0.000;0.000\t90;90;90\t{Crystal.Name}\t3\t0\t3803863129_5.0.6.3\t1060505527\t[{crystal.Name}]");
-        sw.WriteLine("Phase\tX\tY\tBands\tError\tEuler1\tEuler2\tEuler3\tMAD\tBC\tBS");
+        crystal.Crystallites.WriteChannelTextFile(sw, crystal); // 261231Cl 変更: 書き出しの本体を Crystallite へ移し、格子定数・対称・方位・小数点を直した
+        #region 261231Cl 変更前: 格子定数 0・ラウエ群 mmm・Forsterite の ID を固定で書き、方位に TiltMatrix を掛けていなかった (画面の極点図と 5° ずれる)。0° が 360° になり、小数点は地域の設定に依存
+        //const int maxCrystallites = 499900;
+        //sw.WriteLine("Channel Text File");
+        //sw.WriteLine("Prj\t OutPut from Recipro");
+        //sw.WriteLine("Author\t[Unknown]");
+        //sw.WriteLine("JobMode\tInteractive");
+        //sw.WriteLine($"NoMeas\t{maxCrystallites}");
+        //sw.WriteLine("AcqE1\t0");
+        //sw.WriteLine("AcqE2\t0");
+        //sw.WriteLine("AcqE3\t0");
+        //sw.WriteLine("Euler angles refer to Sample Coordinate system (CS0)!\tMag\t0\tCoverage\t0\tDevice\t0\tKV\t0\tTiltAngle\t0\tTiltAxis\t0");
+        //sw.WriteLine("Phases\t1");
+        //sw.WriteLine($"0.000;0.000;0.000\t90;90;90\t{Crystal.Name}\t3\t0\t3803863129_5.0.6.3\t1060505527\t[{crystal.Name}]");
+        //sw.WriteLine("Phase\tX\tY\tBands\tError\tEuler1\tEuler2\tEuler3\tMAD\tBC\tBS");
 
-        double sum = 0;
-        for (int i = 0; i < Crystal.Crystallites.TotalCrystalline; i++)
-            sum += crystal.Crystallites.Density[i] * crystal.Crystallites.SolidAngle[i];
+        //double sum = 0;
+        //for (int i = 0; i < Crystal.Crystallites.TotalCrystalline; i++)
+        //    sum += crystal.Crystallites.Density[i] * crystal.Crystallites.SolidAngle[i];
 
-        double tempSum = 0;
-        int seed = 0;
-        for (int i = 0; i < maxCrystallites; i++)
-        {
-            double partialSum = (i + 0.5) / maxCrystallites * sum;
-            while (tempSum + Crystal.Crystallites.Density[seed] * Crystal.Crystallites.SolidAngle[seed] < partialSum && seed < Crystal.Crystallites.Density.Length)
-            {
-                tempSum += Crystal.Crystallites.Density[seed] * Crystal.Crystallites.SolidAngle[seed];
-                seed++;
-            }
+        //double tempSum = 0;
+        //int seed = 0;
+        //for (int i = 0; i < maxCrystallites; i++)
+        //{
+        //    double partialSum = (i + 0.5) / maxCrystallites * sum;
+        //    while (tempSum + Crystal.Crystallites.Density[seed] * Crystal.Crystallites.SolidAngle[seed] < partialSum && seed < Crystal.Crystallites.Density.Length)
+        //    {
+        //        tempSum += Crystal.Crystallites.Density[seed] * Crystal.Crystallites.SolidAngle[seed];
+        //        seed++;
+        //    }
 
-            var (Phi, Theta, Psi) = Euler.FromMatrix(Crystal.Crystallites.Rotations[seed]);
-            string str = "";
-            foreach (double angle in (double[])[Phi, Theta, Psi])
-            {
-                double d = (angle > 0 ? angle : angle + 2 * Math.PI) / Math.PI * 180;
-                str += d switch
-                {
-                    >= 100 => $"{d:000.00}\t",
-                    >= 10 => $"{d:00.000}\t",
-                    _ => $"{d:0.0000}\t"
-                };
-            }
-            sw.WriteLine($"1\t0\t0\t0\t0\t{str}0\t0\t0");
-        }
+        //    var (Phi, Theta, Psi) = Euler.FromMatrix(Crystal.Crystallites.Rotations[seed]);
+        //    string str = "";
+        //    foreach (double angle in (double[])[Phi, Theta, Psi])
+        //    {
+        //        double d = (angle > 0 ? angle : angle + 2 * Math.PI) / Math.PI * 180;
+        //        str += d switch
+        //        {
+        //            >= 100 => $"{d:000.00}\t",
+        //            >= 10 => $"{d:00.000}\t",
+        //            _ => $"{d:0.0000}\t"
+        //        };
+        //    }
+        //    sw.WriteLine($"1\t0\t0\t0\t0\t{str}0\t0\t0");
+        //}
+        #endregion
         //sw.Close(); // 260717Cl: using var 化に伴い不要
     }
 
@@ -778,7 +781,8 @@ public partial class CrystalControl : UserControlBase
 
         for (int i = 0; i < Crystal.Crystallites.TotalCrystalline; i++)
         {
-            var (Phi, Theta, Psi) = Euler.FromMatrix(Crystal.Crystallites.Rotations[index[i]]);
+            //var (Phi, Theta, Psi) = Euler.FromMatrix(Crystal.Crystallites.Rotations[index[i]]); // 261231Cl 変更前: 画面の極点図と 5° ずれていた
+            var (Phi, Theta, Psi) = Euler.FromMatrix(Crystal.Crystallites.GetOrientation(index[i])); // 261231Cl 変更
             string str = $"{i}\t";
             foreach (double angle in (double[])[Phi, Theta, Psi])
             {

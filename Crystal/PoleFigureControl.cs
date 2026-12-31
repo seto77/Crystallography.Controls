@@ -302,7 +302,8 @@ public partial class PoleFigureControl : UserControlBase
 
         Parallel.For(0, crystal.Crystallites.Rotations.Length, i =>
         {
-            var rot = crystal.Crystallites.Rotations[i] * Crystallite.TiltMatrix;
+            //var rot = crystal.Crystallites.Rotations[i] * Crystallite.TiltMatrix; // 261231Cl 変更前
+            var rot = crystal.Crystallites.GetOrientation(i); // 261231Cl 変更: 書き出しと共通に (値は同じ)
             var vectors = radioButtonPoleFigure.Checked
                 ? srcVector.Select(src => rot * src)
                 : divideVector(rot.Transpose() * srcVector[0], sym);
