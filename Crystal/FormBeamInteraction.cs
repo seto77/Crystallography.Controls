@@ -1484,12 +1484,10 @@ public partial class FormBeamInteraction : FormBase
         {
             double x = occ / totalOcc;
             double bRe = NeutronB(z);
-            if (!double.IsNaN(bRe))
-            {
-                bMean += x * bRe;
-                double nA = rho * UniversalConstants.A * occ / totalMass * 1e-24; // atoms/Å³
-                sld += nA * bRe * 1e-5; // b[fm]→Å ; SLD[Å⁻²]
-            }
+            //if (!double.IsNaN(bRe)) // 270102Cl 変更前: 値の無い元素を 0 として平均していた
+            bMean += x * bRe; // 270102Cl 変更: 断面積と同じく、値の無い元素を含めば NaN
+            double nA = rho * UniversalConstants.A * occ / totalMass * 1e-24; // atoms/Å³
+            sld += nA * bRe * 1e-5; // b[fm]→Å ; SLD[Å⁻²]
             sCoh += x * AtomStatic.NeutronCoherentCrossSection(z);          // 260606Cl
             sInc += x * AtomStatic.NeutronIncoherentCrossSection(z);        // 260606Cl
             sAbs += x * AtomStatic.NeutronAbsorptionCrossSection(z, lambdaAng); // 260606Cl
@@ -1539,7 +1537,7 @@ public partial class FormBeamInteraction : FormBase
     //    if (z < 1 || z >= t.Length || t[z] == null || t[z].Length == 0) return double.NaN;
     //    return t[z][0].Real;
     //}
-        => z >= 1 && AtomStatic.NeutronCoherentScattering.ElementAtOrDefault(z) is [var b, ..] ? b.Real : double.NaN; // 261230Cl 変更
+        => z >= 1 && AtomStatic.NeutronCoherentScattering.ElementAtOrDefault(z) is [var b, ..] && b != 0 ? b.Real : double.NaN; // 261230Cl 変更 / 270102Cl 変更: 表の (0, 0) は未収録
     #endregion
 
     #region Fluorescence タブ (特性X線・蛍光収率・EDX スティック, X線専用) 260606Cl 追加
