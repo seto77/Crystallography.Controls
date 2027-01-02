@@ -1020,15 +1020,15 @@ public partial class FormBeamInteraction : FormBase
     // FlowLayoutPanel(flowLayoutPanel9)に置き Visible で切替 (ヘッダをデザイナ固定列にして resx 翻訳可能にするため)。 (261230Cl 訂正)
     // スカラ表(Quantity/Value)はヘッダ非表示 + コード SetColumns。
 
-    private const double ClassicalElectronRadiusCm = 2.8179403262e-13; // r_e [cm]
+    //private const double ClassicalElectronRadiusCm = 2.8179403262e-13; // r_e [cm] // 270102Cl 変更前 (XrayAttenuation へ)
     private MonteCarlo attenMc;                       // 電子輸送用 (物性タプルでキャッシュ)
     //旧: private (double z, double a, double rho, double nv)? attenMcKey; // 260921Cl 手前
     private (double z, double a, double rho, double nv, double jEv)? attenMcKey;//260606Cl nv もキャッシュキーに含める //260921Cl J を追加
 
     /// <summary>構成元素を (Z, 単位胞内原子数合計) で集約 (Multiplicity×Occ)。260606Cl 追加。
     /// 260612Cl サイト多重度を乗算 (旧: Occ のみ集計→多重度が元素間で異なる結晶で組成が歪み、GeO2 の透過率が GeO 相当になるバグ)。</summary>
-    private (int z, double occ)[] AggregateElements()
-    {
+    private (int z, double occ)[] AggregateElements() => XrayAttenuation.Elements(Crystal); // 270102Cl 変更: 核へ移した。下は変更前
+    /*{
         var d = new Dictionary<int, double>();
         foreach (var a in Crystal.Atoms)
         {
@@ -1039,7 +1039,7 @@ public partial class FormBeamInteraction : FormBase
             d[z] = d.GetValueOrDefault(z) + a.Multiplicity * a.Occ;//260612Cl Crystal.GetFormulaAndDensity と同じ重み // 261230Cl 変更
         }
         return d.Select(kv => (kv.Key, kv.Value)).ToArray();
-    }
+    }*/
 
     /// <summary>値+単位を整形 (NaN/Inf は "N/A")。260606Cl 追加。</summary>
     private static string Q(double v, string unit, string fmt = "g4")
@@ -1143,49 +1143,52 @@ public partial class FormBeamInteraction : FormBase
     private void UpdateAttenuationXray((int z, double occ)[] els)
     {
         double e = waveLengthControl.Energy;          // 光子エネルギー [keV]
-        double rho = Crystal.Density;                  // [g/cm³]
-        double lambdaCm = waveLengthControl.WaveLength * 1e-7; // nm → cm
         double totalMass = els.Sum(x => x.occ * AtomStatic.AtomicWeight(x.z));
         bool xrl = Xraylib.Enabled;
+        // 270102Cl 変更: 計算は核の XrayAttenuation へ移した (マクロの Crystal.GetXrayAttenuation と共通)。下は変更前
+        //double rho = Crystal.Density;                  // [g/cm³]
+        //double lambdaCm = waveLengthControl.WaveLength * 1e-7; // nm → cm
 
-        double muRhoTot = 0, muEnRho = 0;
-        foreach (var (z, occ) in els)
-        {
-            double w = occ * AtomStatic.AtomicWeight(z) / totalMass;
-            if (xrl) { muRhoTot += w * Xraylib.MassAttenuationTotal(z, e); muEnRho += w * Xraylib.MassEnergyAbsorption(z, e); }
-            else muRhoTot += w * AtomStatic.MassAbsorption(e, z); // 光電のみ (fallback)
-        }
-        double muLin = muRhoTot * rho;                 // [1/cm]
+        //double muRhoTot = 0, muEnRho = 0;
+        //foreach (var (z, occ) in els)
+        //{
+        //    double w = occ * AtomStatic.AtomicWeight(z) / totalMass;
+        //    if (xrl) { muRhoTot += w * Xraylib.MassAttenuationTotal(z, e); muEnRho += w * Xraylib.MassEnergyAbsorption(z, e); }
+        //    else muRhoTot += w * AtomStatic.MassAbsorption(e, z); // 光電のみ (fallback)
+        //}
+        //double muLin = muRhoTot * rho;                 // [1/cm]
+        //double tCm = numericBoxAttenThickness.Value * 1e-4;   // µm → cm
+
+        //// 屈折率 δ, β, θc, SLD。f'/f'' は xraylib 必須・一部 NaN なら吸収側不明 → N/A。
+        //bool dispNa = !xrl;
+        //double sumReal = 0, sumImag = 0;
+        //foreach (var (z, occ) in els)
+        //{
+        //    double n = rho * UniversalConstants.A * occ / totalMass; // atoms/cm³
+        //    double fp = xrl ? Xraylib.Fprime(z, e) : 0, fpp = xrl ? Xraylib.Fdoubleprime(z, e) : 0;
+        //    if (xrl && (double.IsNaN(fp) || double.IsNaN(fpp))) dispNa = true;
+        //    sumReal += n * (z + (double.IsNaN(fp) ? 0 : fp));
+        //    sumImag += n * (double.IsNaN(fpp) ? 0 : fpp);
+        //}
+        //double pref = ClassicalElectronRadiusCm * lambdaCm * lambdaCm / (2 * Math.PI);
+        //double delta = pref * sumReal, beta = pref * sumImag;
+        //double thetaC = delta > 0 ? Math.Sqrt(2 * delta) : double.NaN; // [rad]
+        //double sldReal = ClassicalElectronRadiusCm * sumReal * 1e-16;  // cm⁻² → Å⁻²
+        var x = new XrayAttenuation(Crystal, e);
         double tCm = numericBoxAttenThickness.Value * 1e-4;   // µm → cm
-
-        // 屈折率 δ, β, θc, SLD。f'/f'' は xraylib 必須・一部 NaN なら吸収側不明 → N/A。
-        bool dispNa = !xrl;
-        double sumReal = 0, sumImag = 0;
-        foreach (var (z, occ) in els)
-        {
-            double n = rho * UniversalConstants.A * occ / totalMass; // atoms/cm³
-            double fp = xrl ? Xraylib.Fprime(z, e) : 0, fpp = xrl ? Xraylib.Fdoubleprime(z, e) : 0;
-            if (xrl && (double.IsNaN(fp) || double.IsNaN(fpp))) dispNa = true;
-            sumReal += n * (z + (double.IsNaN(fp) ? 0 : fp));
-            sumImag += n * (double.IsNaN(fpp) ? 0 : fpp);
-        }
-        double pref = ClassicalElectronRadiusCm * lambdaCm * lambdaCm / (2 * Math.PI);
-        double delta = pref * sumReal, beta = pref * sumImag;
-        double thetaC = delta > 0 ? Math.Sqrt(2 * delta) : double.NaN; // [rad]
-        double sldReal = ClassicalElectronRadiusCm * sumReal * 1e-16;  // cm⁻² → Å⁻²
 
         miniTableAttenScalars.SetRows(  //260608Cl スカラ行ラベルを Loc() 化 (記号・固有名・確立略語 SLD/HVL は据置)
         [
-            [Loc("µ/ρ (total)", "µ/ρ (全)"), Q(muRhoTot, "cm²/g")],
-            [Loc("µ (linear)", "µ (線)"), Q(muLin, "cm⁻¹")],
-            [Loc("Attenuation length", "減衰長"), QLen(1 / muLin)],
-            ["HVL", QLen(Math.Log(2) / muLin)],
-            [Loc("Transmission", "透過率") + $" (t={numericBoxAttenThickness.Value:g4} µm)", Q(Math.Exp(-muLin * tCm) * 100, "%", "g4")],
-            ["µ_en/ρ", xrl ? Q(muEnRho, "cm²/g") : "N/A"],
-            ["δ (1−n)", dispNa ? "N/A" : Q(delta, "", "g4")],
-            ["β", dispNa ? "N/A" : Q(beta, "", "g4")],
-            [Loc("θc (critical)", "θc (臨界角)"), dispNa ? "N/A" : Q(thetaC * 1e3, "mrad")],
-            [Loc("X-ray SLD (Re)", "X線 SLD (実部)"), dispNa ? "N/A" : Q(sldReal * 1e6, "10⁻⁶Å⁻²", "g4")],
+            [Loc("µ/ρ (total)", "µ/ρ (全)"), Q(x.MassAttenuation, "cm²/g")],
+            [Loc("µ (linear)", "µ (線)"), Q(x.LinearAttenuation, "cm⁻¹")],
+            [Loc("Attenuation length", "減衰長"), QLen(x.AttenuationLengthInUM * 1e-4)],
+            ["HVL", QLen(Math.Log(2) / x.LinearAttenuation)],
+            [Loc("Transmission", "透過率") + $" (t={numericBoxAttenThickness.Value:g4} µm)", Q(Math.Exp(-x.LinearAttenuation * tCm) * 100, "%", "g4")],
+            ["µ_en/ρ", Q(x.MassEnergyAbsorption, "cm²/g")],
+            ["δ (1−n)", Q(x.Delta, "", "g4")],
+            ["β", Q(x.Beta, "", "g4")],
+            [Loc("θc (critical)", "θc (臨界角)"), Q(x.CriticalAngleInDeg * Math.PI / 180 * 1e3, "mrad")],
+            [Loc("X-ray SLD (Re)", "X線 SLD (実部)"), Q(x.ScatteringLengthDensity, "10⁻⁶Å⁻²", "g4")],
             [Loc("source", "出典"), xrl ? "xraylib" : "internal (photo)"],
         ]);
 
