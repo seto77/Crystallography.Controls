@@ -1118,7 +1118,8 @@ public partial class FormBeamInteraction : FormBase
 
         var els = AggregateElements();
         double totalOcc = els.Sum(x => x.occ);
-        if (els.Length == 0 || totalOcc <= 0 || !(Crystal.Density > 0)) // 退化入力ガード
+        // if (els.Length == 0 || totalOcc <= 0 || !(Crystal.Density > 0)) // 退化入力ガード // 270102Cl 変更前
+        if (els.Length == 0 || totalOcc <= 0 || !(Crystal.Density > 0) || !double.IsFinite(Crystal.Density)) // 270102Cl 変更: 格子の長さが 0 の結晶では密度が無限大になる
         {
             graphControlAtten.VerticalLines = [];
             graphControlAtten.ClearProfile();
